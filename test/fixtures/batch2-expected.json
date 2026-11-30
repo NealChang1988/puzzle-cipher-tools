@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "name": "official-5x5",
+      "rows": [[1, 1], [5], [3], [5], [1, 1]],
+      "cols": [[1, 1], [5], [3], [5], [1, 1]],
+      "status": "unique",
+      "count": 1,
+      "grid": ".#.#.\n#####\n.###.\n#####\n.#.#."
+    },
+    {
+      "name": "empty-3x3",
+      "rows": [[], [], []],
+      "cols": [[], [], []],
+      "status": "unique",
+      "count": 1,
+      "grid": "...\n...\n..."
+    },
+    {
+      "name": "full-3x3",
+      "rows": [[3], [3], [3]],
+      "cols": [[3], [3], [3]],
+      "status": "unique",
+      "count": 1,
+      "grid": "###\n###\n###"
+    },
+    {
+      "name": "one-black",
+      "rows": [[1]],
+      "cols": [[1]],
+      "status": "unique",
+      "count": 1,
+      "grid": "#"
+    },
+    {
+      "name": "one-white",
+      "rows": [[]],
+      "cols": [[]],
+      "status": "unique",
+      "count": 1,
+      "grid": "."
+    },
+    {
+      "name": "plus-3x3",
+      "rows": [[1], [3], [1]],
+      "cols": [[1], [3], [1]],
+      "status": "unique",
+      "count": 1,
+      "grid": ".#.\n###\n.#."
+    },
+    {
+      "name": "two-by-two-diagonals",
+      "rows": [[1], [1]],
+      "cols": [[1], [1]],
+      "status": "multiple",
+      "count": 2,
+      "grid": null
+    },
+    {
+      "name": "run-longer-than-width",
+      "rows": [[5]],
+      "cols": [[1], [1], [1]],
+      "status": "none",
+      "count": 0,
+      "grid": null
+    },
+    {
+      "name": "two-full-rows-bad-columns",
+      "rows": [[3], [3]],
+      "cols": [[3], [1], [3]],
+      "status": "none",
+      "count": 0,
+      "grid": null
+    },
+    {
+      "name": "black-column-height-4",
+      "rows": [[1], [1], [1], [1]],
+      "cols": [[4]],
+      "status": "unique",
+      "count": 1,
+      "grid": "#\n#\n#\n#"
+    }
+  ]
+}

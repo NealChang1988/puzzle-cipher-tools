@@ -475,3 +475,16 @@ input[type="range"] { width: min(100%, 180px); }
   }
   body:has(.print-title:not([hidden])) h1 { display: none !important; }
 }
+.nonogram-board { max-width: 100%; overflow: auto; margin-top: 8px; }
+.nonogram {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 16px);
+  gap: 1px;
+  width: max-content;
+  max-width: none;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.nonogram-cell { width: 16px; height: 16px; background: #fff; }
+.nonogram-cell.filled { background: var(--ink); }
+.nonogram-text { margin: 8px 0 0; white-space: pre; }
