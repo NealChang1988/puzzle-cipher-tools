@@ -1,0 +1,385 @@
+{
+  "cases": [
+    {
+      "name": "caesar-attack",
+      "op": "caesar",
+      "input": "Attack at dawn!",
+      "shift": 3,
+      "output": "DWWDFN DW GDZQ!"
+    },
+    {
+      "name": "caesar-keeps-digits",
+      "op": "caesar",
+      "input": "Hello, 2026!",
+      "shift": 0,
+      "output": "HELLO, 2026!"
+    },
+    {
+      "name": "caesar-wrap",
+      "op": "caesar",
+      "input": "xyz",
+      "shift": 1,
+      "output": "YZA"
+    },
+    {
+      "name": "rot13-hello",
+      "op": "rot13",
+      "input": "URYYB",
+      "output": "HELLO"
+    },
+    {
+      "name": "rot13-twice",
+      "op": "rot13-twice",
+      "input": "Attack at dawn!",
+      "output": "ATTACK AT DAWN!"
+    },
+    {
+      "name": "atbash-hello",
+      "op": "atbash",
+      "input": "SVOOL",
+      "output": "HELLO"
+    },
+    {
+      "name": "atbash-reverse",
+      "op": "atbash",
+      "input": "HELLO",
+      "output": "SVOOL"
+    },
+    {
+      "name": "atbash-twice",
+      "op": "atbash-twice",
+      "input": "Hello!",
+      "output": "HELLO!"
+    },
+    {
+      "name": "rail-encode-3",
+      "op": "rail-encode",
+      "input": "HELLO WORLD",
+      "rails": 3,
+      "output": "HOLELWRDLO"
+    },
+    {
+      "name": "rail-decode-3",
+      "op": "rail-decode",
+      "input": "HOLELWRDLO",
+      "rails": 3,
+      "output": "HELLOWORLD"
+    },
+    {
+      "name": "rail-encode-2",
+      "op": "rail-encode",
+      "input": "HELLO",
+      "rails": 2,
+      "output": "HLOEL"
+    },
+    {
+      "name": "rail-default-3",
+      "op": "rail-encode",
+      "input": "HELLO WORLD",
+      "output": "HOLELWRDLO"
+    },
+    {
+      "name": "bacon-encode-24",
+      "op": "bacon-encode",
+      "input": "HELLO",
+      "alphabet": 24,
+      "output": "aabbb aabaa ababa ababa abbab"
+    },
+    {
+      "name": "bacon-decode-24",
+      "op": "bacon-decode",
+      "input": "aabbb aabaa ababa ababa abbab",
+      "alphabet": 24,
+      "output": "HELLO"
+    },
+    {
+      "name": "bacon-decode-binary",
+      "op": "bacon-decode",
+      "input": "00111 00100 01010 01010 01101",
+      "alphabet": 24,
+      "output": "HELLO"
+    },
+    {
+      "name": "bacon-j-24",
+      "op": "bacon-encode",
+      "input": "J",
+      "alphabet": 24,
+      "output": "abaaa"
+    },
+    {
+      "name": "bacon-j-26",
+      "op": "bacon-decode",
+      "input": "abaab",
+      "alphabet": 26,
+      "output": "J"
+    },
+    {
+      "name": "polybius-ij",
+      "op": "polybius-encode",
+      "input": "IJ",
+      "output": "24 24"
+    },
+    {
+      "name": "polybius-decode-i",
+      "op": "polybius-decode",
+      "input": "24",
+      "output": "I"
+    },
+    {
+      "name": "polybius-encode-hello",
+      "op": "polybius-encode",
+      "input": "HELLO",
+      "output": "23 15 31 31 34"
+    },
+    {
+      "name": "polybius-decode-hello",
+      "op": "polybius-decode",
+      "input": "23 15 31 31 34",
+      "output": "HELLO"
+    },
+    {
+      "name": "polybius-partial",
+      "op": "polybius-decode",
+      "input": "8-5-12-12-15",
+      "output": "BBE"
+    },
+    {
+      "name": "a1z26-encode-attack",
+      "op": "a1z26-encode",
+      "input": "ATTACK AT DAWN",
+      "output": "1 20 20 1 3 11 / 1 20 / 4 1 23 14"
+    },
+    {
+      "name": "a1z26-decode-attack",
+      "op": "a1z26-decode",
+      "input": "1 20 20 1 3 11 / 1 20 / 4 1 23 14",
+      "output": "ATTACK AT DAWN"
+    },
+    {
+      "name": "a1z26-decode-hello",
+      "op": "a1z26-decode",
+      "input": "8-5-12-12-15",
+      "output": "HELLO"
+    },
+    {
+      "name": "a1z26-decode-he",
+      "op": "a1z26-decode",
+      "input": "8 5",
+      "output": "HE"
+    },
+    {
+      "name": "a1z26-commas",
+      "op": "a1z26-decode",
+      "input": "8,5,12",
+      "output": "HEL"
+    },
+    {
+      "name": "pigpen-sos",
+      "op": "pigpen",
+      "input": "SOS",
+      "ids": ["x-n", "box-e-dot", "x-n"]
+    },
+    {
+      "name": "pigpen-a",
+      "op": "pigpen",
+      "input": "A",
+      "ids": ["box-nw"]
+    },
+    {
+      "name": "pigpen-e",
+      "op": "pigpen",
+      "input": "E",
+      "ids": ["box-c"]
+    },
+    {
+      "name": "pigpen-z",
+      "op": "pigpen",
+      "input": "Z",
+      "ids": ["x-w-dot"]
+    },
+    {
+      "name": "break-khoor",
+      "op": "break",
+      "input": "KHOOR ZRUOG",
+      "includeZero": true,
+      "shift": 3,
+      "plain": "HELLO WORLD",
+      "score": 2
+    },
+    {
+      "name": "break-plain",
+      "op": "break",
+      "input": "HELLO WORLD",
+      "includeZero": true,
+      "shift": 0,
+      "plain": "HELLO WORLD",
+      "score": 2
+    },
+    {
+      "name": "break-tie-smaller-shift",
+      "op": "break",
+      "input": "ZZZZ",
+      "includeZero": false,
+      "shift": 1,
+      "score": 0
+    },
+    {
+      "name": "identify-khoor",
+      "op": "identify",
+      "input": "KHOOR ZRUOG",
+      "types": ["caesar"],
+      "plain_by_type": { "caesar": "HELLO WORLD" },
+      "first": "caesar",
+      "shift": 3,
+      "score": 2,
+      "links": { "caesar": null },
+      "forbidden": ["rot13", "atbash", "vigenere", "playfair", "affine", "tap-code"]
+    },
+    {
+      "name": "identify-rot13",
+      "op": "identify",
+      "input": "URYYB",
+      "types": ["rot13"],
+      "plain_by_type": { "rot13": "HELLO" },
+      "first": "rot13",
+      "links": { "rot13": null },
+      "forbidden": ["caesar", "vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-atbash",
+      "op": "identify",
+      "input": "SVOOL",
+      "types": ["atbash"],
+      "plain_by_type": { "atbash": "HELLO" },
+      "first": "atbash",
+      "links": { "atbash": null },
+      "forbidden": ["caesar", "rot13", "vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-both-numbers",
+      "op": "identify",
+      "input": "8-5-12-12-15",
+      "types": ["a1z26", "polybius"],
+      "plain_by_type": { "a1z26": "HELLO", "polybius": "BBE" },
+      "first": "a1z26",
+      "links": { "a1z26": null, "polybius": null },
+      "forbidden": ["caesar", "vigenere", "playfair", "affine", "tap-code"]
+    },
+    {
+      "name": "identify-morse",
+      "op": "identify",
+      "input": "... --- ...",
+      "types": ["morse"],
+      "plain_by_type": { "morse": "SOS" },
+      "first": "morse",
+      "links": { "morse": "/" },
+      "forbidden": ["tap-code", "caesar", "vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-bacon",
+      "op": "identify",
+      "input": "aabbb aabaa ababa ababa abbab",
+      "types": ["bacon"],
+      "plain_by_type": { "bacon": "HELLO" },
+      "first": "bacon",
+      "links": { "bacon": null },
+      "forbidden": ["caesar", "vigenere", "playfair", "affine", "tap-code"]
+    },
+    {
+      "name": "identify-a1z26-only",
+      "op": "identify",
+      "input": "8 5",
+      "types": ["a1z26"],
+      "plain_by_type": { "a1z26": "HE" },
+      "first": "a1z26",
+      "links": { "a1z26": null },
+      "forbidden": ["polybius", "vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-polybius-only",
+      "op": "identify",
+      "input": "23 15 31 31 34",
+      "types": ["polybius"],
+      "plain_by_type": { "polybius": "HELLO" },
+      "first": "polybius",
+      "links": { "polybius": null },
+      "forbidden": ["a1z26", "vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-morse-and-tap",
+      "op": "identify",
+      "input": ".. ... / . .....",
+      "types": ["morse", "tap-code"],
+      "plain_by_type": { "morse": "IS E5", "tap-code": "H E" },
+      "first": "morse",
+      "links": { "morse": "/", "tap-code": null },
+      "forbidden": ["vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-plain",
+      "op": "identify",
+      "input": "HELLO WORLD",
+      "types": ["plain-or-other"],
+      "plain_by_type": { "plain-or-other": "HELLO WORLD" },
+      "first": "plain-or-other",
+      "links": { "plain-or-other": null },
+      "forbidden": ["caesar", "rot13", "vigenere", "playfair", "affine"]
+    },
+    {
+      "name": "identify-length-10000",
+      "op": "limit",
+      "length": 10000,
+      "ok": true
+    },
+    {
+      "name": "identify-length-10001",
+      "op": "limit",
+      "length": 10001,
+      "ok": false
+    },
+    {
+      "name": "identify-empty",
+      "op": "identify",
+      "input": "",
+      "types": [],
+      "plain_by_type": {},
+      "first": null,
+      "links": {},
+      "forbidden": ["caesar", "morse", "vigenere", "playfair", "affine", "tap-code"]
+    },
+    {
+      "name": "identify-no-glued-polybius",
+      "op": "identify",
+      "input": "2 3 1 5",
+      "types": ["a1z26"],
+      "plain_by_type": { "a1z26": "BCAE" },
+      "first": "a1z26",
+      "links": { "a1z26": null },
+      "forbidden": ["polybius", "vigenere", "playfair", "affine", "tap-code"]
+    },
+    {
+      "name": "identify-no-modern",
+      "op": "identify",
+      "input": "ZZZZ",
+      "types": [],
+      "plain_by_type": {},
+      "first": null,
+      "links": {},
+      "forbidden": ["vigenere", "playfair", "affine", "tap-code", "caesar"]
+    },
+    {
+      "name": "bacon-ij-decode-24",
+      "op": "bacon-decode",
+      "input": "abaaa",
+      "alphabet": 24,
+      "output": "I"
+    },
+    {
+      "name": "rail-decode-2",
+      "op": "rail-decode",
+      "input": "HLOEL",
+      "rails": 2,
+      "output": "HELLO"
+    }
+  ]
+}

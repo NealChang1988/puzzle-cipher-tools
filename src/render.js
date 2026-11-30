@@ -6,7 +6,8 @@ import { encodeLevels, indexFromParts, parseLevelTsv, splitWords } from "./lib/w
 import { chartRows as symbolChart, toSymbols } from "./lib/wingdings.js";
 import { MARK, button, icon } from "./icons.js";
 import { crosswordBody, cryptogramBody, mazeBody, wordSearchBody } from "./batch2-html.js";
-import { TRADEMARK, tools } from "./registry.js";
+import { cipherDecoderBody, cipherIdentifierBody } from "./cipher-html.js";
+import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
 const SOLUTION =
   "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
@@ -77,19 +78,25 @@ ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
 }
 
 function header(config, current) {
-  const links = tools
-    .map(
-      (tool) =>
-        `<a href="${tool.path}"${tool.path === current ? ' aria-current="page"' : ""}>${esc(tool.name)}</a>`,
-    )
-    .join("");
+  const byId = new Map();
+  for (let i = 0; i < tools.length; i++) byId.set(tools[i].id, tools[i]);
+  let panel = "";
+  for (let g = 0; g < menuGroups.length; g++) {
+    const group = menuGroups[g];
+    let links = "";
+    for (let i = 0; i < group.ids.length; i++) {
+      const tool = byId.get(group.ids[i]);
+      const currentAttr = tool.path === current ? ' aria-current="page"' : "";
+      links += `<a href="${tool.path}"${currentAttr}>${esc(tool.name)}</a>`;
+    }
+    panel += `<section class="menu-group"><p class="menu-label">${esc(group.label)}</p><nav aria-label="${esc(group.label)}">${links}</nav></section>`;
+  }
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/">${MARK}<span>${esc(config.siteName)}</span></a>
-  <nav class="tools desktop-nav" aria-label="Tools">${links}</nav>
   <details class="tool-menu">
     <summary>Tools</summary>
-    <nav class="tools mobile-nav" aria-label="Tools">${links}</nav>
+    <div class="menu-panel">${panel}</div>
   </details>
 </header>`;
 }
@@ -587,6 +594,8 @@ export function renderSite(config, { noindex = false } = {}) {
     wordsearch: () => wordSearchBody(),
     cryptogram: () => cryptogramBody(),
     crossword: () => crosswordBody(),
+    "cipher-decoder": () => cipherDecoderBody(),
+    "cipher-identifier": () => cipherIdentifierBody(),
   };
   for (const tool of tools) {
     pages.push({
@@ -648,7 +657,7 @@ export function headersFile(noindex) {
     "  Referrer-Policy: no-referrer",
     "  X-Frame-Options: DENY",
     "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
-    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
   ];
   if (noindex) lines.push("  X-Robots-Tag: noindex");
   return lines.join("\n") + "\n";
