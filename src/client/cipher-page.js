@@ -161,6 +161,18 @@ export function mount(doc) {
         link.textContent = "Open Atbash Cipher";
         item.append(link);
       }
+      if (guess.type === "a1z26") {
+        const link = doc.createElement("a");
+        link.setAttribute("href", `/a1z26/#m=${encodeURIComponent(input.value)}`);
+        link.textContent = "Open A1Z26 Cipher";
+        item.append(link);
+      }
+      if (guess.type === "polybius") {
+        const link = doc.createElement("a");
+        link.setAttribute("href", `/polybius-square/#m=${encodeURIComponent(input.value)}`);
+        link.textContent = "Open Polybius Square";
+        item.append(link);
+      }
       results.append(item);
     }
     if (result.hint) {

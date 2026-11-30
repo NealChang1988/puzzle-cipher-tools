@@ -204,7 +204,7 @@ test("rail fence and practice pages have their own titles and privacy copy", () 
 
 test("the sitemap has 23 urls and the headers stay strict", () => {
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 29);
+  assert.equal(xml.match(/<loc>/g).length, 31);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/rail-fence-cipher/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/morse-code-practice/</loc>"));
@@ -216,7 +216,7 @@ test("the sitemap has 23 urls and the headers stay strict", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 29);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 31);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.equal(headersFile(false).includes("form-action 'none'"), true);
   assert.match(headersFile(false), /worker-src 'self'/);

@@ -527,6 +527,10 @@ input[type="range"] { width: min(100%, 180px); }
 .crypto-grid input { width: 44px; min-height: 44px; text-align: center; text-transform: uppercase; padding: 0; }
 .runes-out { font-size: 1.35rem; line-height: 1.5; overflow-wrap: anywhere; }
 .notice { margin: 0 0 8px; font-weight: 700; }
+.poly-square { width: min(100%, 280px); border-collapse: collapse; margin-top: 12px; background: #fff; }
+.poly-square caption { caption-side: bottom; text-align: left; padding-top: 6px; color: var(--muted); font-size: 0.92rem; }
+.poly-square th, .poly-square td { border: 1px solid var(--ink); text-align: center; padding: 6px 0; width: 16%; }
+.poly-square th { background: var(--paper); }
 .nonogram-board { max-width: 100%; overflow: auto; margin-top: 8px; }
 .nonogram {
   display: grid;
