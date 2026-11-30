@@ -22,6 +22,7 @@ Free puzzle tools that run entirely in the browser.
 - `/polybius-square/` and `/a1z26/`
 - `/word-search-solver/` and `/hieroglyphics-translator/`
 - `/anagram-generator/` and `/sos-morse-code/`
+- `/word-scramble-maker/`
 - `/about/`, `/privacy/`, `/credits/`
 
 Letter tools, the cryptogram solver, and the crossword helper share `src/lib/wordlist.js`. ENABLE has no `a` or `i`. The cryptogram solver adds those two single-letter words. The crossword helper does not read clues.
@@ -60,7 +61,7 @@ Change `canonicalOrigin` in `site.config.json`, then rebuild, when the domain is
 npm test
 ```
 
-`npm test` runs the unit tests, then `node scripts/check-nav.mjs`. That script opens headless Chrome against the built site. The grouped Tools menu starts closed. After it is opened, all 32 tool names have a real box on screen at 1024, 1280, and 1440, and at 375. Clicks also open Anagram Generator and SOS Morse Code. Chrome must be on `PATH` (`google-chrome`). Set `CHROME_PATH` if it lives somewhere else.
+`npm test` runs the unit tests, then `node scripts/check-nav.mjs`. That script opens headless Chrome against the built site. The grouped Tools menu starts closed. After it is opened, all 33 tool names have a real box on screen at 1024, 1280, and 1440, and at 375. Clicks also open Word Scramble Maker. Chrome must be on `PATH` (`google-chrome`). Set `CHROME_PATH` if it lives somewhere else.
 
 Cipher library cases live in `test/ciphers.test.js` and `test/fixtures/batch1-expected.json`. Nonogram cases live in `test/nonogram.test.js` and `test/fixtures/batch2-expected.json`. Run them with the rest of the suite, or on their own:
 
@@ -77,6 +78,7 @@ node --test test/batch9.test.js
 node --test test/batch10.test.js
 node --test test/batch11.test.js
 node --test test/batch12.test.js
+node --test test/batch13.test.js
 ```
 
 Rebuilding the symbol-font subsets needs Python `fonttools` and `brotli` (`pip install fonttools brotli`). The coverage test reads the committed `.woff2` files with fontTools.

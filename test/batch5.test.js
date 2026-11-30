@@ -187,7 +187,7 @@ test("page metadata, sitemap, and privacy", () => {
   assert.notEqual(section(byPath[specs[0].path], "example"), section(byPath[specs[1].path], "example"));
   assert.notEqual(section(byPath[specs[0].path], "faq"), section(byPath[specs[1].path], "faq"));
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 35);
+  assert.equal(xml.match(/<loc>/g).length, 36);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/pigpen-cipher/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/atbash-cipher/</loc>"));
@@ -205,5 +205,5 @@ test("built headers keep the worker policy and the sitemap has 21 urls", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 35);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 36);
 });

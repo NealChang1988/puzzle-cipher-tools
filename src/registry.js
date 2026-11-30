@@ -5,7 +5,7 @@
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail", "polybius", "a1z26"] },
-  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "ws-solver", "crossword", "hangman", "ladder"] },
+  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "ws-solver", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
 ];
@@ -426,6 +426,19 @@ export const tools = [
     blurb: "See, hear, and save the SOS Morse signal.",
     script: "/js/sos-morse-page.js",
     og: "/og/sos-morse-code.png",
+  },
+  {
+    id: "scramble",
+    name: "Word Scramble Maker",
+    path: "/word-scramble-maker/",
+    title: "Word Scramble Maker \u2013 Printable Letter-Scramble Worksheets",
+    h1: "Word Scramble Maker",
+    description:
+      "Word scramble maker: turn a word list into a printable letter-scramble worksheet, with a separate answer page. Everything runs in your browser.",
+    lede: "Type your own words, or use a list of common English words, to make a printable letter-scramble worksheet with a separate answer page.",
+    blurb: "Print a letter-scramble worksheet.",
+    script: "/js/scramble-page.js",
+    og: "/og/word-scramble-maker.png",
   },
 ];
 

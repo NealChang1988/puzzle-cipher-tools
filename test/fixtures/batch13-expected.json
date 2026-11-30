@@ -1,0 +1,110 @@
+{
+  "cases": [
+    {
+      "id": "scramble-apple-ok",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "APPLE",
+        "scramble": "PELPA"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-apple-letters",
+      "fn": "same_letters",
+      "input": {
+        "word": "APPLE",
+        "scramble": "PELPA"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-apple-not-identity",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "APPLE",
+        "scramble": "APPLE"
+      },
+      "expected": false
+    },
+    {
+      "id": "scramble-banana-ok",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "BANANA",
+        "scramble": "NANABA"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-banana-letters",
+      "fn": "same_letters",
+      "input": {
+        "word": "BANANA",
+        "scramble": "NANABA"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-banana-not-identity",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "BANANA",
+        "scramble": "BANANA"
+      },
+      "expected": false
+    },
+    {
+      "id": "scramble-orange-ok",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "ORANGE",
+        "scramble": "EGARON"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-orange-letters",
+      "fn": "same_letters",
+      "input": {
+        "word": "ORANGE",
+        "scramble": "EGARON"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-orange-not-identity",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "ORANGE",
+        "scramble": "ORANGE"
+      },
+      "expected": false
+    },
+    {
+      "id": "scramble-aaa-needs-note",
+      "fn": "needs_note",
+      "input": {
+        "word": "AAA"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-aaa-kept",
+      "fn": "scramble_ok",
+      "input": {
+        "word": "AAA",
+        "scramble": "AAA"
+      },
+      "expected": true
+    },
+    {
+      "id": "scramble-aaa-cannot-differ",
+      "fn": "can_differ",
+      "input": {
+        "word": "AAA"
+      },
+      "expected": false
+    }
+  ]
+}
