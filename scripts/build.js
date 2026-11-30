@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encodeLevels, parseLevelTsv, splitWords } from "../src/lib/wordlist.js";
-import { headersFile, renderSite, robotsTxt, sitemapXml, symbolsCss } from "../src/render.js";
+import { headersFile, hieroglyphsCss, renderSite, robotsTxt, sitemapXml, symbolsCss } from "../src/render.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -33,12 +33,15 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
   writeFileSync(join(dist, "_headers"), headersFile(noindex));
   writeFileSync(join(dist, "css", "site.css"), readFileSync(join(root, "src", "site.css")));
   writeFileSync(join(dist, "css", "symbols.css"), symbolsCss());
+  writeFileSync(join(dist, "css", "hieroglyphs.css"), hieroglyphsCss());
 
   cpSync(join(root, "src", "client"), join(dist, "js"), { recursive: true });
   cpSync(join(root, "src", "lib"), join(dist, "lib"), { recursive: true });
   cpSync(join(root, "fonts", "puzzle-cipher-symbols.woff2"), join(dist, "fonts", "puzzle-cipher-symbols.woff2"));
   cpSync(join(root, "fonts", "puzzle-cipher-symbols-2.woff2"), join(dist, "fonts", "puzzle-cipher-symbols-2.woff2"));
+  cpSync(join(root, "fonts", "puzzle-cipher-hieroglyphs.woff2"), join(dist, "fonts", "puzzle-cipher-hieroglyphs.woff2"));
   cpSync(join(root, "data", "OFL-NotoSansSymbols.txt"), join(dist, "fonts", "OFL.txt"));
+  cpSync(join(root, "data", "OFL-NotoSansEgyptianHieroglyphs.txt"), join(dist, "fonts", "OFL-hieroglyphs.txt"));
   cpSync(join(root, "assets", "favicon.svg"), join(dist, "favicon.svg"));
   cpSync(join(root, "assets", "favicon.ico"), join(dist, "favicon.ico"));
   cpSync(join(root, "assets", "apple-touch-icon.png"), join(dist, "apple-touch-icon.png"));
@@ -71,6 +74,8 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-word-ladder-solver.png",
     "og-polybius-square.png",
     "og-a1z26.png",
+    "og-word-search-solver.png",
+    "og-hieroglyphics-translator.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",

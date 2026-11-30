@@ -5,9 +5,9 @@
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail", "polybius", "a1z26"] },
-  { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword", "hangman", "ladder"] },
+  { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "ws-solver", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
-  { label: "Symbols", ids: ["wingdings", "runes"] },
+  { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
 ];
 export const TRADEMARK =
   "Wingdings is a trademark of Microsoft Corporation. This site is not affiliated with or endorsed by Microsoft. No Microsoft font files are used.";
@@ -347,6 +347,33 @@ export const tools = [
     blurb: "Change one letter at a time.",
     script: "/js/ladder-page.js",
     og: "/og/word-ladder-solver.png",
+  },
+  {
+    id: "ws-solver",
+    name: "Word Search Solver",
+    path: "/word-search-solver/",
+    title: "Word Search Solver \u2013 Find Every Word in the Grid",
+    h1: "Word Search Solver",
+    description:
+      "Word search solver: paste a letter grid and a word list to mark every word in eight directions. Missing words are listed. Everything runs in your browser.",
+    lede: "Paste a letter grid and a list of words. The solver marks every word in eight directions and lists any word it cannot find.",
+    blurb: "Mark every word in a letter grid.",
+    script: "/js/wordsearch-solve-page.js",
+    og: "/og/word-search-solver.png",
+  },
+  {
+    id: "hiero",
+    name: "Hieroglyphics Translator",
+    path: "/hieroglyphics-translator/",
+    title: "Hieroglyphics Translator \u2013 English Letters to Signs (Not a Translation)",
+    h1: "Hieroglyphics Translator",
+    description:
+      "Hieroglyphics translator: map A-Z to Unicode Egyptian signs. This is a letter convention, not a translation into Egyptian. Everything runs in your browser.",
+    lede: "Write English letters as Unicode Egyptian signs. This is a modern letter convention, not a translation into the Egyptian language.",
+    blurb: "Map A to Z onto Egyptian signs.",
+    script: "/js/hieroglyphs-page.js",
+    og: "/og/hieroglyphics-translator.png",
+    hieroFont: true,
   },
   {
     id: "polybius",

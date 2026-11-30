@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hieroglyphics Translator – English Letters to Signs (Not a Translation)</title>
+<meta name="description" content="Hieroglyphics translator: map A-Z to Unicode Egyptian signs. This is a letter convention, not a translation into Egyptian. Everything runs in your browser.">
+<link rel="canonical" href="https://puzzleandcipher.com/hieroglyphics-translator/">
+
+<meta property="og:title" content="Hieroglyphics Translator – English Letters to Signs (Not a Translation)">
+<meta property="og:description" content="Hieroglyphics translator: map A-Z to Unicode Egyptian signs. This is a letter convention, not a translation into Egyptian. Everything runs in your browser.">
+<meta property="og:url" content="https://puzzleandcipher.com/hieroglyphics-translator/">
+<meta property="og:image" content="https://puzzleandcipher.com/og/hieroglyphics-translator.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c1915">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/hieroglyphs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+  <rect width="32" height="32" rx="8" fill="#efe6d6"></rect>
+  <circle cx="8" cy="16" r="2.1" fill="#1c1915"></circle>
+  <circle cx="14" cy="16" r="2.1" fill="#1c1915"></circle>
+  <circle cx="20" cy="16" r="2.1" fill="#1c1915"></circle>
+  <rect x="24" y="14.4" width="5.5" height="3.2" rx="1.2" fill="#9a3412"></rect>
+</svg><span>Puzzle &amp; Cipher Tools</span></a>
+  <details class="tool-menu">
+    <summary>Tools</summary>
+    <div class="menu-panel"><section class="menu-group"><p class="menu-label">Morse</p><nav aria-label="Morse"><a href="/">Morse Code Translator</a><a href="/morse-code-alphabet-chart/">Morse Code Alphabet Chart</a><a href="/morse-code-decoder/">Morse Code Decoder</a><a href="/morse-code-audio-translator/">Morse Code Audio Translator</a><a href="/morse-code-practice/">Morse Code Practice</a></nav></section><section class="menu-group"><p class="menu-label">Ciphers</p><nav aria-label="Ciphers"><a href="/cryptogram-solver/">Cryptogram Solver</a><a href="/cryptogram-puzzles/">Cryptogram Puzzles</a><a href="/cipher-decoder/">Cipher Decoder</a><a href="/cipher-identifier/">Cipher Identifier</a><a href="/rot13/">ROT13 Decoder</a><a href="/pigpen-cipher/">Pigpen Cipher</a><a href="/atbash-cipher/">Atbash Cipher</a><a href="/rail-fence-cipher/">Rail Fence Cipher</a><a href="/polybius-square/">Polybius Square</a><a href="/a1z26/">A1Z26 Cipher</a></nav></section><section class="menu-group"><p class="menu-label">Word puzzles</p><nav aria-label="Word puzzles"><a href="/anagram-solver/">Anagram Solver</a><a href="/unscramble-words/">Unscramble Words</a><a href="/word-search-generator/">Word Search Generator</a><a href="/word-search-solver/">Word Search Solver</a><a href="/crossword-solver/">Crossword Solver</a><a href="/hangman-solver/">Hangman Solver</a><a href="/word-ladder-solver/">Word Ladder Solver</a></nav></section><section class="menu-group"><p class="menu-label">Number puzzles</p><nav aria-label="Number puzzles"><a href="/sudoku-solver/">Sudoku Solver</a><a href="/printable-sudoku/">Printable Sudoku</a><a href="/sudoku-generator/">Sudoku Generator</a><a href="/maze-generator/">Maze Generator</a><a href="/nonogram-solver/">Nonogram Solver</a></nav></section><section class="menu-group"><p class="menu-label">Symbols</p><nav aria-label="Symbols"><a href="/wingdings-translator/">Wingdings Translator</a><a href="/runes-translator/">Runes Translator</a><a href="/hieroglyphics-translator/" aria-current="page">Hieroglyphics Translator</a></nav></section></div>
+  </details>
+</header>
+<main class="wrap" id="main">
+<h1>Hieroglyphics Translator</h1>
+<p class="lede">Write English letters as Unicode Egyptian signs. This is a modern letter convention, not a translation into the Egyptian language.</p>
+<p class="where">Everything runs in your browser; nothing you type is uploaded.</p>
+<p class="notice" id="hiero-notice">This is a modern English-letter convention that maps A–Z to Unicode Egyptian Hieroglyphs (Gardiner signs). It is not a translation into the Egyptian language, and it is not a scholarly transliteration.</p>
+<div class="tool-wrap" id="tool">
+  <section class="tool" aria-label="Hieroglyphics Translator">
+    <div class="field">
+      <label for="hiero-input">Your text</label>
+      <textarea id="hiero-input" rows="2" spellcheck="false" autocomplete="off" placeholder="HELLO"></textarea>
+    </div>
+    <div class="modes" role="group" aria-label="Direction">
+      <button type="button" class="btn" id="mode-encode" aria-pressed="true">Letters to signs</button>
+      <button type="button" class="btn" id="mode-decode" aria-pressed="false">Signs to letters</button>
+    </div>
+    <div class="field">
+      <label for="hiero-output">Result</label>
+      <textarea id="hiero-output" class="hiero-out" rows="3" readonly spellcheck="false"></textarea>
+    </div>
+    <p id="hiero-codes" class="hint"></p>
+    <p id="hiero-note" class="note" role="status"></p>
+    <p class="hint">A Gardiner sign is a catalog number for an Egyptian hieroglyph, such as O4. C and K share a sign, E and I share a sign, U and W share a sign, and F and V share a sign. A shared sign is not one unique letter when you read it back.</p>
+    <div class="actions">
+      <button type="button" class="btn" id="btn-example"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-.8L19 8.4 15.6 5 5 15.6 4 20z"></path><path d="M13.5 7.1l3.4 3.4"></path></svg><span class="btn-label">Try example</span></button>
+      <button type="button" class="btn primary" id="btn-copy"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="1.5"></rect><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15"></path></svg><span class="btn-label">Copy</span></button>
+      <button type="button" class="btn" id="btn-share"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l2-2a4 4 0 0 0-6-6l-1 1"></path><path d="M14 11a4 4 0 0 0-6 0l-2 2a4 4 0 0 0 6 6l1-1"></path></svg><span class="btn-label">Share link</span></button>
+      <button type="button" class="btn" id="btn-clear"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 13h6l1-13"></path></svg><span class="btn-label">Clear</span></button>
+    </div>
+    <p id="hiero-status" class="status" role="status"></p>
+    <h2 class="subtitle">A to Z</h2>
+    <p class="hint">The signs are Unicode Egyptian Hieroglyphs. The short code beside each letter is its Gardiner catalog number. The page includes its own font for these signs, a subset of Noto Sans Egyptian Hieroglyphs under the SIL Open Font License. See Credits.</p>
+    <ul class="hiero-chart" aria-label="A to Z sign chart"><li><span class="hiero-sign">𓄿</span><span>A G1</span></li><li><span class="hiero-sign">𓃀</span><span>B D58</span></li><li><span class="hiero-sign">𓎡</span><span>C V31</span></li><li><span class="hiero-sign">𓂧</span><span>D D46</span></li><li><span class="hiero-sign">𓇋</span><span>E M17</span></li><li><span class="hiero-sign">𓆑</span><span>F I9</span></li><li><span class="hiero-sign">𓎼</span><span>G W11</span></li><li><span class="hiero-sign">𓉔</span><span>H O4</span></li><li><span class="hiero-sign">𓇋</span><span>I M17</span></li><li><span class="hiero-sign">𓆓</span><span>J I10</span></li><li><span class="hiero-sign">𓎡</span><span>K V31</span></li><li><span class="hiero-sign">𓄡</span><span>L E23</span></li><li><span class="hiero-sign">𓅓</span><span>M G17</span></li><li><span class="hiero-sign">𓈖</span><span>N N35</span></li><li><span class="hiero-sign">𓏲</span><span>O Z7</span></li><li><span class="hiero-sign">𓊪</span><span>P Q3</span></li><li><span class="hiero-sign">𓈎</span><span>Q N29</span></li><li><span class="hiero-sign">𓂋</span><span>R D21</span></li><li><span class="hiero-sign">𓋴</span><span>S S29</span></li><li><span class="hiero-sign">𓏏</span><span>T X1</span></li><li><span class="hiero-sign">𓅱</span><span>U G43</span></li><li><span class="hiero-sign">𓆑</span><span>V I9</span></li><li><span class="hiero-sign">𓅱</span><span>W G43</span></li><li><span class="hiero-sign">𓐍</span><span>X Aa1</span></li><li><span class="hiero-sign">𓇌</span><span>Y M17A</span></li><li><span class="hiero-sign">𓊃</span><span>Z O34</span></li></ul>
+    <p class="limits">Up to 2,000 characters. A longer message asks you to split it.</p>
+  </section>
+</div>
+<section class="how"><h2>How to use</h2><ol><li><span class="step-icon"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-.8L19 8.4 15.6 5 5 15.6 4 20z"></path><path d="M13.5 7.1l3.4 3.4"></path></svg></span><p>Type English letters. The page says this is a letter convention, not a translation into Egyptian.</p></li><li><span class="step-icon"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 21h4"></path><path d="M12 3a6 6 0 0 0-3 11c.5.6 1 1.4 1 2h4c0-.6.5-1.4 1-2a6 6 0 0 0-3-11z"></path></svg></span><p>Press &quot;Try example&quot; to load HELLO, which becomes the official five signs.</p></li><li><span class="step-icon"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="1.5"></rect><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15"></path></svg></span><p>Press &quot;Copy&quot; to copy the result. C and K, E and I, U and W, and F and V share signs.</p></li></ol></section>
+<section class="example"><h2>Example</h2>
+<p>Owen wanted to write HELLO as Unicode Egyptian signs, and to be told this was a modern letter convention, not a translation.</p>
+<table><thead><tr><th>Before</th><th>After</th></tr></thead>
+<tbody><tr><td><pre>HELLO</pre></td><td><pre class="hiero-out">𓉔𓇋𓄡𓄡𓏲</pre></td></tr></tbody></table>
+</section>
+<section class="faq"><h2>FAQ</h2><details><summary>Is this a translation?</summary><p>No. This is not a translation into the Egyptian language, and it is not a scholarly transliteration. It maps modern English letters onto catalog signs.</p></details><details><summary>Which letters share a sign?</summary><p>C and K share a sign, E and I share a sign, U and W share a sign, and F and V share a sign. Reading a shared sign back lists every letter it can be.</p></details><details><summary>What kind of signs are these?</summary><p>They are Unicode Egyptian Hieroglyphs, in the range U+13000 to U+1342F. A Gardiner sign is a catalog number for one of those hieroglyphs. The page includes a small font so the signs are not empty boxes.</p></details><details><summary>Does this leave the browser?</summary><p>No. The work stays in your browser. Nothing you type is uploaded.</p></details></section>
+<section class="more"><h2>More puzzle tools</h2><ul class="cards"><li class="card"><a href="/">Morse Code Translator</a><p>Turn dots and dashes into words, or words into sound.</p></li><li class="card"><a href="/anagram-solver/">Anagram Solver</a><p>Use every letter to find real words.</p></li><li class="card"><a href="/unscramble-words/">Unscramble Words</a><p>Find every word those letters can spell.</p></li><li class="card"><a href="/sudoku-solver/">Sudoku Solver</a><p>Fill a 9 by 9 sudoku or ask for one hint.</p></li><li class="card"><a href="/maze-generator/">Maze Generator</a><p>Print a maze and its answer.</p></li><li class="card"><a href="/wingdings-translator/">Wingdings Translator</a><p>Turn text into symbols and symbols back into text.</p></li><li class="card"><a href="/word-search-generator/">Word Search Generator</a><p>Make a printable word search.</p></li><li class="card"><a href="/cryptogram-solver/">Cryptogram Solver</a><p>Solve a letter-substitution puzzle.</p></li><li class="card"><a href="/crossword-solver/">Crossword Solver</a><p>Find words that fit the letters you know.</p></li><li class="card"><a href="/cipher-decoder/">Cipher Decoder</a><p>Try the classic ciphers on this site.</p></li><li class="card"><a href="/cipher-identifier/">Cipher Identifier</a><p>Guess which classic cipher a message might be.</p></li><li class="card"><a href="/nonogram-solver/">Nonogram Solver</a><p>Fill a grid from the row and column numbers.</p></li><li class="card"><a href="/morse-code-alphabet-chart/">Morse Code Alphabet Chart</a><p>See letters, numbers, and marks in Morse code.</p></li><li class="card"><a href="/rot13/">ROT13 Decoder</a><p>Shift letters by 13 and read them back.</p></li><li class="card"><a href="/morse-code-decoder/">Morse Code Decoder</a><p>Turn dots and dashes into words.</p></li><li class="card"><a href="/morse-code-audio-translator/">Morse Code Audio Translator</a><p>Decode a Morse tone recording on this page.</p></li><li class="card"><a href="/pigpen-cipher/">Pigpen Cipher</a><p>Draw letters as symbols, or tap symbols to read them.</p></li><li class="card"><a href="/atbash-cipher/">Atbash Cipher</a><p>Swap A with Z and B with Y.</p></li><li class="card"><a href="/rail-fence-cipher/">Rail Fence Cipher</a><p>Zigzag a message over two or more rails.</p></li><li class="card"><a href="/morse-code-practice/">Morse Code Practice</a><p>Hear a short message and type it back.</p></li><li class="card"><a href="/printable-sudoku/">Printable Sudoku</a><p>Print free sudoku puzzles with a separate answer page.</p></li><li class="card"><a href="/sudoku-generator/">Sudoku Generator</a><p>Make a sudoku and its unique answer.</p></li><li class="card"><a href="/cryptogram-puzzles/">Cryptogram Puzzles</a><p>Make a letter puzzle, or solve today's quote.</p></li><li class="card"><a href="/runes-translator/">Runes Translator</a><p>Write letters as Elder Futhark runes.</p></li><li class="card"><a href="/hangman-solver/">Hangman Solver</a><p>Find words that fit a letter pattern.</p></li><li class="card"><a href="/word-ladder-solver/">Word Ladder Solver</a><p>Change one letter at a time.</p></li><li class="card"><a href="/word-search-solver/">Word Search Solver</a><p>Mark every word in a letter grid.</p></li><li class="card"><a href="/polybius-square/">Polybius Square</a><p>Write letters as pairs on a 5 by 5 grid.</p></li><li class="card"><a href="/a1z26/">A1Z26 Cipher</a><p>A is 1 and Z is 26.</p></li></ul></section>
+</main>
+<footer class="foot">
+  <div class="inner">
+    <nav aria-label="About this site">
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/credits/">Credits</a>
+      <a href="mailto:alan.chang198807@gmail.com">Feedback</a>
+    </nav>
+    <p class="trade">Wingdings is a trademark of Microsoft Corporation. This site is not affiliated with or endorsed by Microsoft. No Microsoft font files are used.</p>
+  </div>
+</footer>
+<script type="module" src="/js/hieroglyphs-page.js"></script>
+</body>
+</html>

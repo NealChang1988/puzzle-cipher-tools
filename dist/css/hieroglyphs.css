@@ -1,0 +1,8 @@
+@font-face {
+  font-family: "Puzzle Cipher Hieroglyphs";
+  src: url("/fonts/puzzle-cipher-hieroglyphs.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1313F, U+130C0, U+133A1, U+130A7, U+131CB, U+13191, U+133BC, U+13254, U+13193, U+13121, U+13153, U+13216, U+133F2, U+132AA, U+1320E, U+1308B, U+132F4, U+133CF, U+13171, U+1340D, U+131CC, U+13283;
+}
