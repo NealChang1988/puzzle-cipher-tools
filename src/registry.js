@@ -3,9 +3,9 @@
  * The header uses menuGroups so the same tools fit at every width.
  */
 export const menuGroups = [
-  { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
+  { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail", "polybius", "a1z26"] },
-  { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "ws-solver", "crossword", "hangman", "ladder"] },
+  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "ws-solver", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
 ];
@@ -400,6 +400,32 @@ export const tools = [
     blurb: "A is 1 and Z is 26.",
     script: "/js/number-cipher-page.js",
     og: "/og/a1z26.png",
+  },
+  {
+    id: "anagram-gen",
+    name: "Anagram Generator",
+    path: "/anagram-generator/",
+    title: "Anagram Generator \u2013 Rearrange a Name Into Real Words",
+    h1: "Anagram Generator",
+    description:
+      "Anagram generator: rearrange a name or phrase into real English words, using every letter. Words are from the ENABLE word list. Everything runs in your browser.",
+    lede: "Rearrange a name or phrase into real English words, using every letter. This is a different tool from the Anagram Solver.",
+    blurb: "Turn a name into a real phrase.",
+    script: "/js/anagram-phrase-page.js",
+    og: "/og/anagram-generator.png",
+  },
+  {
+    id: "sos",
+    name: "SOS Morse Code",
+    path: "/sos-morse-code/",
+    title: "SOS Morse Code \u2013 How to Write It and Play the Sound",
+    h1: "SOS Morse Code",
+    description:
+      "SOS Morse code: see how SOS is written as ... --- ..., play the sound, or download a WAV. Try another word in the same tool. Everything runs in your browser.",
+    lede: "SOS is the international distress signal in Morse: three short, three long, three short. Play it, download a WAV, or try another word.",
+    blurb: "See, hear, and save the SOS Morse signal.",
+    script: "/js/sos-morse-page.js",
+    og: "/og/sos-morse-code.png",
   },
 ];
 

@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "id": "anagram-clint-eastwood",
+      "fn": "anagram_phrase_ok",
+      "input": {
+        "source": "CLINT EASTWOOD",
+        "phrase": "OLD WEST ACTION"
+      },
+      "expected": true
+    },
+    {
+      "id": "anagram-clint-eastwood-lower",
+      "fn": "anagram_phrase_ok",
+      "input": {
+        "source": "clint eastwood",
+        "phrase": "OLD WEST ACTION"
+      },
+      "expected": true
+    },
+    {
+      "id": "anagram-dormitory",
+      "fn": "anagram_phrase_ok",
+      "input": {
+        "source": "DORMITORY",
+        "phrase": "DIRTY ROOM"
+      },
+      "expected": true
+    },
+    {
+      "id": "anagram-letter-bag-clint",
+      "fn": "letters_of_sorted",
+      "input": {
+        "text": "CLINT EASTWOOD"
+      },
+      "expected": "acdeilnoosttw"
+    },
+    {
+      "id": "anagram-letter-bag-dormitory",
+      "fn": "letters_of_sorted",
+      "input": {
+        "text": "DORMITORY"
+      },
+      "expected": "dimoorrty"
+    },
+    {
+      "id": "morse-sos-enc",
+      "fn": "to_morse",
+      "input": {
+        "text": "SOS"
+      },
+      "expected": "... --- ..."
+    },
+    {
+      "id": "morse-sos-enc-lower",
+      "fn": "to_morse",
+      "input": {
+        "text": "sos"
+      },
+      "expected": "... --- ..."
+    },
+    {
+      "id": "morse-sos-dec",
+      "fn": "from_morse",
+      "input": {
+        "code": "... --- ..."
+      },
+      "expected": "SOS"
+    },
+    {
+      "id": "morse-sos-dec-bullets",
+      "fn": "from_morse",
+      "input": {
+        "code": "••• −−− •••"
+      },
+      "expected": "SOS"
+    },
+    {
+      "id": "morse-sos-dec-bullets-spaces",
+      "fn": "from_morse",
+      "input": {
+        "code": "•••  −−−  •••"
+      },
+      "expected": "SOS"
+    },
+    {
+      "id": "sos-units-20wpm",
+      "fn": "sos_units",
+      "input": null,
+      "expected": 27
+    },
+    {
+      "id": "sos-duration-20wpm",
+      "fn": "sos_duration_ms",
+      "input": 20,
+      "expected": 1620
+    }
+  ]
+}

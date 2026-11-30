@@ -16,6 +16,7 @@ import { cryptogramPuzzlesBody, runesBody } from "./batch8-html.js";
 import { hangmanBody, wordLadderBody } from "./batch9-html.js";
 import { a1z26Body, polybiusBody } from "./batch10-html.js";
 import { hieroglyphicsBody, wordSearchSolverBody } from "./batch11-html.js";
+import { anagramGeneratorBody, sosMorseBody } from "./batch12-html.js";
 import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
@@ -300,7 +301,7 @@ function lettersBody(kind, index) {
   const before = anagram ? "LISTEN" : "P, L, O, E";
   const after = anagram ? listen.words.map((item) => item.word).join(", ") : groupLines(ploe.words);
   const cross = anagram
-    ? 'Need shorter words too? Try <a href="/unscramble-words/">Unscramble Words</a>.'
+    ? 'Need shorter words too? Try <a href="/unscramble-words/">Unscramble Words</a>. Need a whole phrase that uses every letter? Try <a href="/anagram-generator/">Anagram Generator</a>.'
     : 'Need every letter used? Try <a href="/anagram-solver/">Anagram Solver</a>.';
   const own = anagram
     ? `<section class="about-tool"><h2>Rearrange every letter</h2><p>An anagram uses ALL of the letters, in a new order. Use this page to solve a word puzzle or to make a puzzle from a word you chose.</p></section>`
@@ -634,6 +635,8 @@ export function renderSite(config, { noindex = false } = {}) {
     a1z26: () => a1z26Body(),
     "ws-solver": () => wordSearchSolverBody(),
     hiero: () => hieroglyphicsBody(),
+    "anagram-gen": () => anagramGeneratorBody(),
+    sos: () => sosMorseBody(),
   };
   for (const tool of tools) {
     pages.push({
