@@ -252,7 +252,7 @@
       "types": ["atbash"],
       "plain_by_type": { "atbash": "HELLO" },
       "first": "atbash",
-      "links": { "atbash": null },
+      "links": { "atbash": "/atbash-cipher/" },
       "forbidden": ["caesar", "rot13", "vigenere", "playfair", "affine"]
     },
     {

@@ -111,6 +111,8 @@ try {
     "Cipher Decoder",
     "Cipher Identifier",
     "ROT13 Decoder",
+    "Pigpen Cipher",
+    "Atbash Cipher",
     "Anagram Solver",
     "Unscramble Words",
     "Word Search Generator",
@@ -188,7 +190,7 @@ try {
     const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 16 || missing.length || clipped.length || scroll || !value.open) {
+    if (value.links.length !== 18 || missing.length || clipped.length || scroll || !value.open) {
       problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
@@ -206,7 +208,7 @@ try {
   const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 16 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+  if (phone.links.length !== 18 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
     problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
   }
   const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
@@ -269,6 +271,8 @@ try {
     ["ROT13 Decoder", "/rot13/"],
     ["Morse Code Decoder", "/morse-code-decoder/"],
     ["Morse Code Audio Translator", "/morse-code-audio-translator/"],
+    ["Pigpen Cipher", "/pigpen-cipher/"],
+    ["Atbash Cipher", "/atbash-cipher/"],
   ];
   for (let t = 0; t < newTools.length; t++) {
     const name = newTools[t][0];
@@ -315,7 +319,7 @@ try {
 
   for (const width of [320, 375]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/"]) {
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/"]) {
       await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
       await new Promise((resolve) => setTimeout(resolve, 300));
       const before = await menuReport();
@@ -334,7 +338,11 @@ try {
                   ? "morse-decode-input"
                   : path === "/morse-code-audio-translator/"
                     ? "audio-file"
-                    : "cipher-input";
+                    : path === "/pigpen-cipher/"
+                      ? "pigpen-input"
+                      : path === "/atbash-cipher/"
+                        ? "atbash-input"
+                        : "cipher-input";
       const first = (
         await send(
           "Runtime.evaluate",

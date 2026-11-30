@@ -381,6 +381,21 @@ export function pigpen(text) {
   return { ids, unknown: unique(unknown) };
 }
 
+const PIGPEN_LETTER = {};
+for (const letter of Object.keys(PIGPEN)) PIGPEN_LETTER[PIGPEN[letter]] = letter;
+
+export function lettersFromPigpenIds(ids) {
+  const list = ids || [];
+  let output = "";
+  const unknown = [];
+  for (let i = 0; i < list.length; i++) {
+    const letter = PIGPEN_LETTER[list[i]];
+    if (letter) output += letter;
+    else unknown.push(String(list[i]));
+  }
+  return { output, unknown };
+}
+
 export function scorePlain(plain, words) {
   const tokens = String(plain).split(/\s+/);
   let score = 0;
@@ -632,7 +647,7 @@ export function identify(text, words) {
     const atbashScore = scorePlain(flipped, words);
     if (meets(atbashScore)) {
       guesses.push(
-        guess("atbash", flipped, `A becomes Z, B becomes Y. scores ${atbashScore.score}`, null, {
+        guess("atbash", flipped, `A becomes Z, B becomes Y. scores ${atbashScore.score}`, "/atbash-cipher/", {
           label: "Atbash",
           score: atbashScore.score,
         }),

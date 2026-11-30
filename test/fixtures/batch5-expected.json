@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {"id": "pigpen-SOS", "fn": "pigpen_ids", "input": "SOS", "expected": ["x-n", "box-e-dot", "x-n"]},
+    {"id": "pigpen-A", "fn": "pigpen_ids", "input": "A", "expected": ["box-nw"]},
+    {"id": "pigpen-E", "fn": "pigpen_ids", "input": "E", "expected": ["box-c"]},
+    {"id": "pigpen-S", "fn": "pigpen_ids", "input": "S", "expected": ["x-n"]},
+    {"id": "pigpen-Z", "fn": "pigpen_ids", "input": "Z", "expected": ["x-w-dot"]},
+    {"id": "pigpen-HELLO", "fn": "pigpen_ids", "input": "HELLO", "expected": ["box-s", "box-c", "box-ne-dot", "box-ne-dot", "box-e-dot"]},
+    {"id": "pigpen-decode-SOS", "fn": "from_pigpen_ids", "input": ["x-n", "box-e-dot", "x-n"], "expected": "SOS"},
+    {"id": "atbash-HELLO", "fn": "atbash", "input": "HELLO", "expected": "SVOOL"},
+    {"id": "atbash-SVOOL", "fn": "atbash", "input": "SVOOL", "expected": "HELLO"},
+    {"id": "atbash-ABCXYZ", "fn": "atbash", "input": "ABCXYZ", "expected": "ZYXCBA"},
+    {"id": "atbash-ZYXCBA", "fn": "atbash", "input": "ZYXCBA", "expected": "ABCXYZ"},
+    {"id": "atbash-Hello-World", "fn": "atbash", "input": "Hello, World!", "expected": "SVOOL, DLIOW!"}
+  ]
+}

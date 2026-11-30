@@ -4,7 +4,7 @@
  */
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio"] },
-  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13"] },
+  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
   { label: "Number puzzles", ids: ["sudoku", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings"] },
@@ -217,6 +217,32 @@ export const tools = [
     blurb: "Decode a Morse tone recording on this page.",
     script: "/js/morse-audio-page.js",
     og: "/og/morse-code-audio-translator.png",
+  },
+  {
+    id: "pigpen",
+    name: "Pigpen Cipher",
+    path: "/pigpen-cipher/",
+    title: "Pigpen Cipher \u2013 Draw and Read the Symbols",
+    h1: "Pigpen Cipher",
+    description:
+      "Pigpen cipher: draw letters as self-drawn tic-tac-toe and X symbols, or tap those symbols to read the letters back. Everything runs in your browser.",
+    lede: "Draw letters as pigpen symbols, or tap the symbols to read the letters back.",
+    blurb: "Draw letters as symbols, or tap symbols to read them.",
+    script: "/js/pigpen-page.js",
+    og: "/og/pigpen-cipher.png",
+  },
+  {
+    id: "atbash",
+    name: "Atbash Cipher",
+    path: "/atbash-cipher/",
+    title: "Atbash Cipher \u2013 A Becomes Z, B Becomes Y",
+    h1: "Atbash Cipher",
+    description:
+      "Atbash cipher: A becomes Z and B becomes Y. Type a message to encode or decode it instantly; doing it twice gives the original. Everything runs in your browser.",
+    lede: "A becomes Z and B becomes Y. The same step encodes and decodes.",
+    blurb: "Swap A with Z and B with Y.",
+    script: "/js/atbash-page.js",
+    og: "/og/atbash-cipher.png",
   },
 ];
 

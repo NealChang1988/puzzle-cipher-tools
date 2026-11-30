@@ -46,6 +46,8 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Cipher Decoder",
     "Cipher Identifier",
     "ROT13 Decoder",
+    "Pigpen Cipher",
+    "Atbash Cipher",
     "Anagram Solver",
     "Unscramble Words",
     "Word Search Generator",
