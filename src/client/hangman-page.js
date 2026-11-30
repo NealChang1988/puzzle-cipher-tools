@@ -76,7 +76,7 @@ export function mount(doc) {
     paint(found.words);
     const extra = found.words.length > 300 ? " Showing the first 300. Add a letter you know to shorten the list." : "";
     const hidden = found.hidden ? ` ${found.hidden} offensive ${found.hidden === 1 ? "word" : "words"} hidden.` : "";
-    say(found.words.length ? `${found.words.length} ${found.words.length === 1 ? "word" : "words"} still fit.${hidden}${extra}` : "No word fits. Check the pattern, or remove a wrong letter.");
+    say(found.words.length ? `${found.words.length} ${found.words.length === 1 ? "word still fits" : "words still fit"}.${hidden}${extra}` : "No word fits. Check the pattern, or remove a wrong letter.");
   }
 
   pattern.addEventListener("input", () => run());

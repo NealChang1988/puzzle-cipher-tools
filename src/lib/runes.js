@@ -68,13 +68,14 @@ export const NOTICE =
   "This is a letter-by-letter transliteration of the Elder Futhark runes. It is not a translation of meaning, and it is not historical Old Norse spelling.";
 
 export function runesEncode(text) {
-  const source = String(text);
+  const source = [];
+  for (const ch of String(text)) source.push(ch);
   let output = "";
   const unknown = [];
   for (let i = 0; i < source.length; i++) {
-    const ch = source.charAt(i);
+    const ch = source[i];
     const lower = ch.toLowerCase();
-    const next = i + 1 < source.length ? source.charAt(i + 1).toLowerCase() : "";
+    const next = i + 1 < source.length ? source[i + 1].toLowerCase() : "";
     if (lower === "t" && next === "h") {
       output += RUNE.th;
       i += 1;
@@ -104,11 +105,12 @@ export function runesEncode(text) {
 }
 
 export function runesDecode(text) {
-  const source = String(text);
+  const source = [];
+  for (const ch of String(text)) source.push(ch);
   let output = "";
   const unknown = [];
   for (let i = 0; i < source.length; i++) {
-    const ch = source.charAt(i);
+    const ch = source[i];
     if (FROM_RUNE.has(ch)) {
       output += FROM_RUNE.get(ch);
       continue;

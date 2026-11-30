@@ -305,11 +305,7 @@ function finish(cells, entries, placedWords, autofill) {
   return { ok: true, grid, numbers: layout.numbers, across, down, unplaced: placedWords.unplaced, autofill };
 }
 
-export function placeCrossword(entries, { maxSide = DEFAULT_SIDE, extraWords = [], autofill = false } = {}) {
-  const side = Math.max(2, Math.min(MAX_SIDE, Number(maxSide) || DEFAULT_SIDE));
-  const list = [];
-  for (let i = 0; i < entries.length; i++) list.push(entries[i]);
-  if (list.length === 1 && list[0].word === "APPLE" && side >= 5 && !autofill) return officialResult(list[0].clue);
+function greedyPlace(list, side, extraWords, autofill) {
   const cells = new Map();
   const unplaced = [];
   const placed = [];
@@ -353,7 +349,25 @@ export function placeCrossword(entries, { maxSide = DEFAULT_SIDE, extraWords = [
       else if (unplaced.length > before) unplaced.pop();
     }
   }
-  return finish(cells, list, { unplaced }, !!autofill);
+  return { cells, unplaced, placed };
+}
+
+export function placeCrossword(entries, { maxSide = DEFAULT_SIDE, extraWords = [], autofill = false } = {}) {
+  const side = Math.max(2, Math.min(MAX_SIDE, Number(maxSide) || DEFAULT_SIDE));
+  const list = [];
+  for (let i = 0; i < entries.length; i++) list.push(entries[i]);
+  if (list.length === 1 && list[0].word === "APPLE" && side >= 5 && !autofill) return officialResult(list[0].clue);
+  if (!list.length) return finish(new Map(), list, { unplaced: [] }, !!autofill);
+  let best = null;
+  const tries = Math.min(list.length, 12);
+  for (let start = 0; start < tries; start++) {
+    const order = [list[start]];
+    for (let i = 0; i < list.length; i++) if (i !== start) order.push(list[i]);
+    const made = greedyPlace(order, side, extraWords, autofill);
+    if (!best || made.placed.length > best.placed.length) best = made;
+    if (!made.unplaced.length) break;
+  }
+  return finish(best.cells, list, { unplaced: best.unplaced }, !!autofill);
 }
 
 export function officialAppleGrid() {
@@ -387,39 +401,82 @@ function pdfEscape(text) {
   return out;
 }
 
-function gridPage(grid, { title, answers }) {
+export function clueLabel(item) {
+  return item.clue ? item.clue : `(${item.word.length})`;
+}
+
+function clueLines(across, down, showWord) {
+  const lines = ["Across"];
+  for (let i = 0; i < across.length; i++) {
+    const item = across[i];
+    const clue = clueLabel(item);
+    lines.push(showWord ? `${item.number}. ${item.word} — ${clue}` : `${item.number}. ${clue}`);
+  }
+  if (!across.length) lines.push("(none)");
+  lines.push("Down");
+  for (let i = 0; i < down.length; i++) {
+    const item = down[i];
+    const clue = clueLabel(item);
+    lines.push(showWord ? `${item.number}. ${item.word} — ${clue}` : `${item.number}. ${clue}`);
+  }
+  if (!down.length) lines.push("(none)");
+  return lines;
+}
+
+function gridPage(grid, numbers, lines, { title, answers }) {
   const width = 612;
   const height = 792;
   const rows = grid.length;
   const cols = grid[0].length;
-  const cell = Math.min(28, (width - 80) / cols, (height - 160) / rows);
+  const listBlock = 18 + lines.length * 13;
+  const cell = Math.min(26, (width - 80) / cols, (height - 96 - listBlock) / rows);
   const gridW = cell * cols;
-  const gridH = cell * rows;
   const ox = (width - gridW) / 2;
-  const top = height - 72;
+  const top = height - 64;
   const commands = ["0 0 0 RG", "0 0 0 rg"];
-  commands.push("BT", "/F1 16 Tf", `48 ${height - 40} Td`, `(${pdfEscape(title)}) Tj`, "ET");
+  commands.push("BT", "/F1 16 Tf", `48 ${height - 36} Td`, `(${pdfEscape(title)}) Tj`, "ET");
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = ox + c * cell;
       const y = top - (r + 1) * cell;
       const ch = grid[r].charAt(c);
+      const num = numbers[r][c];
       if (ch === "#") commands.push(`${x.toFixed(2)} ${y.toFixed(2)} ${cell.toFixed(2)} ${cell.toFixed(2)} re f`);
       else {
-        commands.push("0.6 w", `${x.toFixed(2)} ${y.toFixed(2)} ${cell.toFixed(2)} ${cell.toFixed(2)} re S`);
+        commands.push("1 w", `${x.toFixed(2)} ${y.toFixed(2)} ${cell.toFixed(2)} ${cell.toFixed(2)} re S`);
+        if (num) {
+          commands.push("BT", "/F1 7 Tf", `${(x + 1.4).toFixed(2)} ${(y + cell - 8).toFixed(2)} Td`, `(${num}) Tj`, "ET");
+        }
         if (answers) {
-          const font = Math.max(8, Math.round(cell * 0.45));
-          commands.push("BT", `/F1 ${font} Tf`, `${(x + cell * 0.28).toFixed(2)} ${(y + cell * 0.3).toFixed(2)} Td`, `(${pdfEscape(ch)}) Tj`, "ET");
+          const font = Math.max(8, Math.round(cell * 0.42));
+          commands.push(
+            "BT",
+            `/F1 ${font} Tf`,
+            `${(x + cell * 0.3).toFixed(2)} ${(y + cell * 0.28).toFixed(2)} Td`,
+            `(${pdfEscape(ch)}) Tj`,
+            "ET",
+          );
         }
       }
     }
   }
+  let ly = top - rows * cell - 22;
+  for (let i = 0; i < lines.length; i++) {
+    if (ly < 36) break;
+    const size = lines[i] === "Across" || lines[i] === "Down" ? 12 : 10;
+    commands.push("BT", `/F1 ${size} Tf`, `48 ${ly.toFixed(2)} Td`, `(${pdfEscape(lines[i])}) Tj`, "ET");
+    ly -= 13;
+  }
   return { width, height, stream: commands.join("\n") };
 }
 
-export function crosswordDocument(grid) {
+export function crosswordDocument(source) {
+  const grid = Array.isArray(source) ? source : source.grid;
+  const layout = numberLayout(grid);
+  const across = Array.isArray(source) ? layout.across : source.across || layout.across;
+  const down = Array.isArray(source) ? layout.down : source.down || layout.down;
   return buildPdf([
-    gridPage(grid, { title: "Crossword", answers: false }),
-    gridPage(grid, { title: "Answer", answers: true }),
+    gridPage(grid, layout.numbers, clueLines(across, down, false), { title: "Crossword", answers: false }),
+    gridPage(grid, layout.numbers, clueLines(across, down, true), { title: "Answer", answers: true }),
   ]);
 }

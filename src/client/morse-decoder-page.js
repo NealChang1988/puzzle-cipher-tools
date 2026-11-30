@@ -1,4 +1,4 @@
-import { unknownMessage, translate } from "../lib/morse.js";
+import { MAX_CHARS, SPACE_LETTERS, TEXT_NOT_MORSE, morseDirectionHint, translate, unknownMessage } from "../lib/morse.js";
 import { COPY_FAILED, copyText, withBusy } from "./ui.js";
 
 function readHash() {
@@ -19,7 +19,27 @@ export function mount(doc) {
   const status = doc.getElementById("morse-decode-status");
   const busy = ["btn-example", "btn-copy", "btn-share", "btn-clear"].map((id) => doc.getElementById(id));
 
+  function showTextHint() {
+    output.value = "";
+    unknown.textContent = "";
+    unknown.append(TEXT_NOT_MORSE.replace(" open the Morse Code Translator.", " open the "));
+    const link = doc.createElement("a");
+    link.setAttribute("href", "/");
+    link.textContent = "Morse Code Translator";
+    unknown.append(link, ".");
+  }
+
   function render() {
+    const hint = [...input.value].length > MAX_CHARS ? "" : morseDirectionHint(input.value);
+    if (input.value.trim() && hint === "text") {
+      showTextHint();
+      return;
+    }
+    if (input.value.trim() && hint === "spaces") {
+      output.value = "";
+      unknown.textContent = SPACE_LETTERS;
+      return;
+    }
     const result = translate(input.value, "morse");
     if (result.error) {
       output.value = "";

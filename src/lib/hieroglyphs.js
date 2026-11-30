@@ -58,9 +58,8 @@ export function hieroCodePointList() {
 
 export function hieroCodes(text) {
   const codes = [];
-  const source = String(text || "");
-  for (let i = 0; i < source.length; i++) {
-    const letter = source.charAt(i).toUpperCase();
+  for (const ch of String(text || "")) {
+    const letter = ch.toUpperCase();
     if (SIGNS[letter]) codes.push(SIGNS[letter][0]);
   }
   return codes;
@@ -68,9 +67,8 @@ export function hieroCodes(text) {
 
 export function hieroCodepoints(text) {
   const points = [];
-  const source = String(text || "");
-  for (let i = 0; i < source.length; i++) {
-    const letter = source.charAt(i).toUpperCase();
+  for (const ch of String(text || "")) {
+    const letter = ch.toUpperCase();
     if (!SIGNS[letter]) continue;
     points.push("U+" + SIGNS[letter][1].toString(16).toUpperCase());
   }
@@ -78,11 +76,12 @@ export function hieroCodepoints(text) {
 }
 
 export function hieroEncode(text) {
-  const source = String(text || "");
+  const source = [];
+  for (const ch of String(text || "")) source.push(ch);
   let output = "";
   const unknown = [];
   for (let i = 0; i < source.length; i++) {
-    const ch = source.charAt(i);
+    const ch = source[i];
     const letter = ch.toUpperCase();
     if (SIGNS[letter]) output += String.fromCodePoint(SIGNS[letter][1]);
     else {
@@ -90,7 +89,7 @@ export function hieroEncode(text) {
       if (ch.trim() && unknown.indexOf(ch) === -1) unknown.push(ch);
     }
   }
-  return { output, unknown, codes: hieroCodes(source) };
+  return { output, unknown, codes: hieroCodes(text) };
 }
 
 export function hieroDecode(text) {

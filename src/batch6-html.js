@@ -108,35 +108,37 @@ ${WHERE}
     <div class="choices">
       <label for="practice-wpm">Speed (WPM) <input id="practice-wpm" type="number" min="5" max="40" value="20"></label>
     </div>
-    <p id="practice-prompt" class="hint">Press Try example to hear SOS at 20 WPM.</p>
+    <p id="practice-prompt" class="hint">Press Try example to hear a short signal at 20 WPM.</p>
     <div class="field">
       <label for="practice-answer">Your answer</label>
       <textarea id="practice-answer" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Type what you heard."></textarea>
     </div>
     <p id="practice-verdict" class="status" role="status"></p>
+    <p id="practice-reveal" class="hint" hidden></p>
     <div class="actions">
       ${button("btn-example", "Try example", "pencil")}
       ${button("btn-play", "Play", "play")}
       ${button("btn-again", "Play again", "play")}
       ${button("btn-wav", "Download WAV", "download")}
       ${button("btn-new", "New word", "refresh")}
+      ${button("btn-reveal", "Show answer", "check").replace('id="btn-reveal"', 'id="btn-reveal" hidden')}
       ${button("btn-clear", "Clear", "clear")}
     </div>
     <p id="practice-status" class="status" role="status"></p>
-    <p class="limits">Speed is 5 to 40 words per minute. 20 is the usual speed. One SOS at 20 WPM lasts 1,620 ms. Sound stays within the 10 minute limit.</p>
+    <p class="limits">Speed is 5 to 40 words per minute. 20 is the usual speed. A three-letter signal at 20 WPM lasts 1,620 ms. Sound stays within the 10 minute limit.</p>
     <p class="hint">There is no microphone. <a href="/">Open the Morse Code Translator</a> for the full toolbox.</p>
   </section>
 </div>
 ${howTo([
-  'Press "Try example" (or Play) to hear SOS at 20 WPM.',
-  "Type what you heard. SOS, sos, and Sos are all counted as correct.",
+  'Press "Try example" (or Play) to hear a short signal at 20 WPM.',
+  "Type what you heard. Capital letters and small letters count as the same answer.",
   'Press "Play again" if you want another listen, or press "Download WAV".',
 ])}
 <section class="example"><h2>Example</h2>
-<p>Priya wanted to practise hearing SOS and typing it back, and to know whether she was right, without sending anything away.</p>
+<p>Priya wanted to practise hearing a short signal and typing it back, and to know whether she was right, without sending anything away.</p>
 <table><thead><tr><th>Before</th><th>After</th></tr></thead>
-<tbody><tr><td><pre>20 WPM SOS tone
-1,620 ms</pre></td><td><pre>Correct for SOS</pre></td></tr></tbody></table>
+<tbody><tr><td><pre>20 WPM tone
+1,620 ms</pre></td><td><pre>Correct.</pre></td></tr></tbody></table>
 </section>
 ${faq([
   [
@@ -144,12 +146,12 @@ ${faq([
     "It uses the same sound engine as the home Morse Code Translator. A dot, a dash, and the gaps follow the same timing.",
   ],
   [
-    "How long is SOS at 20 WPM?",
-    "The official SOS tone is 27 units, which is 1,620 ms at 20 words per minute. There is no extra pause after the last tone.",
+    "How long is the example tone at 20 WPM?",
+    "The example tone is 27 units, which is 1,620 ms at 20 words per minute. There is no extra pause after the last tone.",
   ],
   [
     "Does capitalisation matter?",
-    "No. When you type letters, SOS, sos, and Sos are the same answer. SOA is not SOS.",
+    "No. Capital letters and small letters count as the same answer. A different letter is not correct.",
   ],
   [
     "Is there a microphone?",

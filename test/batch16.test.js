@@ -171,7 +171,10 @@ test("Try example shows the official grid and lists a leftover word", async () =
       { word: "APPLE", row: 0, col: 1 },
     ],
   );
-  assert.equal(clueWords(puzzle).every((item) => item.text === ""), true);
+  assert.deepEqual(
+    clueWords(puzzle).map((item) => item.text),
+    ["(5)", "(5)"],
+  );
   doc.getElementById("crossword-words").value = "APPLE\nXYZZY";
   await doc.getElementById("btn-make").dispatchEvent({ type: "click" });
   assert.match(doc.getElementById("crossword-left").textContent, /XYZZY/);

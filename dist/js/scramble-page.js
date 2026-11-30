@@ -93,7 +93,7 @@ export function mount(doc) {
   function renderCustom() {
     const made = makeSheet(input.value, { seed: seedValue(doc) });
     paint(made);
-    if (made.ok) status.textContent = made.official ? "Official example loaded." : `${made.rows.length} words. Seed ${made.seed}.`;
+    if (made.ok) status.textContent = made.official ? "Example loaded." : `${made.rows.length} words. Seed ${made.seed}.`;
   }
 
   input.addEventListener("input", () => renderCustom());

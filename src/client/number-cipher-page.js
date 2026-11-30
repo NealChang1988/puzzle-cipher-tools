@@ -41,7 +41,7 @@ function noteFor(unknown) {
     if (i) shown += ", ";
     shown += unknown[i];
   }
-  return `These marks were not used: ${shown}. Split a long message, or remove marks this cipher does not use.`;
+  return `These characters were not used: ${shown}. Remove these characters, or put spaces between number pairs.`;
 }
 
 export function mountNumberCipher(doc, { inputId, outputId, noteId, statusId, encode, decode }) {

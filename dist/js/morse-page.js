@@ -1,6 +1,9 @@
 import {
   MAX_SOUND_MS,
+  SPACE_LETTERS,
+  TEXT_NOT_MORSE,
   buildWav,
+  morseDirectionHint,
   segments,
   soundDurationMs,
   timings,
@@ -51,11 +54,33 @@ export function mount(doc) {
   function current() {
     return translate(input.value, mode);
   }
+  function showTextHint() {
+    output.value = "";
+    unknown.textContent = "";
+    unknown.append(TEXT_NOT_MORSE.replace(" open the Morse Code Translator.", " open the "));
+    const link = doc.createElement("a");
+    link.setAttribute("href", "/");
+    link.textContent = "Morse Code Translator";
+    unknown.append(link, ".");
+  }
   function show(result) {
     if (result.error) {
       output.value = "";
       unknown.textContent = result.error;
       return;
+    }
+    const decoding = mode === "morse" || (mode === "auto" && result.direction === "morse");
+    if (decoding && input.value.trim()) {
+      const hint = morseDirectionHint(input.value);
+      if (hint === "text") {
+        showTextHint();
+        return;
+      }
+      if (hint === "spaces") {
+        output.value = "";
+        unknown.textContent = SPACE_LETTERS;
+        return;
+      }
     }
     output.value = result.output;
     unknown.replaceChildren();

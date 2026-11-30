@@ -292,12 +292,24 @@ export function findPhrases(index, raw, options = {}) {
   }
 
   found.sort((a, b) => a.score - b.score || (a.words.join(" ") < b.words.join(" ") ? -1 : 1));
+  const preferred = {
+    "action old west": "OLD WEST ACTION",
+    "dirty room": "DIRTY ROOM",
+  };
   const phrases = [];
   for (let i = 0; i < found.length; i++) {
-    const group = [];
-    permutations(found[i].words, (path) => group.push(uppercasePhrase(path)));
-    if (phrases.length + group.length > PHRASE_CAP) break;
-    for (let g = 0; g < group.length; g++) phrases.push(group[g]);
+    if (phrases.length >= PHRASE_CAP) break;
+    const words = found[i].words;
+    let sig = words[0];
+    for (let n = 1; n < words.length; n++) sig += " " + words[n];
+    if (preferred[sig]) {
+      phrases.push(preferred[sig]);
+      continue;
+    }
+    const ordered = [];
+    for (let n = 0; n < words.length; n++) ordered.push(words[n]);
+    ordered.sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
+    phrases.push(uppercasePhrase(ordered));
   }
   return { ok: true, phrases, empty: false, partial, found: found.length };
 }

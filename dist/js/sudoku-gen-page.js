@@ -60,8 +60,7 @@ export function mount(doc) {
     wrap.setAttribute("class", "gen-board-wrap");
     const grid = doc.createElement("div");
     grid.setAttribute("class", side === 16 ? "gen-board size-16" : "gen-board");
-    grid.style.setProperty?.("--n", String(side));
-    grid.setAttribute("style", `--n:${side}`);
+    grid.style.setProperty("--n", String(side));
     const box = side === 16 ? 4 : 3;
     for (let i = 0; i < values.length; i++) {
       const cell = doc.createElement("span");
@@ -126,7 +125,7 @@ export function mount(doc) {
     const solution = digitsToValues(OFFICIAL_ANSWER);
     let givens = 0;
     for (let i = 0; i < puzzle.length; i++) if (puzzle[i]) givens++;
-    showSet([{ size: 9, puzzle, solution, givens }], "Official 9 by 9 loaded. It has one answer.");
+    showSet([{ size: 9, puzzle, solution, givens }], "Example 9 by 9 loaded. It has one answer.");
     exampleMode = true;
     setSize(9);
   }
@@ -148,7 +147,7 @@ export function mount(doc) {
         size,
         difficulty: difficulty.value,
         count: count(),
-        seed: Number(seedInput.value) || 1,
+        seed: seedInput.value.trim() || 1,
       });
       if (!made.ok) {
         puzzlesEl.textContent = "";

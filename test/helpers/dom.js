@@ -36,7 +36,11 @@ export function createElement(tag) {
     parent: null,
     attrs: {},
     dataset: {},
-    style: {},
+    style: {
+      setProperty(name, value) {
+        this[name] = value == null ? "" : String(value);
+      },
+    },
     classSet: new Set(),
     listeners: {},
     value: "",

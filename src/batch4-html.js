@@ -75,7 +75,7 @@ ${faq([
   ],
   [
     "What if the spaces are uneven?",
-    "When every gap is two spaces or more, and there is no slash or new line, those gaps sit between letters of one word. The official double-space bullet line still reads SOS.",
+    "When every gap is two spaces or more, and there is no slash or new line, those gaps sit between letters of one word. The double-space bullet line in the example still reads SOS.",
   ],
   [
     "Is this a different Morse engine from the home page?",

@@ -71,13 +71,13 @@ ${WHERE}
 </div>
 ${howTo([
   "Paste the letter grid, one row per line, and the words to find, one word per line.",
-  'Press "Try example" to load the official 7\u00d77 puzzle, which finds CAT, DOG, and the other official words, and lists ZEBRA as not found.',
+  'Press "Try example" to load the example 7\u00d77 puzzle, which finds CAT, DOG, and the other listed words, and lists ZEBRA as not found.',
   'Press "Copy" to copy the result. Words are sought in all eight directions.',
 ])}
 <section class="example"><h2>Example</h2>
 <p>Maya wanted to mark CAT, DOG, and the other listed words on a 7\u00d77 grid, and to be told that ZEBRA was not there.</p>
 <table><thead><tr><th>Before</th><th>After</th></tr></thead>
-<tbody><tr><td><pre>The official grid
+<tbody><tr><td><pre>The example grid
 and word list</pre></td><td><pre>Ten paths marked
 ZEBRA not found</pre></td></tr></tbody></table>
 </section>
@@ -138,7 +138,7 @@ ${WHERE}
 </div>
 ${howTo([
   "Type English letters. The page says this is a letter convention, not a translation into Egyptian.",
-  'Press "Try example" to load HELLO, which becomes the official five signs.',
+  'Press "Try example" to load HELLO, which becomes the example five signs.',
   'Press "Copy" to copy the result. C and K, E and I, U and W, and F and V share signs.',
 ])}
 <section class="example"><h2>Example</h2>
