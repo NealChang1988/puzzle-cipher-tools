@@ -3,8 +3,8 @@
  * The header uses menuGroups so the same tools fit at every width.
  */
 export const menuGroups = [
-  { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio"] },
-  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash"] },
+  { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
+  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
   { label: "Number puzzles", ids: ["sudoku", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings"] },
@@ -243,6 +243,32 @@ export const tools = [
     blurb: "Swap A with Z and B with Y.",
     script: "/js/atbash-page.js",
     og: "/og/atbash-cipher.png",
+  },
+  {
+    id: "rail",
+    name: "Rail Fence Cipher",
+    path: "/rail-fence-cipher/",
+    title: "Rail Fence Cipher \u2013 Zigzag Encode and Decode",
+    h1: "Rail Fence Cipher",
+    description:
+      "Rail fence cipher: zigzag a message over two or more rails. Spaces are removed first, then the letters are written in a zigzag. Everything runs in your browser.",
+    lede: "Zigzag a message over two or more rails. Spaces are removed first.",
+    blurb: "Zigzag a message over two or more rails.",
+    script: "/js/rail-fence-page.js",
+    og: "/og/rail-fence-cipher.png",
+  },
+  {
+    id: "morse-practice",
+    name: "Morse Code Practice",
+    path: "/morse-code-practice/",
+    title: "Morse Code Practice \u2013 Hear It and Type It Back",
+    h1: "Morse Code Practice",
+    description:
+      "Morse code practice: hear a short message and type it back, or look at the letters and type the Morse. Default speed is 20 WPM. Everything runs in your browser.",
+    lede: "Hear a short Morse message and type it back, or look at the letters and type the Morse.",
+    blurb: "Hear a short message and type it back.",
+    script: "/js/morse-practice-page.js",
+    og: "/og/morse-code-practice.png",
   },
 ];
 
