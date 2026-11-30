@@ -40,6 +40,8 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
   for (const name of [
     "Morse Code Translator",
     "Morse Code Alphabet Chart",
+    "Morse Code Decoder",
+    "Morse Code Audio Translator",
     "Cryptogram Solver",
     "Cipher Decoder",
     "Cipher Identifier",

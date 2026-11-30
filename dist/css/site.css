@@ -488,3 +488,4 @@ input[type="range"] { width: min(100%, 180px); }
 .nonogram-cell { width: 16px; height: 16px; background: #fff; }
 .nonogram-cell.filled { background: var(--ink); }
 .nonogram-text { margin: 8px 0 0; white-space: pre; }
+.file-input { display: block; width: 100%; max-width: 100%; min-height: 44px; }

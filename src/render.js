@@ -8,6 +8,7 @@ import { MARK, button, icon } from "./icons.js";
 import { crosswordBody, cryptogramBody, mazeBody, wordSearchBody } from "./batch2-html.js";
 import { cipherDecoderBody, cipherIdentifierBody } from "./cipher-html.js";
 import { morseChartBody, rot13Body } from "./batch3-html.js";
+import { morseAudioBody, morseDecoderBody } from "./batch4-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -602,6 +603,8 @@ export function renderSite(config, { noindex = false } = {}) {
     nonogram: () => nonogramBody(),
     "morse-chart": () => morseChartBody(),
     rot13: () => rot13Body(),
+    "morse-decoder": () => morseDecoderBody(),
+    "morse-audio": () => morseAudioBody(),
   };
   for (const tool of tools) {
     pages.push({

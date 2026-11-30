@@ -185,11 +185,14 @@ test("page metadata, sitemap, privacy, and the ROT13 link", async () => {
 
   const morseGroup = menuGroups.find((group) => group.label === "Morse");
   const cipherGroup = menuGroups.find((group) => group.label === "Ciphers");
-  assert.deepEqual(morseGroup.ids, ["morse", "morse-chart"]);
+  assert.equal(morseGroup.ids[0], "morse");
+  assert.equal(morseGroup.ids[1], "morse-chart");
+  assert.ok(morseGroup.ids.includes("morse-decoder"));
+  assert.ok(morseGroup.ids.includes("morse-audio"));
   assert.deepEqual(cipherGroup.ids, ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13"]);
 
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 17);
+  assert.equal(xml.match(/<loc>/g).length, 19);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/morse-code-alphabet-chart/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/rot13/</loc>"));
@@ -229,5 +232,5 @@ test("built headers stay the same and the sitemap has 17 urls", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 17);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 19);
 });
