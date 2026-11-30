@@ -5,7 +5,7 @@
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail"] },
-  { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
+  { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes"] },
 ];
@@ -321,6 +321,32 @@ export const tools = [
     blurb: "Write letters as Elder Futhark runes.",
     script: "/js/runes-page.js",
     og: "/og/runes-translator.png",
+  },
+  {
+    id: "hangman",
+    name: "Hangman Solver",
+    path: "/hangman-solver/",
+    title: "Hangman Solver \u2013 Words That Fit the Pattern",
+    h1: "Hangman Solver",
+    description:
+      "Hangman solver: find words that fit a pattern such as c_t, after the letters you already tried. Classroom wording only. Everything runs in your browser.",
+    lede: "Find words that fit a pattern such as c_t, after the letters you already tried. Classroom wording; there is no hanging-person picture.",
+    blurb: "Find words that fit a letter pattern.",
+    script: "/js/hangman-page.js",
+    og: "/og/hangman-solver.png",
+  },
+  {
+    id: "ladder",
+    name: "Word Ladder Solver",
+    path: "/word-ladder-solver/",
+    title: "Word Ladder Solver \u2013 Shortest Path Between Two Words",
+    h1: "Word Ladder Solver",
+    description:
+      "Word ladder solver: find a shortest path from one ENABLE word to another of the same length, changing one letter at a time. Everything runs in your browser.",
+    lede: "Find a shortest path from one word to another of the same length, changing one letter at a time.",
+    blurb: "Change one letter at a time.",
+    script: "/js/ladder-page.js",
+    og: "/og/word-ladder-solver.png",
   },
 ];
 

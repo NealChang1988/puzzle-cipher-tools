@@ -13,6 +13,7 @@ import { atbashBody, pigpenBody } from "./batch5-html.js";
 import { morsePracticeBody, railFenceBody } from "./batch6-html.js";
 import { printableSudokuBody, sudokuGeneratorBody } from "./batch7-html.js";
 import { cryptogramPuzzlesBody, runesBody } from "./batch8-html.js";
+import { hangmanBody, wordLadderBody } from "./batch9-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -620,6 +621,8 @@ export function renderSite(config, { noindex = false } = {}) {
     generator: () => sudokuGeneratorBody(),
     "crypto-puzzles": () => cryptogramPuzzlesBody(),
     runes: () => runesBody(),
+    hangman: () => hangmanBody(),
+    ladder: () => wordLadderBody(),
   };
   for (const tool of tools) {
     pages.push({

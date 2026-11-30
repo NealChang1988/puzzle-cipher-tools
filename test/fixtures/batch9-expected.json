@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"id":"hangman-c_t-wrong-o","fn":"hangman","input":{"pattern":"c_t","wrong":"o"},"expected":["cat","cut"]},
+    {"id":"hangman-c?t-wrong-o","fn":"hangman","input":{"pattern":"c?t","wrong":"o"},"expected":["cat","cut"]},
+    {"id":"hangman-c__t","fn":"hangman","input":{"pattern":"c__t","wrong":""},"expected":["cent","cost","cant","cast","chat","coat","cult","cart","clot","colt","curt","cyst","chit","coot","celt","cist","coft"]},
+    {"id":"ladder-COLD-WARM-steps","fn":"ladder_steps","input":{"start":"COLD","end":"WARM"},"expected":4},
+    {"id":"ladder-COLD-WARM-sample-path","fn":"ladder_sample_path","input":{"start":"COLD","end":"WARM"},"expected":["cold","wold","word","ward","warm"]},
+    {"id":"ladder-sample-path-is-shortest","fn":"is_valid_shortest_ladder","input":{"start":"cold","end":"warm","path":["cold","wold","word","ward","warm"]},"expected":true}
+  ]
+}
