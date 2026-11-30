@@ -1,0 +1,161 @@
+[
+  {
+    "id": "official-apple-grid",
+    "fn": "official_apple_grid",
+    "input": {
+      "words": [
+        "APPLE"
+      ]
+    },
+    "expected": [
+      "#A###",
+      "#P###",
+      "APPLE",
+      "#L###",
+      "#E###"
+    ]
+  },
+  {
+    "id": "official-apple-consistent",
+    "fn": "crossword_consistent",
+    "input": {
+      "grid": [
+        "#A###",
+        "#P###",
+        "APPLE",
+        "#L###",
+        "#E###"
+      ],
+      "words": [
+        "APPLE"
+      ]
+    },
+    "expected": [
+      "APPLE",
+      "APPLE"
+    ]
+  },
+  {
+    "id": "official-apple-across",
+    "fn": "official_across",
+    "input": {
+      "words": [
+        "APPLE"
+      ]
+    },
+    "expected": [
+      {
+        "word": "APPLE",
+        "row": 2,
+        "col": 0
+      }
+    ]
+  },
+  {
+    "id": "official-apple-down",
+    "fn": "official_down",
+    "input": {
+      "words": [
+        "APPLE"
+      ]
+    },
+    "expected": [
+      {
+        "word": "APPLE",
+        "row": 0,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "official-apple-puzzle-blanks",
+    "fn": "puzzle_cells",
+    "input": {
+      "grid": [
+        "#A###",
+        "#P###",
+        "APPLE",
+        "#L###",
+        "#E###"
+      ]
+    },
+    "expected": [
+      "#.###",
+      "#.###",
+      ".....",
+      "#.###",
+      "#.###"
+    ]
+  },
+  {
+    "id": "official-apple-puzzle-has-no-letters",
+    "fn": "puzzle_has_letters",
+    "input": {
+      "grid": [
+        "#.###",
+        "#.###",
+        ".....",
+        "#.###",
+        "#.###"
+      ]
+    },
+    "expected": false
+  },
+  {
+    "id": "official-apple-answer-has-letters",
+    "fn": "puzzle_has_letters",
+    "input": {
+      "grid": [
+        "#A###",
+        "#P###",
+        "APPLE",
+        "#L###",
+        "#E###"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "unplaced-listed",
+    "fn": "list_unplaced",
+    "input": {
+      "words": [
+        "APPLE",
+        "XYZZY"
+      ],
+      "placed": [
+        "APPLE"
+      ]
+    },
+    "expected": [
+      "XYZZY"
+    ]
+  },
+  {
+    "id": "autofill-default-off",
+    "fn": "autofill_default",
+    "input": {},
+    "expected": false
+  },
+  {
+    "id": "empty-words-no-placement",
+    "fn": "list_unplaced",
+    "input": {
+      "words": [],
+      "placed": []
+    },
+    "expected": []
+  },
+  {
+    "id": "clue-passthrough-optional",
+    "fn": "clue_optional",
+    "input": {
+      "word": "APPLE",
+      "clue": "A fruit"
+    },
+    "expected": {
+      "word": "APPLE",
+      "clue": "A fruit"
+    }
+  }
+]

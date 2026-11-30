@@ -5,7 +5,7 @@
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "caesar", "pigpen", "atbash", "rail", "bacon", "polybius", "a1z26"] },
-  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "ws-solver", "crossword", "hangman", "ladder"] },
+  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "xw-maker", "ws-solver", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "killer", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
 ];
@@ -478,6 +478,19 @@ export const tools = [
     blurb: "Write letters as groups of A and B.",
     script: "/js/bacon-page.js",
     og: "/og/bacon-cipher.png",
+  },
+  {
+    id: "xw-maker",
+    name: "Crossword Maker",
+    path: "/crossword-maker/",
+    title: "Crossword Maker \u2013 Free Printable Crossword Puzzle Maker",
+    h1: "Crossword Maker",
+    description:
+      "Crossword maker: turn your own words into a printable crossword with optional clues. Auto-fill stays off unless you turn it on. Everything runs in your browser.",
+    lede: "Type your own words, add optional clues, and get a printable crossword and a separate answer page. Auto-fill stays off unless you turn it on.",
+    blurb: "Print a crossword from your own words.",
+    script: "/js/crossword-maker-page.js",
+    og: "/og/crossword-maker.png",
   },
 ];
 

@@ -165,7 +165,7 @@ test("word scramble maker metadata, sitemap, and privacy", () => {
   for (const banned of deferred) assert.equal(html.includes(banned), false, banned);
 
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 39);
+  assert.equal(xml.match(/<loc>/g).length, 40);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/word-scramble-maker/</loc>"));
   for (const banned of deferred) assert.equal(xml.includes(banned), false);
@@ -175,7 +175,7 @@ test("word scramble maker metadata, sitemap, and privacy", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 40);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
 });
