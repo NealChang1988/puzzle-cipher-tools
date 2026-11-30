@@ -108,9 +108,21 @@ export function mount(doc) {
       const empty = doc.createElement("p");
       empty.setAttribute("class", "hint");
       empty.textContent = input.value.trim()
-        ? "No classic cipher on this site fits this text."
-        : "Possible types show up here as you type.";
+        ? mode === "decoder"
+          ? "No decoding on this site fits this text."
+          : "No classic cipher on this site fits this text."
+        : mode === "decoder"
+          ? "Decoded text shows up here as you type."
+          : "Possible types show up here as you type.";
       results.append(empty);
+    } else if (result.guesses.length) {
+      const intro = doc.createElement("p");
+      intro.setAttribute("class", "hint");
+      intro.textContent =
+        mode === "decoder"
+          ? "Decoded text, best match first."
+          : "Likely ciphers, ranked. The reading is under each name.";
+      results.append(intro);
     }
     for (let i = 0; i < result.guesses.length; i++) {
       const guess = result.guesses[i];
@@ -126,7 +138,7 @@ export function mount(doc) {
         item.append(badge);
       }
       const title = doc.createElement("h3");
-      title.textContent = heading(guess);
+      title.textContent = mode === "identifier" ? `Rank ${i + 1}: ${heading(guess)}` : heading(guess);
       item.append(title);
       const reason = doc.createElement("p");
       reason.setAttribute("class", "hint");

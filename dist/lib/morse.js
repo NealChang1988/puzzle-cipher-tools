@@ -100,6 +100,7 @@ export function prepare(raw) {
     .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
     .normalize("NFKC")
     .normalize("NFC")
+    .replace(/\u2026/g, "...")
     .replace(/[·•∙‧⋅]/g, ".")
     .replace(/[−–—―‒‐]/g, "-")
     .replace(/[‘’‚‛]/g, "'")
@@ -293,6 +294,18 @@ function encodeWav(samples, sampleRate) {
     offset += 2;
   }
   return new Uint8Array(buffer);
+}
+
+export const TEXT_NOT_MORSE =
+  "This looks like text, not Morse code. To turn text into Morse, open the Morse Code Translator.";
+export const SPACE_LETTERS = "Put a space between letters.";
+
+export function morseDirectionHint(raw) {
+  const text = String(raw ?? "");
+  if (/[A-Za-z]/.test(text)) return "text";
+  const prepared = prepare(text).trim();
+  if (prepared && /^[.\-]+$/.test(prepared) && prepared.length >= 4) return "spaces";
+  return "";
 }
 
 export function unknownMessage(unknown) {

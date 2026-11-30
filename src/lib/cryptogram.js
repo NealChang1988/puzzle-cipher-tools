@@ -1,4 +1,5 @@
 import { mulberry32 } from "./maze.js";
+import { hashSeed } from "./seed.js";
 
 /**
  * Letter-substitution solver.
@@ -545,7 +546,7 @@ export function cryptogramDecode(text, key = OFFICIAL_KEY) {
 export function derangementFromSeed(seed) {
   const items = [];
   for (let i = 0; i < 26; i++) items.push(i);
-  const rand = mulberry32(Number(seed) >>> 0);
+  const rand = mulberry32(hashSeed(seed));
   for (let i = 25; i >= 1; i--) {
     const j = Math.floor(rand() * i);
     const tmp = items[i];

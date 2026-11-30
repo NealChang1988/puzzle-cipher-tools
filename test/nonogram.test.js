@@ -59,7 +59,7 @@ function pageDoc(hash = "") {
 function pictureFrom(doc) {
   const cells = doc.querySelectorAll(".nonogram-cell");
   if (!cells.length) return "";
-  const width = Number(String(doc.querySelector(".nonogram").getAttribute("style")).replace("--cols:", ""));
+  const width = Number(doc.querySelector(".nonogram").style["--cols"]);
   let out = "";
   for (let i = 0; i < cells.length; i++) {
     if (i && i % width === 0) out += "\n";

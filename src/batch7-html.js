@@ -34,7 +34,7 @@ const WHERE = `<p class="where">Everything runs in your browser; nothing you typ
 
 const COUNTS = `Easy gives about 46 numbers on a 9 by 9, and about 180 on a 16 by 16. Medium gives about 34, and about 150. Hard gives about 26, and about 128. Easy leaves more numbers filled in than hard.`;
 
-function tool(primary) {
+function tool(primary, limits) {
   return `<div class="tool-wrap" id="tool">
   <section class="tool" aria-label="Sudoku maker">
     <div class="modes" role="group" aria-label="Size">
@@ -62,7 +62,7 @@ function tool(primary) {
       ${button("btn-clear", "Clear", "clear")}
     </div>
     <p id="gen-status" class="status" role="status"></p>
-    <p class="limits">${COUNTS}</p>
+    <p class="limits">${limits}</p>
     <div id="puzzles"></div>
     <div id="answers" class="print-answer answer-only"></div>
   </section>
@@ -70,12 +70,12 @@ function tool(primary) {
 }
 
 export function printableSudokuBody() {
-  return `<p class="lede">Make free 9 by 9 or 16 by 16 sudoku puzzles to print, with a separate answer page.</p>
+  return `<p class="lede">Print a class set of 9 by 9 or 16 by 16 sudoku sheets. The puzzle page has empty cells. The answers are on the next page.</p>
 ${WHERE}
-${tool("print")}
+${tool("print", "Print 1 to 10 sheets. The puzzle page has no filled-in answers and no ads. Easy leaves more numbers than hard.")}
 ${howTo([
   'Choose "9 by 9" or "16 by 16", a difficulty, and "How many" puzzles to print (1 to 10).',
-  'Press "Try example" to load the official 9 by 9, or press "Generate" for a new set. The page says about how many numbers are given at each difficulty.',
+  'Press "Try example" to load the example 9 by 9, or press "Generate" for a new set of sheets. The page says about how many numbers are given at each difficulty.',
   'Press "Print" or "Download PDF". The answers are on a separate page, and there are no ads.',
 ])}
 <section class="example"><h2>Example</h2>
@@ -110,12 +110,12 @@ ${more("/printable-sudoku/")}`;
 }
 
 export function sudokuGeneratorBody() {
-  return `<p class="lede">Make a 9 by 9 or 16 by 16 sudoku puzzle with its unique answer. Choose a difficulty and an optional seed.</p>
+  return `<p class="lede">Build one sudoku you can solve on this page. Pick a size, a difficulty, and a seed so the same puzzle comes back later.</p>
 ${WHERE}
-${tool("generate")}
+${tool("generate", "The seed repeats the same puzzle. A 9 by 9 can open in the Sudoku Solver. A 16 by 16 is solved here, with digits 1 to 9 and then A to G.")}
 ${howTo([
   'Choose "9 by 9" or "16 by 16" and a difficulty. You may type a seed if you want the same set again later.',
-  'Press "Try example" to load the official 9 by 9, or press "Generate" for a new puzzle (or up to 10).',
+  'Press "Try example" to load the example 9 by 9, or press "Generate" for a new puzzle. Type a seed if you want that same puzzle again.',
   'Read the unique answer on this page, press "Print" or "Download PDF" if you want, or open a 9 by 9 in the Sudoku Solver.',
 ])}
 <section class="example"><h2>Example</h2>

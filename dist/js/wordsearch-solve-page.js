@@ -48,7 +48,7 @@ export function mount(doc) {
     board.setAttribute("class", "solve-board");
     const cells = doc.createElement("div");
     cells.setAttribute("class", "letter-grid");
-    cells.setAttribute("style", "--cols:" + made.rows[0].length);
+    cells.style.setProperty("--cols", String(made.rows[0].length));
     const hits = [];
     for (let i = 0; i < made.found.length; i++) {
       const path = made.found[i].path;

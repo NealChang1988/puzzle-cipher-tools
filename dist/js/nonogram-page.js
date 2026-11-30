@@ -94,7 +94,7 @@ export function mount(doc) {
     const width = lines.length ? lines[0].length : 0;
     const wrap = doc.createElement("div");
     wrap.setAttribute("class", "nonogram");
-    wrap.setAttribute("style", `--cols:${width}`);
+    wrap.style.setProperty("--cols", String(width));
     for (let r = 0; r < lines.length; r++) {
       for (let c = 0; c < lines[r].length; c++) {
         const cell = doc.createElement("span");

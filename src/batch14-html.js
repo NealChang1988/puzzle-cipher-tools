@@ -88,13 +88,13 @@ ${WHERE}
 </div>
 ${howTo([
   "Enter the cage sums, or draw the cages on the 9 by 9 grid. You may also fill in known digits.",
-  'Press "Try example" to load the official cages, which have the unique solution starting 534678912.',
+  'Press "Try example" to load the example cages, which have the unique solution starting 534678912.',
   'Press "Solve". If there are many solutions or none, the page says so. Press "Hint" and it names one safe next digit when the solution is unique.',
 ])}
 <section class="example"><h2>Example</h2>
 <p>A solver had a 9 by 9 killer sudoku of cage sums and wanted the unique answer, or a clear report if the cages had many solutions or none.</p>
 <table><thead><tr><th>Before</th><th>After</th></tr></thead>
-<tbody><tr><td><pre>Official 57 cages
+<tbody><tr><td><pre>Example 57 cages
 Empty grid</pre></td><td><pre>534678912672195348198342567859761423426853791713924856961537284287419635345286179</pre></td></tr></tbody></table>
 </section>
 ${faq([

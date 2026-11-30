@@ -23,8 +23,11 @@ export function mount(doc) {
   const status = doc.getElementById("practice-status");
   const wpmInput = doc.getElementById("practice-wpm");
   const busy = ["btn-example", "btn-play", "btn-again", "btn-wav", "btn-new"].map((id) => doc.getElementById(id));
+  const reveal = doc.getElementById("btn-reveal");
+  const revealed = doc.getElementById("practice-reveal");
   let target = "";
   let mode = "hear";
+  let shown = false;
   let words = [];
   let loading = null;
 
@@ -45,9 +48,16 @@ export function mount(doc) {
     return buildWav(morse, { wpm: wpm(), freq: 600 });
   }
 
+  function hideAnswer() {
+    shown = false;
+    revealed.textContent = "";
+    revealed.setAttribute("hidden", "");
+    reveal.setAttribute("hidden", "");
+  }
+
   function showPrompt() {
     if (!target) {
-      prompt.textContent = "Press Try example to hear SOS at 20 WPM.";
+      prompt.textContent = "Press Try example to hear a short signal at 20 WPM.";
       return;
     }
     if (mode === "read") {
@@ -73,6 +83,8 @@ export function mount(doc) {
     const ok = practiceCorrect(typed, expected);
     verdict.textContent = ok ? "Correct." : "Incorrect.";
     verdict.setAttribute("data-correct", ok ? "true" : "false");
+    if (!ok && mode === "hear" && !shown) reveal.removeAttribute("hidden");
+    else if (ok || mode !== "hear") reveal.setAttribute("hidden", "");
   }
 
   function setMode(next) {
@@ -86,6 +98,7 @@ export function mount(doc) {
   function loadDrill(text) {
     target = String(text || "").trim().toUpperCase();
     answer.value = "";
+    hideAnswer();
     showPrompt();
     verdict.textContent = "";
     verdict.removeAttribute("data-correct");
@@ -95,7 +108,7 @@ export function mount(doc) {
       return made;
     }
     const ms = Math.round(soundDurationMs(morseFor(target), wpm()));
-    status.textContent = `${target} is ready. ${ms} ms at ${wpm()} WPM.`;
+    status.textContent = `New word ready. ${target.length} letters, ${ms} ms at ${wpm()} WPM. Press Play.`;
     return made;
   }
 
@@ -162,7 +175,8 @@ export function mount(doc) {
         status.textContent = made.error;
         return;
       }
-      downloadBlob(doc, `morse-${target.toLowerCase() || "practice"}.wav`, new Blob([made.wav], { type: "audio/wav" }));
+      const name = mode === "hear" && !shown ? "morse-practice.wav" : `morse-${target.toLowerCase() || "practice"}.wav`;
+      downloadBlob(doc, name, new Blob([made.wav], { type: "audio/wav" }));
       status.textContent = "Downloaded the tone.";
     }),
   );
@@ -183,6 +197,15 @@ export function mount(doc) {
       loadDrill(word);
     }),
   );
+
+  reveal.setAttribute("hidden", "");
+  reveal.addEventListener("click", () => {
+    if (!target || mode !== "hear") return;
+    shown = true;
+    revealed.removeAttribute("hidden");
+    revealed.textContent = `The word is ${target}.`;
+    reveal.setAttribute("hidden", "");
+  });
 
   doc.getElementById("btn-clear").addEventListener("click", () => {
     answer.value = "";

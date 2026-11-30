@@ -126,15 +126,21 @@ function railRoute(length, rails) {
   return rows;
 }
 
+function charsOf(text) {
+  const out = [];
+  for (const ch of String(text)) out.push(ch);
+  return out;
+}
+
 export function railFenceEncode(text, rails = 3) {
   const count = railCount(rails);
   if (!count) return { output: "", note: "Use 2 or more rails.", unknown: [] };
-  const source = norm(text);
+  const source = charsOf(norm(text));
   let stripped = false;
-  let letters = "";
+  const letters = [];
   for (let i = 0; i < source.length; i++) {
     if (/\s/.test(source[i])) stripped = true;
-    else letters += source[i].toUpperCase();
+    else letters.push(source[i].toUpperCase());
   }
   const rows = railRoute(letters.length, count);
   let output = "";
@@ -151,12 +157,12 @@ export function railFenceEncode(text, rails = 3) {
 export function railFenceDecode(text, rails = 3) {
   const count = railCount(rails);
   if (!count) return { output: "", note: "Use 2 or more rails.", unknown: [] };
-  const source = norm(text);
+  const source = charsOf(norm(text));
   let stripped = false;
-  let letters = "";
+  const letters = [];
   for (let i = 0; i < source.length; i++) {
     if (/\s/.test(source[i])) stripped = true;
-    else letters += source[i].toUpperCase();
+    else letters.push(source[i].toUpperCase());
   }
   const rows = railRoute(letters.length, count);
   const buffer = [];
@@ -198,7 +204,7 @@ function indexFromBits(bits) {
 
 export function baconEncode(text, alphabet = 24) {
   const table = alphabet === 26 ? 26 : 24;
-  const source = norm(text).toUpperCase();
+  const source = charsOf(norm(text).toUpperCase());
   const unknown = [];
   const groups = [];
   for (let i = 0; i < source.length; i++) {
@@ -214,7 +220,7 @@ export function baconEncode(text, alphabet = 24) {
 
 export function baconDecode(text, alphabet = 24) {
   const table = alphabet === 26 ? 26 : 24;
-  const source = norm(text);
+  const source = charsOf(norm(text));
   const unknown = [];
   let bits = "";
   for (let i = 0; i < source.length; i++) {
@@ -256,7 +262,7 @@ function cellToLetter(cell) {
 }
 
 export function polybiusEncode(text) {
-  const source = norm(text).toUpperCase();
+  const source = charsOf(norm(text).toUpperCase());
   const unknown = [];
   const words = [];
   let pairs = [];
@@ -282,8 +288,9 @@ export function polybiusEncode(text) {
 function numberTokens(part) {
   const tokens = [];
   let current = "";
-  for (let i = 0; i < part.length; i++) {
-    const char = part[i];
+  const chars = charsOf(part);
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i];
     if (char >= "0" && char <= "9") current += char;
     else if (char === " " || char === "\t" || char === "\n" || char === "\r" || char === "," || char === "-" || char === ".") {
       if (current) tokens.push(current);
@@ -309,7 +316,9 @@ export function polybiusDecode(text) {
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       if (/^[1-5][1-5]$/.test(token)) word += cellToLetter(token);
-      else if (token.trim()) unknown.push(token);
+      else if (/^[1-5]+$/.test(token) && token.length >= 4 && token.length % 2 === 0) {
+        for (let k = 0; k < token.length; k += 2) word += cellToLetter(token.slice(k, k + 2));
+      } else if (token.trim()) unknown.push(token);
     }
     if (word) words.push(word);
   }
@@ -317,7 +326,7 @@ export function polybiusDecode(text) {
 }
 
 export function a1z26Encode(text) {
-  const source = norm(text);
+  const source = charsOf(norm(text));
   const unknown = [];
   const words = [];
   let numbers = [];
@@ -367,7 +376,7 @@ export function pigpenIds(text) {
 }
 
 export function pigpen(text) {
-  const source = norm(text).toUpperCase();
+  const source = charsOf(norm(text).toUpperCase());
   const ids = [];
   const unknown = [];
   for (let i = 0; i < source.length; i++) {
@@ -594,7 +603,7 @@ export function identify(text, words) {
     const square = polybiusDecode(source);
     if (square.output) {
       const note = square.unknown.length
-        ? `Left out: ${square.unknown.join(", ")}. A Polybius cell is two digits from 1 to 5, and separate digits are not glued together.`
+        ? `Left out: ${square.unknown.join(", ")}. A Polybius cell is two digits from 1 to 5.`
         : "";
       guesses.push(
         guess("polybius", square.output, "pairs of digits from 1 to 5, with I and J sharing a cell", null, {

@@ -111,7 +111,7 @@ ${WHERE}
     </div>
     <p id="sos-note" class="note" role="status"></p>
     <p id="sos-timing" class="hint"></p>
-    <p class="hint">This is the Morse spelling of the international distress signal: three short, three long, three short. The sound is 20 words per minute. A dot is 60 ms and a dash is 180 ms. Official SOS is 27 units, which is 1,620 ms, with no extra pause after the last tone.</p>
+    <p class="hint">This is the Morse spelling of the international distress signal: three short, three long, three short. The sound is 20 words per minute. A dot is 60 ms and a dash is 180 ms. The SOS signal is 27 units, which is 1,620 ms, with no extra pause after the last tone.</p>
     <div class="actions">
       ${button("btn-example", "Try example", "pencil")}
       ${button("btn-play", "Play", "play", "primary")}

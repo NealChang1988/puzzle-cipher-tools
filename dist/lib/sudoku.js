@@ -6,6 +6,7 @@
  */
 
 import { mulberry32 } from "./maze.js";
+import { hashSeed } from "./seed.js";
 
 export const MULTI =
   "This puzzle has more than one solution.";
@@ -587,7 +588,7 @@ export async function generateSudokus({
   const level = difficulty === "hard" || difficulty === "medium" ? difficulty : "easy";
   const target = GIVEN_ABOUT[side][level];
   const n = Math.min(10, Math.max(1, count | 0));
-  const root = Number(seed) >>> 0;
+  const root = hashSeed(seed);
   const end = deadline == null ? now() + 20000 : deadline;
   const puzzles = [];
   for (let i = 0; i < n; i++) {

@@ -10,16 +10,41 @@ import {
 } from "../lib/cryptogram.js";
 import { COPY_FAILED, copyText, withBusy } from "./ui.js";
 
+function encodeShare(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function decodeShare(value) {
+  let b64 = String(value).replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
 function readHash() {
   const hash = globalThis.location?.hash || "";
   if (!hash || hash === "#") return null;
   const params = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
-  if (!params.has("m") && !params.has("mode")) return null;
-  let text = params.get("m") || "";
-  try {
-    text = decodeURIComponent(text);
-  } catch {
-    /* keep the raw text */
+  if (!params.has("m") && !params.has("p") && !params.has("mode")) return null;
+  let text = "";
+  if (params.has("p")) {
+    try {
+      text = decodeShare(params.get("p") || "");
+    } catch {
+      text = "";
+    }
+  } else if (params.has("m")) {
+    text = params.get("m") || "";
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      /* keep the raw text */
+    }
   }
   return { text, mode: params.get("mode") || "make", seed: params.get("seed") || "" };
 }
@@ -125,12 +150,12 @@ export function mount(doc) {
     if (mode === "daily") return;
     setMode("make");
     quoteSource = "Your sentence. No letter stands for itself.";
-    show(input.value, derangementFromSeed(ensureSeed()), quoteSource);
+    show(input.value, derangementFromSeed(seedInput.value.trim() || ensureSeed()), quoteSource);
   });
   seedInput.addEventListener("input", () => {
     if (mode === "daily" || mode === "example") return;
     if (!input.value) return;
-    show(input.value, derangementFromSeed(Number(seedInput.value) || 1), quoteSource || "Your sentence. No letter stands for itself.");
+    show(input.value, derangementFromSeed(seedInput.value.trim() || 1), quoteSource || "Your sentence. No letter stands for itself.");
   });
 
   doc.getElementById("mode-make").addEventListener("click", () => setMode("make"));
@@ -220,9 +245,12 @@ export function mount(doc) {
         return;
       }
       const loc = globalThis.location;
-      const params = `m=${encodeURIComponent(input.value)}&mode=${mode}&seed=${encodeURIComponent(seedInput.value || "")}`;
-      const ok = await copyText(`${loc.origin}${loc.pathname}#${params}`);
-      status.textContent = ok ? "Copied a link. The sentence is only in the # part, which is not uploaded." : COPY_FAILED;
+      const params = `p=${encodeShare(input.value)}&mode=${mode}&seed=${encodeURIComponent(seedInput.value || "")}`;
+      const url = `${loc.origin}${loc.pathname}#${params}`;
+      const ok = await copyText(url);
+      status.textContent = ok
+        ? "Copied a link. The sentence is encoded in the # part, so the answer is not written out there. Nothing is uploaded."
+        : COPY_FAILED;
     }),
   );
 
@@ -252,7 +280,7 @@ export function mount(doc) {
   } else if (hashed?.text) {
     if (hashed.seed) seedInput.value = hashed.seed;
     quoteSource = "Your sentence. No letter stands for itself.";
-    show(hashed.text, derangementFromSeed(hashed.seed ? Number(hashed.seed) : ensureSeed()), quoteSource);
+    show(hashed.text, derangementFromSeed(hashed.seed ? hashed.seed : ensureSeed()), quoteSource);
   }
 }
 

@@ -3,6 +3,7 @@ import {
   DEFAULT_SIDE,
   MAX_SIDE,
   MAX_WORDS,
+  clueLabel,
   crosswordDocument,
   FILL_WORDS,
   parseEntries,
@@ -58,7 +59,7 @@ export function mount(doc) {
     wrap.setAttribute("class", "xw-wrap");
     const board = doc.createElement("div");
     board.setAttribute("class", "xw-board");
-    board.style["--cols"] = String(grid[0].length);
+    board.style.setProperty("--cols", String(grid[0].length));
     for (let r = 0; r < grid.length; r++) {
       for (let c = 0; c < grid[r].length; c++) {
         const cell = doc.createElement("span");
@@ -73,7 +74,12 @@ export function mount(doc) {
             mark.textContent = String(num);
             cell.append(mark);
           }
-          if (showLetters) cell.append(ch);
+          if (showLetters) {
+            const letter = doc.createElement("span");
+            letter.setAttribute("class", "xw-letter");
+            letter.textContent = ch;
+            cell.append(letter);
+          }
         }
         board.append(cell);
       }
@@ -94,7 +100,8 @@ export function mount(doc) {
       li.setAttribute("data-word", items[i].word);
       li.setAttribute("data-row", String(items[i].row));
       li.setAttribute("data-col", String(items[i].col));
-      li.textContent = showWord ? items[i].word + (items[i].clue ? " — " + items[i].clue : "") : items[i].clue || "";
+      const clue = clueLabel(items[i]);
+      li.textContent = showWord ? items[i].word + " — " + clue : clue;
       list.append(li);
     }
     block.append(list);
@@ -158,7 +165,7 @@ export function mount(doc) {
     });
     paint(made);
     status.textContent = made.official
-      ? "Official example. APPLE is across and down."
+      ? "Example. APPLE is across and down."
       : autoBox.checked
         ? "Auto-fill is on. A common word is added only where it crosses a word you typed."
         : "Auto-fill is off. Only your words were placed.";
@@ -211,7 +218,7 @@ export function mount(doc) {
         status.textContent = "Make a crossword first, or press Try example.";
         return;
       }
-      const pdf = crosswordDocument(current.grid);
+      const pdf = crosswordDocument({ grid: current.grid, across: current.across, down: current.down });
       downloadBlob(doc, "crossword.pdf", new Blob([pdf], { type: "application/pdf" }));
       status.textContent = "Downloaded crossword.pdf. Page 1 is the puzzle with no answers. The answer page is separate. There are no ads.";
     }),

@@ -44,7 +44,7 @@ ${WHERE}
         <label>Maximum size <input id="crossword-size" type="number" min="5" max="21" value="15"></label>
         <label><input type="checkbox" id="crossword-autofill"> Fill with common words</label>
       </div>
-      <p class="fine">A clue is optional. Write APPLE | A fruit if you want one. There is no stored clue list. Auto-fill starts off, so only your words are placed until you turn it on.</p>
+      <p class="fine">Add a clue with word | clue, for example APPLE | A fruit. If you leave the clue out, the puzzle shows the length, like (5). There is no stored clue list. Auto-fill starts off, so only your words are placed until you turn it on.</p>
     </div>
     <div class="actions">
       ${button("btn-example", "Try example", "pencil")}

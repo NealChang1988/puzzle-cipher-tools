@@ -59,13 +59,15 @@ ${WHERE}
 </div>
 ${howTo([
   'Type letters into "Your message" to see the pigpen symbols, or tap symbols to build letters.',
-  'Press "Try example" to load SOS, which draws the official x-n, box-e-dot, x-n symbols.',
+  'Press "Try example" to load SOS. S is an X wedge open at the top, O is a box edge with a dot, and S is that same X wedge again.',
   'Press "Copy" to copy the letters or the symbol ids.',
 ])}
 <section class="example"><h2>Example</h2>
 <p>Mina wanted to draw SOS in pigpen and also tap those symbols back into letters, without using a font file.</p>
 <table><thead><tr><th>Before</th><th>After</th></tr></thead>
-<tbody><tr><td><pre>SOS</pre></td><td><pre>x-n, box-e-dot, x-n
+<tbody><tr><td><pre>SOS</pre></td><td><pre>S: X wedge open at the top
+O: box edge with a dot
+S: X wedge open at the top
 SOS</pre></td></tr></tbody></table>
 </section>
 ${faq([
@@ -78,8 +80,8 @@ ${faq([
     "No. This page does not read symbols from a photograph. Tap the matching symbol in the palette, and the letter appears.",
   ],
   [
-    "What are the official shapes?",
-    "The first letters use a tic-tac-toe box (corners, edges, and the middle square). Later letters use the same boxes with a dot, then four X wedges, then those wedges with a dot. A is box-nw, E is box-c, S is x-n, and Z is x-w-dot.",
+    "What do the shapes look like?",
+    "A is a corner shape open at the top-left. E is a square in the middle of a tic-tac-toe box. S is an X wedge open at the top. Z is an X wedge open at the left with a dot. The first letters use the tic-tac-toe box. Later letters add a dot, then four X wedges, then those wedges with a dot.",
   ],
   [
     "Does this leave my browser?",
