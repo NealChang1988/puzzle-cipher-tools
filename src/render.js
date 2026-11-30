@@ -7,6 +7,7 @@ import { chartRows as symbolChart, toSymbols } from "./lib/wingdings.js";
 import { MARK, button, icon } from "./icons.js";
 import { crosswordBody, cryptogramBody, mazeBody, wordSearchBody } from "./batch2-html.js";
 import { cipherDecoderBody, cipherIdentifierBody } from "./cipher-html.js";
+import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
 const SOLUTION =
@@ -596,6 +597,7 @@ export function renderSite(config, { noindex = false } = {}) {
     crossword: () => crosswordBody(),
     "cipher-decoder": () => cipherDecoderBody(),
     "cipher-identifier": () => cipherIdentifierBody(),
+    nonogram: () => nonogramBody(),
   };
   for (const tool of tools) {
     pages.push({

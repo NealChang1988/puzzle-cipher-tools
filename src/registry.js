@@ -6,7 +6,7 @@ export const menuGroups = [
   { label: "Morse", ids: ["morse"] },
   { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
-  { label: "Number puzzles", ids: ["sudoku", "maze"] },
+  { label: "Number puzzles", ids: ["sudoku", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings"] },
 ];
 export const TRADEMARK =
@@ -152,6 +152,19 @@ export const tools = [
     blurb: "Guess which classic cipher a message might be.",
     script: "/js/cipher-page.js",
     og: "/og/cipher-identifier.png",
+  },
+  {
+    id: "nonogram",
+    name: "Nonogram Solver",
+    path: "/nonogram-solver/",
+    title: "Nonogram Solver \u2013 Fill the Grid From the Clues",
+    h1: "Nonogram Solver",
+    description:
+      "Nonogram solver: enter the row and column number clues and fill the grid. A unique puzzle draws in black and white. Everything runs in your browser.",
+    lede: "Fill a nonogram from the row and column number clues. When the puzzle has one solution, the grid is drawn in black and white.",
+    blurb: "Fill a grid from the row and column numbers.",
+    script: "/js/nonogram-page.js",
+    og: "/og/nonogram-solver.png",
   },
 ];
 

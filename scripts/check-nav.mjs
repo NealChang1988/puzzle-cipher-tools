@@ -113,6 +113,7 @@ try {
     "Crossword Solver",
     "Sudoku Solver",
     "Maze Generator",
+    "Nonogram Solver",
     "Wingdings Translator",
   ];
   async function openTools() {
@@ -183,7 +184,7 @@ try {
     const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 11 || missing.length || clipped.length || scroll || !value.open) {
+    if (value.links.length !== 12 || missing.length || clipped.length || scroll || !value.open) {
       problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
@@ -201,7 +202,7 @@ try {
   const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 11 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+  if (phone.links.length !== 12 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
     problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
   }
   const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
@@ -220,15 +221,54 @@ try {
     if (landed !== "/cipher-decoder/") problems.push({ landed, x, y });
   }
 
+  await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/` }, sessionId);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await openTools();
+  const nonogramBox = (
+    await send(
+      "Runtime.evaluate",
+      {
+        expression: `(() => {
+          const nodes = document.querySelectorAll(".tool-menu a");
+          let link = null;
+          for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].textContent.trim() === "Nonogram Solver") link = nodes[i];
+          }
+          if (!link) return null;
+          link.scrollIntoView({ block: "center" });
+          const box = link.getBoundingClientRect();
+          return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: box.width, height: box.height };
+        })()`,
+        returnByValue: true,
+      },
+      sessionId,
+    )
+  ).result.result.value;
+  if (!nonogramBox || nonogramBox.width < 2) problems.push({ click: "missing Nonogram Solver" });
+  else {
+    const x = Math.round(nonogramBox.x);
+    const y = Math.round(nonogramBox.y);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, sessionId);
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }, sessionId);
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }, sessionId);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const landed = (await send("Runtime.evaluate", { expression: "location.pathname", returnByValue: true }, sessionId)).result.result.value;
+    const clickRow = `click Nonogram Solver ${landed}`;
+    lines.push(clickRow);
+    console.log(clickRow);
+    if (landed !== "/nonogram-solver/") problems.push({ nonogram: landed, x, y });
+  }
+
   for (const width of [320, 375]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/"]) {
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/"]) {
       await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
       await new Promise((resolve) => setTimeout(resolve, 300));
       const before = await menuReport();
       if (before.open) problems.push({ width, path, startedOpen: true });
       if (before.scrollW > before.clientW + 1) problems.push({ width, path, scroll: "closed", scrollW: before.scrollW, clientW: before.clientW });
-      const inputId = path === "/" ? "morse-input" : "cipher-input";
+      const inputId = path === "/" ? "morse-input" : path === "/nonogram-solver/" ? "row-clues" : "cipher-input";
       const first = (
         await send(
           "Runtime.evaluate",
@@ -236,14 +276,17 @@ try {
             expression: `(() => {
               const h1 = document.querySelector("h1").getBoundingClientRect();
               const input = document.getElementById(${JSON.stringify(inputId)}).getBoundingClientRect();
-              return { h1: h1.top, h1b: h1.bottom, input: input.top, ih: input.height };
+              const cols = document.getElementById("col-clues");
+              const col = cols ? cols.getBoundingClientRect() : null;
+              return { h1: h1.top, h1b: h1.bottom, input: input.top, ih: input.height, col: col ? col.top : null, ch: col ? col.height : null };
             })()`,
             returnByValue: true,
           },
           sessionId,
         )
       ).result.result.value;
-      if (!(first.h1 >= 0 && first.h1 < 667 && first.h1b > 0 && first.input < 667 && first.ih > 20)) {
+      const cluesOk = path !== "/nonogram-solver/" || (first.col < 667 && first.ch > 20);
+      if (!(first.h1 >= 0 && first.h1 < 667 && first.h1b > 0 && first.input < 667 && first.ih > 20 && cluesOk)) {
         problems.push({ width, path, first });
       }
       await openTools();
