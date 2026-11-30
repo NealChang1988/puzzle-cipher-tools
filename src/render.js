@@ -10,6 +10,7 @@ import { cipherDecoderBody, cipherIdentifierBody } from "./cipher-html.js";
 import { morseChartBody, rot13Body } from "./batch3-html.js";
 import { morseAudioBody, morseDecoderBody } from "./batch4-html.js";
 import { atbashBody, pigpenBody } from "./batch5-html.js";
+import { morsePracticeBody, railFenceBody } from "./batch6-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -608,6 +609,8 @@ export function renderSite(config, { noindex = false } = {}) {
     "morse-audio": () => morseAudioBody(),
     pigpen: () => pigpenBody(),
     atbash: () => atbashBody(),
+    rail: () => railFenceBody(),
+    "morse-practice": () => morsePracticeBody(),
   };
   for (const tool of tools) {
     pages.push({
