@@ -6,7 +6,7 @@ export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
   { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
-  { label: "Number puzzles", ids: ["sudoku", "maze", "nonogram"] },
+  { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings"] },
 ];
 export const TRADEMARK =
@@ -269,6 +269,32 @@ export const tools = [
     blurb: "Hear a short message and type it back.",
     script: "/js/morse-practice-page.js",
     og: "/og/morse-code-practice.png",
+  },
+  {
+    id: "printable",
+    name: "Printable Sudoku",
+    path: "/printable-sudoku/",
+    title: "Printable Sudoku \u2013 Free Sudoku Puzzles to Print",
+    h1: "Printable Sudoku",
+    description:
+      "Printable sudoku: make free 9 by 9 or 16 by 16 puzzles with a separate answer page. Print or save a PDF, with no ads. Everything runs in your browser.",
+    lede: "Make free 9 by 9 or 16 by 16 sudoku puzzles to print, with a separate answer page.",
+    blurb: "Print free sudoku puzzles with a separate answer page.",
+    script: "/js/sudoku-gen-page.js",
+    og: "/og/printable-sudoku.png",
+  },
+  {
+    id: "generator",
+    name: "Sudoku Generator",
+    path: "/sudoku-generator/",
+    title: "Sudoku Generator \u2013 Make a Puzzle With Its Answer",
+    h1: "Sudoku Generator",
+    description:
+      "Sudoku generator: make a 9 by 9 or 16 by 16 puzzle with its unique answer. Choose a difficulty and an optional seed. Everything runs in your browser.",
+    lede: "Make a 9 by 9 or 16 by 16 sudoku puzzle with its unique answer. Choose a difficulty and an optional seed.",
+    blurb: "Make a sudoku and its unique answer.",
+    script: "/js/sudoku-gen-page.js",
+    og: "/og/sudoku-generator.png",
   },
 ];
 

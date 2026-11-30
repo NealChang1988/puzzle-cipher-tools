@@ -475,6 +475,43 @@ input[type="range"] { width: min(100%, 180px); }
   }
   body:has(.print-title:not([hidden])) h1 { display: none !important; }
 }
+.gen-sheet, #puzzles, #answers { min-width: 0; max-width: 100%; }
+.gen-board-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.gen-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: min(100%, 440px);
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+.gen-board span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  font-size: clamp(10px, 2.4vw, 18px);
+  min-width: 0;
+}
+.gen-board span.box-r { border-right: 2px solid var(--ink); }
+.gen-board span.box-b { border-bottom: 2px solid var(--ink); }
+.gen-board.size-16 { width: 32rem; max-width: none; }
+.gen-board.size-16 span { min-width: 1.6rem; aspect-ratio: auto; height: 1.6rem; font-size: 0.8rem; }
+.gen-sheet { margin-top: 14px; }
+.gen-sheet h3 { margin: 0 0 6px; font-size: 1rem; }
+@media print {
+  .gen-board-wrap { overflow: visible !important; }
+  .gen-board, .gen-board.size-16 { width: 100% !important; max-width: 100% !important; }
+  .gen-board.size-16 span { min-width: 0 !important; }
+}
 .nonogram-board { max-width: 100%; overflow: auto; margin-top: 8px; }
 .nonogram {
   display: grid;

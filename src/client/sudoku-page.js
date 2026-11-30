@@ -292,6 +292,17 @@ export function mount(doc) {
   );
 
   paint();
+  const hash = globalThis.location?.hash || "";
+  if (hash.startsWith("#g=")) {
+    let raw = hash.slice(3);
+    try {
+      raw = decodeURIComponent(raw);
+    } catch {
+      /* keep the raw digits */
+    }
+    paste.value = raw;
+    paste.dispatchEvent(new Event("input", { bubbles: true }));
+  }
 }
 
 if (typeof document !== "undefined" && document.getElementById?.("sudoku-grid")) {

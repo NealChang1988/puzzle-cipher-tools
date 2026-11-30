@@ -230,6 +230,47 @@ export function wordSearchPdf(puzzle, { title = "Word search", answer = false, i
   return { width, height, stream: commands.join("\n") };
 }
 
+export function sudokuPdf(item, { answer = false } = {}) {
+  const size = item.size === 16 ? 16 : 9;
+  const box = size === 16 ? 4 : 3;
+  const values = answer ? item.solution : item.puzzle;
+  const width = 612;
+  const height = 792;
+  const margin = 48;
+  const cell = Math.min((width - margin * 2) / size, (height - 120) / size);
+  const ox = (width - cell * size) / 2;
+  const top = height - 72;
+  const heading = answer ? "Answer" : "Sudoku";
+  const commands = ["0 0 0 RG", "0 0 0 rg"];
+  commands.push("BT", "/F1 16 Tf", `48 ${height - 40} Td`, `(${heading}) Tj`, "ET");
+  const font = Math.max(7, Math.round(cell * 0.42));
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const value = values[r * size + c] | 0;
+      if (!value) continue;
+      const symbol = size === 16 ? "123456789ABCDEFG".charAt(value - 1) : String(value);
+      const x = ox + c * cell + cell * 0.28;
+      const y = top - (r + 1) * cell + cell * 0.32;
+      commands.push("BT", `/F1 ${font} Tf`, `${x.toFixed(2)} ${y.toFixed(2)} Td`, `(${symbol}) Tj`, "ET");
+    }
+  }
+  for (let i = 0; i <= size; i++) {
+    commands.push(i % box === 0 ? "1.6 w" : "0.4 w");
+    const x = (ox + i * cell).toFixed(2);
+    const y = (top - i * cell).toFixed(2);
+    commands.push(`${ox.toFixed(2)} ${y} m ${(ox + size * cell).toFixed(2)} ${y} l S`);
+    commands.push(`${x} ${(top - size * cell).toFixed(2)} m ${x} ${top.toFixed(2)} l S`);
+  }
+  return { width, height, stream: commands.join("\n") };
+}
+
+export function sudokuDocument(puzzles) {
+  const pages = [];
+  for (let i = 0; i < puzzles.length; i++) pages.push(sudokuPdf(puzzles[i], { answer: false }));
+  for (let i = 0; i < puzzles.length; i++) pages.push(sudokuPdf(puzzles[i], { answer: true }));
+  return buildPdf(pages);
+}
+
 export function wordSearchDocument(puzzle, title) {
   const image = titleImage(title || "");
   return buildPdf([
