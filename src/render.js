@@ -15,6 +15,8 @@ import { printableSudokuBody, sudokuGeneratorBody } from "./batch7-html.js";
 import { cryptogramPuzzlesBody, runesBody } from "./batch8-html.js";
 import { hangmanBody, wordLadderBody } from "./batch9-html.js";
 import { a1z26Body, polybiusBody } from "./batch10-html.js";
+import { hieroglyphicsBody, wordSearchSolverBody } from "./batch11-html.js";
+import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -61,6 +63,7 @@ function head({ config, page, noindex }) {
   const canonical = config.canonicalOrigin.replace(/\/$/, "") + page.path;
   const css = [`/css/site.css`];
   if (page.symbols) css.push("/css/symbols.css");
+  if (page.hieroFont) css.push("/css/hieroglyphs.css");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -554,6 +557,9 @@ function creditsPage() {
   <h2>Symbol font</h2>
   <p>The Wingdings translator draws symbols with a subset of Noto Sans Symbols and Noto Sans Symbols 2, kept under the SIL Open Font License 1.1. The subset’s font names are Puzzle Cipher Symbols and Puzzle Cipher Symbols 2. Copyright 2022 The Noto Project Authors (<a href="https://github.com/notofonts/symbols">github.com/notofonts/symbols</a>). Noto is a trademark of Google LLC. The license file is also stored next to the fonts at <a href="/fonts/OFL.txt">/fonts/OFL.txt</a>.</p>
   <pre class="legal">${esc(ofl)}</pre>
+  <h2>Hieroglyph font</h2>
+  <p>The Hieroglyphics translator draws signs with a subset of Noto Sans Egyptian Hieroglyphs, kept under the SIL Open Font License 1.1. The subset’s font name is Puzzle Cipher Hieroglyphs. Copyright 2017 Google Inc. All Rights Reserved. Designed by Monotype Design Team. Noto is a trademark of Google LLC. The license file is stored next to the font at <a href="/fonts/OFL-hieroglyphs.txt">/fonts/OFL-hieroglyphs.txt</a>.</p>
+  <pre class="legal">${esc(readFileSync(new URL("../data/OFL-NotoSansEgyptianHieroglyphs.txt", import.meta.url), "utf8"))}</pre>
   <h2>Cryptogram quotes</h2>
   <p>The cryptogram puzzle page uses short public-domain lines. The example is the opening of Abraham Lincoln’s Gettysburg Address (1863). The daily list also uses lines from William Shakespeare, Charles Dickens’s A Tale of Two Cities (1859), Herman Melville’s Moby-Dick (1851), the King James Bible (1611), the United States Constitution (1787), and Lewis Carroll’s Through the Looking-Glass (1871). It does not copy newspaper puzzle banks.</p>
   <h2>Trademark</h2>
@@ -582,7 +588,7 @@ const INFO = [
     path: "/credits/",
     title: "Credits \u2013 Puzzle & Cipher Tools",
     h1: "Credits",
-    description: "Licenses for the word lists, the offensive-word filter, and the symbol fonts.",
+    description: "Licenses for the word lists, the offensive-word filter, the symbol fonts, and the hieroglyph font.",
     og: "/og/credits.png",
     body: creditsPage,
     symbols: false,
@@ -626,6 +632,8 @@ export function renderSite(config, { noindex = false } = {}) {
     ladder: () => wordLadderBody(),
     polybius: () => polybiusBody(),
     a1z26: () => a1z26Body(),
+    "ws-solver": () => wordSearchSolverBody(),
+    hiero: () => hieroglyphicsBody(),
   };
   for (const tool of tools) {
     pages.push({
@@ -691,6 +699,24 @@ export function headersFile(noindex) {
   ];
   if (noindex) lines.push("  X-Robots-Tag: noindex");
   return lines.join("\n") + "\n";
+}
+
+export function hieroglyphsCss() {
+  const points = hieroCodePointList();
+  let range = "";
+  for (let i = 0; i < points.length; i++) {
+    if (i) range += ", ";
+    range += "U+" + points[i].toString(16).toUpperCase();
+  }
+  return `@font-face {
+  font-family: "Puzzle Cipher Hieroglyphs";
+  src: url("/fonts/puzzle-cipher-hieroglyphs.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: ${range};
+}
+`;
 }
 
 export function symbolsCss() {

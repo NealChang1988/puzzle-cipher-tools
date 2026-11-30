@@ -56,6 +56,7 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Anagram Solver",
     "Unscramble Words",
     "Word Search Generator",
+    "Word Search Solver",
     "Crossword Solver",
     "Hangman Solver",
     "Word Ladder Solver",
@@ -66,6 +67,7 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Nonogram Solver",
     "Wingdings Translator",
     "Runes Translator",
+    "Hieroglyphics Translator",
   ]) {
     assert.match(home, new RegExp(`>${name}</a>`));
   }

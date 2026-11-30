@@ -1,7 +1,7 @@
 /**
  * Real Chrome check for the grouped Tools menu.
- * At 1024, 1280, and 1440, opening Tools shows all 28 names inside the viewport.
- * At 375 the menu starts closed, then opens to the same 28 names.
+ * At 1024, 1280, and 1440, opening Tools shows all 30 names inside the viewport.
+ * At 375 the menu starts closed, then opens to the same 30 names.
  * A click on Cipher Decoder opens /cipher-decoder/.
  *
  * Run: node scripts/check-nav.mjs
@@ -121,6 +121,7 @@ try {
     "Anagram Solver",
     "Unscramble Words",
     "Word Search Generator",
+    "Word Search Solver",
     "Crossword Solver",
     "Hangman Solver",
     "Word Ladder Solver",
@@ -131,6 +132,7 @@ try {
     "Nonogram Solver",
     "Wingdings Translator",
     "Runes Translator",
+    "Hieroglyphics Translator",
   ];
   async function openTools() {
     await send(
@@ -200,7 +202,7 @@ try {
     const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 28 || missing.length || clipped.length || scroll || !value.open) {
+    if (value.links.length !== 30 || missing.length || clipped.length || scroll || !value.open) {
       problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
@@ -218,7 +220,7 @@ try {
   const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 28 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+  if (phone.links.length !== 30 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
     problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
   }
   const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
@@ -293,6 +295,8 @@ try {
     ["Word Ladder Solver", "/word-ladder-solver/"],
     ["Polybius Square", "/polybius-square/"],
     ["A1Z26 Cipher", "/a1z26/"],
+    ["Word Search Solver", "/word-search-solver/"],
+    ["Hieroglyphics Translator", "/hieroglyphics-translator/"],
   ];
   for (let t = 0; t < newTools.length; t++) {
     const name = newTools[t][0];
@@ -339,7 +343,7 @@ try {
 
   for (const width of [320, 375]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/", "/polybius-square/", "/a1z26/"]) {
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/", "/polybius-square/", "/a1z26/", "/word-search-solver/", "/hieroglyphics-translator/"]) {
       await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
       await new Promise((resolve) => setTimeout(resolve, 300));
       const before = await menuReport();
@@ -380,7 +384,11 @@ try {
                                         ? "poly-input"
                                         : path === "/a1z26/"
                                           ? "a1z26-input"
-                                          : "cipher-input";
+                                          : path === "/word-search-solver/"
+                                            ? "ws-solve-grid"
+                                            : path === "/hieroglyphics-translator/"
+                                              ? "hiero-input"
+                                              : "cipher-input";
       const first = (
         await send(
           "Runtime.evaluate",
