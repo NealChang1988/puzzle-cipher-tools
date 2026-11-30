@@ -302,7 +302,7 @@ test("cipher page metadata, sitemap, and privacy copy", () => {
 
   const xml = sitemapXml(config);
   const locs = xml.match(/<loc>[^<]+<\/loc>/g);
-  assert.equal(locs.length, 27);
+  assert.equal(locs.length, 29);
   for (const url of originalUrls) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/cipher-decoder/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/cipher-identifier/</loc>"));
@@ -334,5 +334,5 @@ test("built _headers allows a same-origin worker and still blocks forms", () => 
   assert.match(headers, /microphone=\(\)/);
   assert.equal(headers.includes("X-Robots-Tag"), false);
   const sitemap = readFileSync(join(dir, "sitemap.xml"), "utf8");
-  assert.equal(sitemap.match(/<loc>/g).length, 27);
+  assert.equal(sitemap.match(/<loc>/g).length, 29);
 });

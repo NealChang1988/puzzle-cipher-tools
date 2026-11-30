@@ -1,7 +1,7 @@
 /**
  * Real Chrome check for the grouped Tools menu.
- * At 1024, 1280, and 1440, opening Tools shows all 24 names inside the viewport.
- * At 375 the menu starts closed, then opens to the same 24 names.
+ * At 1024, 1280, and 1440, opening Tools shows all 26 names inside the viewport.
+ * At 375 the menu starts closed, then opens to the same 26 names.
  * A click on Cipher Decoder opens /cipher-decoder/.
  *
  * Run: node scripts/check-nav.mjs
@@ -120,6 +120,8 @@ try {
     "Unscramble Words",
     "Word Search Generator",
     "Crossword Solver",
+    "Hangman Solver",
+    "Word Ladder Solver",
     "Sudoku Solver",
     "Printable Sudoku",
     "Sudoku Generator",
@@ -196,7 +198,7 @@ try {
     const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 24 || missing.length || clipped.length || scroll || !value.open) {
+    if (value.links.length !== 26 || missing.length || clipped.length || scroll || !value.open) {
       problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
@@ -214,7 +216,7 @@ try {
   const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 24 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+  if (phone.links.length !== 26 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
     problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
   }
   const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
@@ -285,6 +287,8 @@ try {
     ["Sudoku Generator", "/sudoku-generator/"],
     ["Cryptogram Puzzles", "/cryptogram-puzzles/"],
     ["Runes Translator", "/runes-translator/"],
+    ["Hangman Solver", "/hangman-solver/"],
+    ["Word Ladder Solver", "/word-ladder-solver/"],
   ];
   for (let t = 0; t < newTools.length; t++) {
     const name = newTools[t][0];
@@ -331,7 +335,7 @@ try {
 
   for (const width of [320, 375]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/"]) {
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/"]) {
       await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
       await new Promise((resolve) => setTimeout(resolve, 300));
       const before = await menuReport();
@@ -364,7 +368,11 @@ try {
                                 ? "crypto-puzzle-input"
                                 : path === "/runes-translator/"
                                   ? "runes-input"
-                                  : "cipher-input";
+                                  : path === "/hangman-solver/"
+                                    ? "hangman-pattern"
+                                    : path === "/word-ladder-solver/"
+                                      ? "ladder-start"
+                                      : "cipher-input";
       const first = (
         await send(
           "Runtime.evaluate",
