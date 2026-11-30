@@ -185,6 +185,7 @@ export function cryptogramBody() {
     </div>
     <p class="fine">Words come from the ENABLE word list, plus the one-letter words a and i. Not an official tournament word list. Offensive answers are hidden.</p>
     <p class="limits">Up to 1,000 characters. Solving stops after 5 seconds and keeps the best answers found so far. Up to 10 answers are shown.</p>
+    <p class="limits"><a href="/cryptogram-puzzles/">Make a cryptogram</a>. <a href="/cryptogram-puzzles/">Open Cryptogram Puzzles</a>.</p>
   </section>
 </div>
 ${howTo([

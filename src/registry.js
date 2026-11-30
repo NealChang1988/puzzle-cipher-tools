@@ -4,10 +4,10 @@
  */
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
-  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail"] },
+  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
-  { label: "Symbols", ids: ["wingdings"] },
+  { label: "Symbols", ids: ["wingdings", "runes"] },
 ];
 export const TRADEMARK =
   "Wingdings is a trademark of Microsoft Corporation. This site is not affiliated with or endorsed by Microsoft. No Microsoft font files are used.";
@@ -295,6 +295,32 @@ export const tools = [
     blurb: "Make a sudoku and its unique answer.",
     script: "/js/sudoku-gen-page.js",
     og: "/og/sudoku-generator.png",
+  },
+  {
+    id: "crypto-puzzles",
+    name: "Cryptogram Puzzles",
+    path: "/cryptogram-puzzles/",
+    title: "Cryptogram Puzzles \u2013 Make One or Solve a Daily Quote",
+    h1: "Cryptogram Puzzles",
+    description:
+      "Cryptogram puzzles: make a letter-substitution puzzle, or solve today's public-domain quote. No letter stands for itself. Everything runs in your browser.",
+    lede: "Make a letter-substitution puzzle, or solve today's public-domain quote. No letter stands for itself.",
+    blurb: "Make a letter puzzle, or solve today's quote.",
+    script: "/js/cryptogram-puzzles-page.js",
+    og: "/og/cryptogram-puzzles.png",
+  },
+  {
+    id: "runes",
+    name: "Runes Translator",
+    path: "/runes-translator/",
+    title: "Runes Translator \u2013 Elder Futhark Letters (Not a Translation)",
+    h1: "Runes Translator",
+    description:
+      "Elder Futhark runes: write English letters as runes, or runes back as letters. This is a transliteration, not a translation. Everything runs in your browser.",
+    lede: "Write English letters as Elder Futhark runes, or read runes back as letters. This is a transliteration, not a translation.",
+    blurb: "Write letters as Elder Futhark runes.",
+    script: "/js/runes-page.js",
+    og: "/og/runes-translator.png",
   },
 ];
 

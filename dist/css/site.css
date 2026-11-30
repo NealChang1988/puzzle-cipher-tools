@@ -522,6 +522,11 @@ input[type="range"] { width: min(100%, 180px); }
     page-break-before: always !important;
   }
 }
+.crypto-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.crypto-grid label { display: grid; justify-items: center; gap: 4px; min-width: 44px; font-weight: 700; }
+.crypto-grid input { width: 44px; min-height: 44px; text-align: center; text-transform: uppercase; padding: 0; }
+.runes-out { font-size: 1.35rem; line-height: 1.5; overflow-wrap: anywhere; }
+.notice { margin: 0 0 8px; font-weight: 700; }
 .nonogram-board { max-width: 100%; overflow: auto; margin-top: 8px; }
 .nonogram {
   display: grid;
