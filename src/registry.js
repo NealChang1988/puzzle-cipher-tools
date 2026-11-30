@@ -1,6 +1,14 @@
 /**
- * Live tools. Keep this list in the same order as the nav and the sitemap.
+ * Live tools. The sitemap and the about page follow this order.
+ * The header uses menuGroups so the same tools fit at every width.
  */
+export const menuGroups = [
+  { label: "Morse", ids: ["morse"] },
+  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier"] },
+  { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
+  { label: "Number puzzles", ids: ["sudoku", "maze"] },
+  { label: "Symbols", ids: ["wingdings"] },
+];
 export const TRADEMARK =
   "Wingdings is a trademark of Microsoft Corporation. This site is not affiliated with or endorsed by Microsoft. No Microsoft font files are used.";
 
@@ -118,6 +126,32 @@ export const tools = [
     blurb: "Find words that fit the letters you know.",
     script: "/js/crossword-page.js",
     og: "/og/crossword.png",
+  },
+  {
+    id: "cipher-decoder",
+    name: "Cipher Decoder",
+    path: "/cipher-decoder/",
+    title: "Cipher Decoder \u2013 Try the Classic Ciphers on This Site",
+    h1: "Cipher Decoder",
+    description:
+      "Cipher decoder: try the classic ciphers on this site (Caesar, ROT13, Atbash, Morse, Bacon, and letter-to-number) on a message. Everything runs in your browser.",
+    lede: "Try the classic ciphers on this site on a coded message, and see the decoded text for each one that fits.",
+    blurb: "Try the classic ciphers on this site.",
+    script: "/js/cipher-page.js",
+    og: "/og/cipher-decoder.png",
+  },
+  {
+    id: "cipher-identifier",
+    name: "Cipher Identifier",
+    path: "/cipher-identifier/",
+    title: "Cipher Identifier \u2013 Guess Which Cipher It Might Be",
+    h1: "Cipher Identifier",
+    description:
+      "Cipher identifier: guess whether a message is Morse, Caesar, ROT13, Atbash, Bacon, or letter-to-number, then read it. Everything runs in your browser.",
+    lede: "Paste a coded message to see which classic cipher on this site it might be, then read a possible decoding.",
+    blurb: "Guess which classic cipher a message might be.",
+    script: "/js/cipher-page.js",
+    og: "/og/cipher-identifier.png",
   },
 ];
 

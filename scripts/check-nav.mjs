@@ -1,7 +1,8 @@
 /**
- * Real Chrome check for the tool nav.
- * Desktop (1024, 1280, 1440): the plain nav shows all 9 links inside the viewport.
- * Phone (375): the Tools menu starts closed, then opens and shows all 9.
+ * Real Chrome check for the grouped Tools menu.
+ * At 1024, 1280, and 1440, opening Tools shows all 11 names inside the viewport.
+ * At 375 the menu starts closed, then opens to the same 11 names.
+ * A click on Cipher Decoder opens /cipher-decoder/.
  *
  * Run: node scripts/check-nav.mjs
  * npm test runs this after the unit tests. Needs google-chrome on PATH.
@@ -100,65 +101,155 @@ try {
   await send("Page.enable", {}, sessionId);
   await send("Runtime.enable", {}, sessionId);
   await send("Input.enable", {}, sessionId);
-  const measure = `(() => {
-    const nav = document.querySelector(selector);
-    const style = getComputedStyle(nav);
-    const links = [...nav.querySelectorAll("a")].map((link) => {
-      const box = link.getBoundingClientRect();
-      return { name: link.textContent.trim(), left: box.left, right: box.right, top: box.top, width: box.width, height: box.height };
-    });
-    return {
-      overflowX: style.overflowX,
-      display: style.display,
-      scrollW: document.documentElement.scrollWidth,
-      clientW: document.documentElement.clientWidth,
-      viewW: innerWidth,
-      viewH: innerHeight,
-      links,
-    };
-  })()`;
+
+  const toolNames = [
+    "Morse Code Translator",
+    "Cryptogram Solver",
+    "Cipher Decoder",
+    "Cipher Identifier",
+    "Anagram Solver",
+    "Unscramble Words",
+    "Word Search Generator",
+    "Crossword Solver",
+    "Sudoku Solver",
+    "Maze Generator",
+    "Wingdings Translator",
+  ];
+  async function openTools() {
+    await send(
+      "Runtime.evaluate",
+      {
+        expression: `(() => {
+          const menu = document.querySelector(".tool-menu");
+          menu.open = true;
+          const groups = document.querySelectorAll(".tool-menu details");
+          for (let i = 0; i < groups.length; i++) groups[i].open = true;
+          return menu.open === true;
+        })()`,
+        returnByValue: true,
+      },
+      sessionId,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 80));
+  }
+  async function menuReport() {
+    return (
+      await send(
+        "Runtime.evaluate",
+        {
+          expression: `(() => {
+            const nodes = document.querySelectorAll(".tool-menu a");
+            const links = [];
+            for (let i = 0; i < nodes.length; i++) {
+              const box = nodes[i].getBoundingClientRect();
+              links.push({ name: nodes[i].textContent.trim(), left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height });
+            }
+            return {
+              open: document.querySelector(".tool-menu").open,
+              scrollW: document.documentElement.scrollWidth,
+              clientW: document.documentElement.clientWidth,
+              viewW: innerWidth,
+              viewH: innerHeight,
+              links,
+            };
+          })()`,
+          returnByValue: true,
+        },
+        sessionId,
+      )
+    ).result.result.value;
+  }
+  function missingNames(links) {
+    const found = [];
+    for (let i = 0; i < links.length; i++) found.push(links[i].name);
+    const missing = [];
+    for (let i = 0; i < toolNames.length; i++) if (found.indexOf(toolNames[i]) === -1) missing.push(toolNames[i]);
+    return missing;
+  }
 
   for (const width of [1024, 1280, 1440]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send("Page.navigate", { url: `http://127.0.0.1:${port}/` }, sessionId);
     await new Promise((resolve) => setTimeout(resolve, 400));
-    const value = (
-      await send(
-        "Runtime.evaluate",
-        { expression: measure.replace("selector", JSON.stringify(".desktop-nav")), returnByValue: true },
-        sessionId,
-      )
-    ).result.result.value;
+    const closed = await menuReport();
+    if (closed.scrollW > closed.clientW + 1) problems.push({ width, scroll: "closed", scrollW: closed.scrollW, clientW: closed.clientW });
+    await openTools();
+    const value = await menuReport();
     const clipped = value.links.filter(
-      (link) => link.width < 2 || link.height < 2 || link.left < -1 || link.right > value.viewW + 1 || link.top < -1 || link.top > value.viewH,
+      (link) => link.width < 2 || link.height < 2 || link.left < -1 || link.right > value.viewW + 1 || link.top < -1 || link.bottom > value.viewH + 1,
     );
-    const scroll = value.overflowX === "auto" || value.overflowX === "scroll" || value.scrollW > value.clientW + 1;
-    const row = `${width}: ${value.links.length} desktop links, overflow ${value.overflowX}, clipped ${clipped.length}`;
+    const missing = missingNames(value.links);
+    const scroll = value.scrollW > value.clientW + 1;
+    const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 9 || value.display === "none" || clipped.length || scroll) {
-      problems.push({ width, display: value.display, overflowX: value.overflowX, scrollW: value.scrollW, names: value.links.map((link) => link.name), clipped });
+    if (value.links.length !== 11 || missing.length || clipped.length || scroll || !value.open) {
+      problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
 
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
   await send("Page.navigate", { url: `http://127.0.0.1:${port}/` }, sessionId);
   await new Promise((resolve) => setTimeout(resolve, 400));
-  await send("Runtime.evaluate", { expression: "document.querySelector('.tool-menu').open = true", returnByValue: true }, sessionId);
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  const phone = (
-    await send(
-      "Runtime.evaluate",
-      { expression: measure.replace("selector", JSON.stringify(".mobile-nav")), returnByValue: true },
-      sessionId,
-    )
-  ).result.result.value;
+  const closedPhone = await menuReport();
+  if (closedPhone.open) problems.push({ width: 375, startedOpen: true });
+  if (closedPhone.scrollW > closedPhone.clientW + 1) problems.push({ width: 375, scroll: "closed" });
+  await openTools();
+  const phone = await menuReport();
   const phoneClipped = phone.links.filter((link) => link.width < 2 || link.height < 2 || link.left < -1 || link.right > phone.viewW + 1);
-  const phoneRow = `375 menu open: ${phone.links.length} links, overflow ${phone.overflowX}, clipped ${phoneClipped.length}`;
+  const phoneMissing = missingNames(phone.links);
+  const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 9 || phoneClipped.length || phone.overflowX === "auto" || phone.overflowX === "scroll") {
-    problems.push({ width: 375, overflowX: phone.overflowX, clipped: phoneClipped, names: phone.links.map((link) => link.name) });
+  if (phone.links.length !== 11 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+    problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
+  }
+  const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
+  if (!decoder) problems.push({ click: "missing Cipher Decoder" });
+  else {
+    const x = Math.round((decoder.left + decoder.right) / 2);
+    const y = Math.round((decoder.top + decoder.bottom) / 2);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, sessionId);
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }, sessionId);
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }, sessionId);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const landed = (await send("Runtime.evaluate", { expression: "location.pathname", returnByValue: true }, sessionId)).result.result.value;
+    const clickRow = `click Cipher Decoder ${landed}`;
+    lines.push(clickRow);
+    console.log(clickRow);
+    if (landed !== "/cipher-decoder/") problems.push({ landed, x, y });
+  }
+
+  for (const width of [320, 375]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/"]) {
+      await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const before = await menuReport();
+      if (before.open) problems.push({ width, path, startedOpen: true });
+      if (before.scrollW > before.clientW + 1) problems.push({ width, path, scroll: "closed", scrollW: before.scrollW, clientW: before.clientW });
+      const inputId = path === "/" ? "morse-input" : "cipher-input";
+      const first = (
+        await send(
+          "Runtime.evaluate",
+          {
+            expression: `(() => {
+              const h1 = document.querySelector("h1").getBoundingClientRect();
+              const input = document.getElementById(${JSON.stringify(inputId)}).getBoundingClientRect();
+              return { h1: h1.top, h1b: h1.bottom, input: input.top, ih: input.height };
+            })()`,
+            returnByValue: true,
+          },
+          sessionId,
+        )
+      ).result.result.value;
+      if (!(first.h1 >= 0 && first.h1 < 667 && first.h1b > 0 && first.input < 667 && first.ih > 20)) {
+        problems.push({ width, path, first });
+      }
+      await openTools();
+      const after = await menuReport();
+      if (after.scrollW > after.clientW + 1) problems.push({ width, path, scroll: "open", scrollW: after.scrollW, clientW: after.clientW });
+    }
   }
 
   async function pdfPages(paperWidth, paperHeight) {
