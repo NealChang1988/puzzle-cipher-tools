@@ -68,6 +68,8 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Wingdings Translator",
     "Runes Translator",
     "Hieroglyphics Translator",
+    "Anagram Generator",
+    "SOS Morse Code",
   ]) {
     assert.match(home, new RegExp(`>${name}</a>`));
   }

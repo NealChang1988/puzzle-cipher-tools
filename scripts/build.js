@@ -76,6 +76,8 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-a1z26.png",
     "og-word-search-solver.png",
     "og-hieroglyphics-translator.png",
+    "og-anagram-generator.png",
+    "og-sos-morse-code.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",
