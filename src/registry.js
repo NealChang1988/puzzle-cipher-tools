@@ -4,7 +4,7 @@
  */
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice"] },
-  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail"] },
+  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail", "polybius", "a1z26"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes"] },
@@ -347,6 +347,32 @@ export const tools = [
     blurb: "Change one letter at a time.",
     script: "/js/ladder-page.js",
     og: "/og/word-ladder-solver.png",
+  },
+  {
+    id: "polybius",
+    name: "Polybius Square",
+    path: "/polybius-square/",
+    title: "Polybius Square \u2013 Letters to Number Pairs",
+    h1: "Polybius Square",
+    description:
+      "Polybius square: write English letters as number pairs on a 5 by 5 grid. I and J share a cell, and 24 reads as I. Everything runs in your browser.",
+    lede: "Write letters as number pairs on a 5 by 5 grid. I and J share a cell, and 24 reads as I.",
+    blurb: "Write letters as pairs on a 5 by 5 grid.",
+    script: "/js/number-cipher-page.js",
+    og: "/og/polybius-square.png",
+  },
+  {
+    id: "a1z26",
+    name: "A1Z26 Cipher",
+    path: "/a1z26/",
+    title: "A1Z26 Cipher \u2013 A Is 1, Z Is 26",
+    h1: "A1Z26 Cipher",
+    description:
+      "A1Z26 cipher: A is 1 and Z is 26. Encode a word as numbers, or decode numbers separated by spaces, hyphens, or commas. Everything runs in your browser.",
+    lede: "A is 1 and Z is 26. Encode letters as numbers, or turn numbers back into letters.",
+    blurb: "A is 1 and Z is 26.",
+    script: "/js/number-cipher-page.js",
+    og: "/og/a1z26.png",
   },
 ];
 

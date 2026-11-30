@@ -50,6 +50,8 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Pigpen Cipher",
     "Atbash Cipher",
     "Rail Fence Cipher",
+    "Polybius Square",
+    "A1Z26 Cipher",
     "Morse Code Practice",
     "Anagram Solver",
     "Unscramble Words",

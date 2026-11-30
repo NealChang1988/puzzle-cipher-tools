@@ -14,6 +14,7 @@ import { morsePracticeBody, railFenceBody } from "./batch6-html.js";
 import { printableSudokuBody, sudokuGeneratorBody } from "./batch7-html.js";
 import { cryptogramPuzzlesBody, runesBody } from "./batch8-html.js";
 import { hangmanBody, wordLadderBody } from "./batch9-html.js";
+import { a1z26Body, polybiusBody } from "./batch10-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -623,6 +624,8 @@ export function renderSite(config, { noindex = false } = {}) {
     runes: () => runesBody(),
     hangman: () => hangmanBody(),
     ladder: () => wordLadderBody(),
+    polybius: () => polybiusBody(),
+    a1z26: () => a1z26Body(),
   };
   for (const tool of tools) {
     pages.push({
