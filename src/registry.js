@@ -3,7 +3,7 @@
  * The header uses menuGroups so the same tools fit at every width.
  */
 export const menuGroups = [
-  { label: "Morse", ids: ["morse", "morse-chart"] },
+  { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio"] },
   { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
   { label: "Number puzzles", ids: ["sudoku", "maze", "nonogram"] },
@@ -191,6 +191,32 @@ export const tools = [
     blurb: "Shift letters by 13 and read them back.",
     script: "/js/rot13-page.js",
     og: "/og/rot13.png",
+  },
+  {
+    id: "morse-decoder",
+    name: "Morse Code Decoder",
+    path: "/morse-code-decoder/",
+    title: "Morse Code Decoder \u2013 Dots and Dashes to Text",
+    h1: "Morse Code Decoder",
+    description:
+      "Morse code decoder: turn dots and dashes into words, including messy marks such as bullets and long dashes. Everything runs in your browser.",
+    lede: "Turn dots and dashes into words. Messy marks such as bullets and long dashes are fine.",
+    blurb: "Turn dots and dashes into words.",
+    script: "/js/morse-decoder-page.js",
+    og: "/og/morse-code-decoder.png",
+  },
+  {
+    id: "morse-audio",
+    name: "Morse Code Audio Translator",
+    path: "/morse-code-audio-translator/",
+    title: "Morse Code Audio Translator \u2013 Decode a Tone Recording",
+    h1: "Morse Code Audio Translator",
+    description:
+      "Morse code audio translator: decode a local tone recording in your browser. Pick a WAV file; nothing is uploaded. Everything runs in your browser.",
+    lede: "Decode a Morse tone recording in your browser. Choose a local WAV; the file is not uploaded.",
+    blurb: "Decode a Morse tone recording on this page.",
+    script: "/js/morse-audio-page.js",
+    og: "/og/morse-code-audio-translator.png",
   },
 ];
 
