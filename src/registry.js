@@ -6,7 +6,7 @@ export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail", "polybius", "a1z26"] },
   { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "ws-solver", "crossword", "hangman", "ladder"] },
-  { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "maze", "nonogram"] },
+  { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "killer", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
 ];
 export const TRADEMARK =
@@ -439,6 +439,19 @@ export const tools = [
     blurb: "Print a letter-scramble worksheet.",
     script: "/js/scramble-page.js",
     og: "/og/word-scramble-maker.png",
+  },
+  {
+    id: "killer",
+    name: "Killer Sudoku Solver",
+    path: "/killer-sudoku-solver/",
+    title: "Killer Sudoku Solver \u2013 Solve by Cage Sums",
+    h1: "Killer Sudoku Solver",
+    description:
+      "Killer sudoku solver: enter cage sums on a 9 by 9 grid to find the unique solution, or see if there are many or none. Everything runs in your browser.",
+    lede: "Enter cage sums on a 9 by 9 grid to find the unique solution, or see if there are many solutions or none.",
+    blurb: "Solve a 9 by 9 killer by cage sums.",
+    script: "/js/killer-page.js",
+    og: "/og/killer-sudoku-solver.png",
   },
 ];
 

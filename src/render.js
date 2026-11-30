@@ -18,6 +18,7 @@ import { a1z26Body, polybiusBody } from "./batch10-html.js";
 import { hieroglyphicsBody, wordSearchSolverBody } from "./batch11-html.js";
 import { anagramGeneratorBody, sosMorseBody } from "./batch12-html.js";
 import { wordScrambleBody } from "./batch13-html.js";
+import { killerSudokuBody } from "./batch14-html.js";
 import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
@@ -639,6 +640,7 @@ export function renderSite(config, { noindex = false } = {}) {
     "anagram-gen": () => anagramGeneratorBody(),
     sos: () => sosMorseBody(),
     scramble: () => wordScrambleBody(),
+    killer: () => killerSudokuBody(),
   };
   for (const tool of tools) {
     pages.push({
