@@ -7,6 +7,7 @@ import { chartRows as symbolChart, toSymbols } from "./lib/wingdings.js";
 import { MARK, button, icon } from "./icons.js";
 import { crosswordBody, cryptogramBody, mazeBody, wordSearchBody } from "./batch2-html.js";
 import { cipherDecoderBody, cipherIdentifierBody } from "./cipher-html.js";
+import { morseChartBody, rot13Body } from "./batch3-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -256,7 +257,8 @@ ${faq([
     "No. The words are placed after a # in the link. Browsers do not send that part to the site.",
   ],
 ])}
-<section class="reference">
+  <p>The full list of letters, numbers, and marks is on the <a href="/morse-code-alphabet-chart/">Morse Code Alphabet Chart</a>.</p>
+  <section class="reference">
   <h2>Morse code chart</h2>
   <p>ITU-R M.1677-1 is the international Morse code standard. Five marks are labeled “Common, not an ITU standard” because people use them, but they are not part of that standard.</p>
   <ul class="chart">${rows}</ul>
@@ -598,6 +600,8 @@ export function renderSite(config, { noindex = false } = {}) {
     "cipher-decoder": () => cipherDecoderBody(),
     "cipher-identifier": () => cipherIdentifierBody(),
     nonogram: () => nonogramBody(),
+    "morse-chart": () => morseChartBody(),
+    rot13: () => rot13Body(),
   };
   for (const tool of tools) {
     pages.push({

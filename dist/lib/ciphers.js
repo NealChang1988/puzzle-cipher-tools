@@ -614,7 +614,7 @@ export function identify(text, words) {
             "rot13",
             broken.plain,
             `ROT13 is a Caesar cipher that always shifts by 13 letters. best shift 13 scores ${broken.score}`,
-            null,
+            "/rot13/",
             { label: "ROT13", shift: 13, score: broken.score },
           ),
         );

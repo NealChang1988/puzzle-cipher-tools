@@ -1,0 +1,383 @@
+{
+  "cases": [
+    {
+      "name": "chart-rows-full",
+      "op": "chart",
+      "rows": [
+        {
+          "char": "A",
+          "code": ".-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "B",
+          "code": "-...",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "C",
+          "code": "-.-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "D",
+          "code": "-..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "E",
+          "code": ".",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "F",
+          "code": "..-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "G",
+          "code": "--.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "H",
+          "code": "....",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "I",
+          "code": "..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "J",
+          "code": ".---",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "K",
+          "code": "-.-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "L",
+          "code": ".-..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "M",
+          "code": "--",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "N",
+          "code": "-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "O",
+          "code": "---",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "P",
+          "code": ".--.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "Q",
+          "code": "--.-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "R",
+          "code": ".-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "S",
+          "code": "...",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "T",
+          "code": "-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "U",
+          "code": "..-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "V",
+          "code": "...-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "W",
+          "code": ".--",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "X",
+          "code": "-..-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "Y",
+          "code": "-.--",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "Z",
+          "code": "--..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "0",
+          "code": "-----",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "1",
+          "code": ".----",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "2",
+          "code": "..---",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "3",
+          "code": "...--",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "4",
+          "code": "....-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "5",
+          "code": ".....",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "6",
+          "code": "-....",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "7",
+          "code": "--...",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "8",
+          "code": "---..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "9",
+          "code": "----.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "É",
+          "code": "..-..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": ".",
+          "code": ".-.-.-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": ",",
+          "code": "--..--",
+          "standard": "ITU standard"
+        },
+        {
+          "char": ":",
+          "code": "---...",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "?",
+          "code": "..--..",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "'",
+          "code": ".----.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "-",
+          "code": "-....-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "/",
+          "code": "-..-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "(",
+          "code": "-.--.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": ")",
+          "code": "-.--.-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "\"",
+          "code": ".-..-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "=",
+          "code": "-...-",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "+",
+          "code": ".-.-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "@",
+          "code": ".--.-.",
+          "standard": "ITU standard"
+        },
+        {
+          "char": "!",
+          "code": "-.-.--",
+          "standard": "Common, not an ITU standard"
+        },
+        {
+          "char": "&",
+          "code": ".-...",
+          "standard": "Common, not an ITU standard"
+        },
+        {
+          "char": ";",
+          "code": "-.-.-.",
+          "standard": "Common, not an ITU standard"
+        },
+        {
+          "char": "_",
+          "code": "..--.-",
+          "standard": "Common, not an ITU standard"
+        },
+        {
+          "char": "$",
+          "code": "...-..-",
+          "standard": "Common, not an ITU standard"
+        }
+      ]
+    },
+    {
+      "name": "chart-row-S",
+      "op": "chart-row",
+      "char": "S",
+      "code": "...",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-O",
+      "op": "chart-row",
+      "char": "O",
+      "code": "---",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-A",
+      "op": "chart-row",
+      "char": "A",
+      "code": ".-",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-Z",
+      "op": "chart-row",
+      "char": "Z",
+      "code": "--..",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-0",
+      "op": "chart-row",
+      "char": "0",
+      "code": "-----",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-7",
+      "op": "chart-row",
+      "char": "7",
+      "code": "--...",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-9",
+      "op": "chart-row",
+      "char": "9",
+      "code": "----.",
+      "label": "ITU standard"
+    },
+    {
+      "name": "chart-row-!",
+      "op": "chart-row",
+      "char": "!",
+      "code": "-.-.--",
+      "label": "Common, not an ITU standard"
+    },
+    {
+      "name": "rot13-hello",
+      "op": "rot13",
+      "input": "HELLO",
+      "output": "URYYB"
+    },
+    {
+      "name": "rot13-uryyb",
+      "op": "rot13",
+      "input": "URYYB",
+      "output": "HELLO"
+    },
+    {
+      "name": "rot13-twice",
+      "op": "rot13-twice",
+      "input": "Attack at dawn!",
+      "output": "ATTACK AT DAWN!"
+    },
+    {
+      "name": "rot13-keeps-marks",
+      "op": "rot13",
+      "input": "Hello, 2026!",
+      "output": "URYYB, 2026!"
+    },
+    {
+      "name": "translate-sos",
+      "op": "translate",
+      "input": "SOS",
+      "output": "... --- ..."
+    },
+    {
+      "name": "translate-2026",
+      "op": "translate",
+      "input": "2026",
+      "output": "..--- ----- ..--- -...."
+    },
+    {
+      "name": "translate-2026-back",
+      "op": "translate",
+      "input": "..--- ----- ..--- -....",
+      "output": "2026"
+    }
+  ]
+}

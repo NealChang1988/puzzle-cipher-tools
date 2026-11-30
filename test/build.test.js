@@ -39,9 +39,11 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
   assert.match(home, /<summary>Tools<\/summary>/);
   for (const name of [
     "Morse Code Translator",
+    "Morse Code Alphabet Chart",
     "Cryptogram Solver",
     "Cipher Decoder",
     "Cipher Identifier",
+    "ROT13 Decoder",
     "Anagram Solver",
     "Unscramble Words",
     "Word Search Generator",

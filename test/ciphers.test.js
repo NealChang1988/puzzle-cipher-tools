@@ -106,6 +106,7 @@ test("batch 1 cipher fixture covers every case", () => {
       for (const type of result.types) {
         const link = result.links[type];
         if (type === "morse") assert.equal(link, "/");
+        else if (type === "rot13") assert.equal(link, "/rot13/");
         else assert.equal(link, null, type);
         if (link) {
           for (const banned of deferred) assert.equal(String(link).includes(banned), false);
@@ -300,7 +301,7 @@ test("cipher page metadata, sitemap, and privacy copy", () => {
 
   const xml = sitemapXml(config);
   const locs = xml.match(/<loc>[^<]+<\/loc>/g);
-  assert.equal(locs.length, 15);
+  assert.equal(locs.length, 17);
   for (const url of originalUrls) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/cipher-decoder/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/cipher-identifier/</loc>"));
@@ -332,5 +333,5 @@ test("built _headers allows a same-origin worker and still blocks forms", () => 
   assert.match(headers, /microphone=\(\)/);
   assert.equal(headers.includes("X-Robots-Tag"), false);
   const sitemap = readFileSync(join(dir, "sitemap.xml"), "utf8");
-  assert.equal(sitemap.match(/<loc>/g).length, 15);
+  assert.equal(sitemap.match(/<loc>/g).length, 17);
 });

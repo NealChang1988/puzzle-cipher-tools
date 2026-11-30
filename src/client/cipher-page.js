@@ -149,6 +149,12 @@ export function mount(doc) {
         link.textContent = "Open Morse Code Translator";
         item.append(link);
       }
+      if (guess.type === "rot13") {
+        const link = doc.createElement("a");
+        link.setAttribute("href", `/rot13/#m=${encodeURIComponent(input.value)}`);
+        link.textContent = "Open ROT13 Decoder";
+        item.append(link);
+      }
       results.append(item);
     }
     if (result.hint) {

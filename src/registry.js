@@ -3,8 +3,8 @@
  * The header uses menuGroups so the same tools fit at every width.
  */
 export const menuGroups = [
-  { label: "Morse", ids: ["morse"] },
-  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier"] },
+  { label: "Morse", ids: ["morse", "morse-chart"] },
+  { label: "Ciphers", ids: ["cryptogram", "cipher-decoder", "cipher-identifier", "rot13"] },
   { label: "Word puzzles", ids: ["anagram", "unscramble", "wordsearch", "crossword"] },
   { label: "Number puzzles", ids: ["sudoku", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings"] },
@@ -165,6 +165,32 @@ export const tools = [
     blurb: "Fill a grid from the row and column numbers.",
     script: "/js/nonogram-page.js",
     og: "/og/nonogram-solver.png",
+  },
+  {
+    id: "morse-chart",
+    name: "Morse Code Alphabet Chart",
+    path: "/morse-code-alphabet-chart/",
+    title: "Morse Code Alphabet Chart \u2013 Letters, Numbers and Punctuation",
+    h1: "Morse Code Alphabet Chart",
+    description:
+      "Morse code alphabet chart: letters, numbers and punctuation in one table, with a small translator underneath. Everything runs in your browser.",
+    lede: "See how every letter, number and usual mark is written in Morse code, then translate a short phrase under the chart.",
+    blurb: "See letters, numbers, and marks in Morse code.",
+    script: "/js/morse-chart-page.js",
+    og: "/og/morse-code-alphabet-chart.png",
+  },
+  {
+    id: "rot13",
+    name: "ROT13 Decoder",
+    path: "/rot13/",
+    title: "ROT13 Decoder \u2013 Shift Letters by 13",
+    h1: "ROT13 Decoder",
+    description:
+      "ROT13 decoder: shift letters by 13. Type a message and read it back; doing it twice returns the original in capitals. Everything runs in your browser.",
+    lede: "Shift each letter by 13 places. Doing it twice returns the original letters in uppercase.",
+    blurb: "Shift letters by 13 and read them back.",
+    script: "/js/rot13-page.js",
+    og: "/og/rot13.png",
   },
 ];
 

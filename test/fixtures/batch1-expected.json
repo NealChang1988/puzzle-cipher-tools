@@ -242,7 +242,7 @@
       "types": ["rot13"],
       "plain_by_type": { "rot13": "HELLO" },
       "first": "rot13",
-      "links": { "rot13": null },
+      "links": { "rot13": "/rot13/" },
       "forbidden": ["caesar", "vigenere", "playfair", "affine"]
     },
     {
