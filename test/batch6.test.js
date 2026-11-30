@@ -16,7 +16,7 @@ const config = loadConfig();
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/batch6-expected.json", import.meta.url), "utf8"));
 const pages = renderSite(config, { noindex: false });
 const byPath = Object.fromEntries(pages.map((page) => [page.path, page.html]));
-const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/", "/caesar-cipher/"];
+const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/"];
 const previous = [
   "https://puzzleandcipher.com/",
   "https://puzzleandcipher.com/anagram-solver/",
@@ -198,13 +198,13 @@ test("rail fence and practice pages have their own titles and privacy copy", () 
   assert.match(byPath["/rail-fence-cipher/"], /Spaces are removed first/);
   assert.match(byPath["/cipher-identifier/"], /href="\/atbash-cipher\//);
   assert.match(byPath["/cipher-identifier/"], /href="\/rot13\//);
-  assert.equal(byPath["/cipher-identifier/"].includes("/caesar-cipher/"), false);
-  assert.equal(byPath["/"].includes("/caesar-cipher/"), false);
+  assert.equal(byPath["/cipher-identifier/"].includes("/caesar-cipher/"), true);
+  assert.equal(byPath["/"].includes("/caesar-cipher/"), true);
 });
 
 test("the sitemap has 23 urls and the headers stay strict", () => {
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 37);
+  assert.equal(xml.match(/<loc>/g).length, 39);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/rail-fence-cipher/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/morse-code-practice/</loc>"));
@@ -216,7 +216,7 @@ test("the sitemap has 23 urls and the headers stay strict", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 37);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.equal(headersFile(false).includes("form-action 'none'"), true);
   assert.match(headersFile(false), /worker-src 'self'/);

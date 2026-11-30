@@ -4,7 +4,7 @@
  */
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
-  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "pigpen", "atbash", "rail", "polybius", "a1z26"] },
+  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "caesar", "pigpen", "atbash", "rail", "bacon", "polybius", "a1z26"] },
   { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "ws-solver", "crossword", "hangman", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "killer", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
@@ -452,6 +452,32 @@ export const tools = [
     blurb: "Solve a 9 by 9 killer by cage sums.",
     script: "/js/killer-page.js",
     og: "/og/killer-sudoku-solver.png",
+  },
+  {
+    id: "caesar",
+    name: "Caesar Cipher",
+    path: "/caesar-cipher/",
+    title: "Caesar Cipher \u2013 Encode, Decode and Auto-Break",
+    h1: "Caesar Cipher",
+    description:
+      "Caesar cipher: encode or decode with a shift from 0 to 25, or list every shift and rank the readable ones first. Everything runs in your browser.",
+    lede: "Encode or decode a message with a shift from 0 to 25, or list every shift and see which reading scores highest.",
+    blurb: "Shift letters by a number you choose.",
+    script: "/js/caesar-page.js",
+    og: "/og/caesar-cipher.png",
+  },
+  {
+    id: "bacon",
+    name: "Bacon Cipher",
+    path: "/bacon-cipher/",
+    title: "Bacon Cipher \u2013 Encode Letters as A and B Groups",
+    h1: "Bacon Cipher",
+    description:
+      "Bacon cipher: encode letters as groups of A and B, with the traditional 24-letter table or the 26-letter modern one. Everything runs in your browser.",
+    lede: "Encode letters as groups of A and B, using the traditional 24-letter table or the 26-letter modern one.",
+    blurb: "Write letters as groups of A and B.",
+    script: "/js/bacon-page.js",
+    og: "/og/bacon-cipher.png",
   },
 ];
 

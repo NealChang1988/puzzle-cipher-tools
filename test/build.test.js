@@ -72,6 +72,8 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "SOS Morse Code",
     "Word Scramble Maker",
     "Killer Sudoku Solver",
+    "Caesar Cipher",
+    "Bacon Cipher",
   ]) {
     assert.match(home, new RegExp(`>${name}</a>`));
   }

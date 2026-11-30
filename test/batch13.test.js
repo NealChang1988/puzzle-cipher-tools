@@ -13,7 +13,7 @@ const config = loadConfig();
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/batch13-expected.json", import.meta.url), "utf8"));
 const pages = renderSite(config, { noindex: false });
 const byPath = Object.fromEntries(pages.map((page) => [page.path, page.html]));
-const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/", "/caesar-cipher/"];
+const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/"];
 const previous = [
   "https://puzzleandcipher.com/",
   "https://puzzleandcipher.com/anagram-solver/",
@@ -165,7 +165,7 @@ test("word scramble maker metadata, sitemap, and privacy", () => {
   for (const banned of deferred) assert.equal(html.includes(banned), false, banned);
 
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 37);
+  assert.equal(xml.match(/<loc>/g).length, 39);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/word-scramble-maker/</loc>"));
   for (const banned of deferred) assert.equal(xml.includes(banned), false);
@@ -175,7 +175,7 @@ test("word scramble maker metadata, sitemap, and privacy", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 37);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
 });

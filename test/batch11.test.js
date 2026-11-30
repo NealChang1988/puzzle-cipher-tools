@@ -17,7 +17,7 @@ const config = loadConfig();
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/batch11-expected.json", import.meta.url), "utf8"));
 const pages = renderSite(config, { noindex: false });
 const byPath = Object.fromEntries(pages.map((page) => [page.path, page.html]));
-const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/", "/caesar-cipher/"];
+const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/"];
 const previous = [
   "https://puzzleandcipher.com/",
   "https://puzzleandcipher.com/anagram-solver/",
@@ -230,7 +230,7 @@ test("word search solver and hieroglyphics have their own copy", () => {
   assert.notEqual(section(left, "example"), section(right, "example"));
   assert.notEqual(section(left, "faq"), section(right, "faq"));
   assert.equal(byPath["/cipher-identifier/"].includes('href="/tap-code/'), false);
-  assert.equal(byPath["/cipher-identifier/"].includes('href="/caesar-cipher/'), false);
+  assert.equal(byPath["/cipher-identifier/"].includes('href="/caesar-cipher/'), true);
   assert.match(right, /\/css\/hieroglyphs\.css/);
   assert.equal(left.includes("hieroglyphs.css"), false);
   assert.match(byPath["/credits/"], /Puzzle Cipher Hieroglyphs/);
@@ -239,7 +239,7 @@ test("word search solver and hieroglyphics have their own copy", () => {
 
 test("the sitemap has 33 urls and the headers stay strict", () => {
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 37);
+  assert.equal(xml.match(/<loc>/g).length, 39);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/word-search-solver/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/hieroglyphics-translator/</loc>"));
@@ -250,7 +250,7 @@ test("the sitemap has 33 urls and the headers stay strict", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 37);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
 });

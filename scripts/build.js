@@ -80,6 +80,8 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-sos-morse-code.png",
     "og-word-scramble-maker.png",
     "og-killer-sudoku-solver.png",
+    "og-caesar-cipher.png",
+    "og-bacon-cipher.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",

@@ -15,7 +15,7 @@ const fixture = JSON.parse(readFileSync(new URL("./fixtures/batch10-expected.jso
 const pages = renderSite(config, { noindex: false });
 const byPath = Object.fromEntries(pages.map((page) => [page.path, page.html]));
 const words = readFileSync(new URL("../data/enable1.txt", import.meta.url), "utf8");
-const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/", "/caesar-cipher/"];
+const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/"];
 const previous = [
   "https://puzzleandcipher.com/",
   "https://puzzleandcipher.com/anagram-solver/",
@@ -214,12 +214,12 @@ test("polybius and A1Z26 pages have their own copy", () => {
   assert.notEqual(section(left, "example"), section(right, "example"));
   assert.notEqual(section(left, "faq"), section(right, "faq"));
   assert.equal(byPath["/cipher-identifier/"].includes('href="/tap-code/'), false);
-  assert.equal(byPath["/cipher-identifier/"].includes('href="/caesar-cipher/'), false);
+  assert.equal(byPath["/cipher-identifier/"].includes('href="/caesar-cipher/'), true);
 });
 
 test("the sitemap has 31 urls and the headers stay strict", () => {
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 37);
+  assert.equal(xml.match(/<loc>/g).length, 39);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/polybius-square/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/a1z26/</loc>"));
@@ -230,7 +230,7 @@ test("the sitemap has 31 urls and the headers stay strict", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 37);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
 });
