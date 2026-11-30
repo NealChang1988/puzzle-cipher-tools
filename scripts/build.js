@@ -78,6 +78,7 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-hieroglyphics-translator.png",
     "og-anagram-generator.png",
     "og-sos-morse-code.png",
+    "og-word-scramble-maker.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",

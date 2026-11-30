@@ -219,7 +219,7 @@ test("polybius and A1Z26 pages have their own copy", () => {
 
 test("the sitemap has 31 urls and the headers stay strict", () => {
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 35);
+  assert.equal(xml.match(/<loc>/g).length, 36);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/polybius-square/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/a1z26/</loc>"));
@@ -230,7 +230,7 @@ test("the sitemap has 31 urls and the headers stay strict", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 35);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 36);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
 });

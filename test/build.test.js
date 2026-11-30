@@ -70,6 +70,7 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Hieroglyphics Translator",
     "Anagram Generator",
     "SOS Morse Code",
+    "Word Scramble Maker",
   ]) {
     assert.match(home, new RegExp(`>${name}</a>`));
   }
