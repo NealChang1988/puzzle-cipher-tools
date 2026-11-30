@@ -55,6 +55,8 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Word Search Generator",
     "Crossword Solver",
     "Sudoku Solver",
+    "Printable Sudoku",
+    "Sudoku Generator",
     "Maze Generator",
     "Nonogram Solver",
     "Wingdings Translator",

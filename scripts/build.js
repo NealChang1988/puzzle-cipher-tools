@@ -63,6 +63,8 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-atbash-cipher.png",
     "og-rail-fence-cipher.png",
     "og-morse-code-practice.png",
+    "og-printable-sudoku.png",
+    "og-sudoku-generator.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",

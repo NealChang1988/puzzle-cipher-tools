@@ -11,6 +11,7 @@ import { morseChartBody, rot13Body } from "./batch3-html.js";
 import { morseAudioBody, morseDecoderBody } from "./batch4-html.js";
 import { atbashBody, pigpenBody } from "./batch5-html.js";
 import { morsePracticeBody, railFenceBody } from "./batch6-html.js";
+import { printableSudokuBody, sudokuGeneratorBody } from "./batch7-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -398,6 +399,7 @@ function sudokuBody() {
         <p class="hint">0, a dot, or a blank cell counts as empty. Line breaks, spaces, and | are removed.</p>
       </div>
       <p class="limits">Standard 9 by 9 only. Solving stops after 2 seconds. Fewer than 17 numbers usually means more than one answer. Bold numbers are the ones you entered. Thinner numbers on a green square were filled by Solve.</p>
+      <p class="limits"><a href="/printable-sudoku/">Make a printable puzzle</a>. <a href="/sudoku-generator/">Open the generator</a>.</p>
     </div>
   </section>
 </div>
@@ -611,6 +613,8 @@ export function renderSite(config, { noindex = false } = {}) {
     atbash: () => atbashBody(),
     rail: () => railFenceBody(),
     "morse-practice": () => morsePracticeBody(),
+    printable: () => printableSudokuBody(),
+    generator: () => sudokuGeneratorBody(),
   };
   for (const tool of tools) {
     pages.push({
