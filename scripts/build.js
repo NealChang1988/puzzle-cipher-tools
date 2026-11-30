@@ -59,6 +59,8 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-rot13.png",
     "og-morse-code-decoder.png",
     "og-morse-code-audio-translator.png",
+    "og-pigpen-cipher.png",
+    "og-atbash-cipher.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",

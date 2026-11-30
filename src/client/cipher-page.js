@@ -155,6 +155,12 @@ export function mount(doc) {
         link.textContent = "Open ROT13 Decoder";
         item.append(link);
       }
+      if (guess.type === "atbash") {
+        const link = doc.createElement("a");
+        link.setAttribute("href", `/atbash-cipher/#m=${encodeURIComponent(input.value)}`);
+        link.textContent = "Open Atbash Cipher";
+        item.append(link);
+      }
       results.append(item);
     }
     if (result.hint) {
@@ -168,6 +174,11 @@ export function mount(doc) {
       results.append(hint);
     }
     if (notes.length) note.textContent = notes.join(" ");
+    const pigpenLink = doc.getElementById("open-pigpen");
+    if (pigpenLink) {
+      const text = input.value;
+      pigpenLink.setAttribute("href", text ? `/pigpen-cipher/#m=${encodeURIComponent(text)}` : "/pigpen-cipher/");
+    }
   }
 
   async function render() {

@@ -489,3 +489,7 @@ input[type="range"] { width: min(100%, 180px); }
 .nonogram-cell.filled { background: var(--ink); }
 .nonogram-text { margin: 8px 0 0; white-space: pre; }
 .file-input { display: block; width: 100%; max-width: 100%; min-height: 44px; }
+.pigpen-palette, .pigpen-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; margin-top: 8px; }
+.pigpen-key { min-width: 44px; min-height: 44px; padding: 4px; justify-content: center; }
+.pigpen-mark { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.pigpen-svg { width: 28px; height: 28px; display: block; }

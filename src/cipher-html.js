@@ -61,6 +61,7 @@ function toolBlock(mode, exampleText) {
     </div>
     <p id="cipher-status" class="status" role="status"></p>
     <p class="limits">Up to 10,000 characters at a time.</p>
+    <p class="hint"><a id="open-pigpen" href="/pigpen-cipher/">Open Pigpen Cipher</a></p>
   </section>
 </div>`;
 }

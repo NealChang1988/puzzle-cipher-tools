@@ -149,7 +149,7 @@ test("nonogram page metadata, sitemap, headers, and privacy", () => {
 
   const xml = sitemapXml(config);
   const locs = xml.match(/<loc>[^<]+<\/loc>/g);
-  assert.equal(locs.length, 19);
+  assert.equal(locs.length, 21);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/nonogram-solver/</loc>"));
   for (const bannedUrl of deferred) assert.equal(xml.includes(bannedUrl), false);
@@ -194,5 +194,5 @@ test("built headers keep the worker policy and the new name stays out of the fil
     if (readFileSync(path).includes(Buffer.from(banned))) found.push(path);
   }
   assert.deepEqual(found, []);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 19);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 21);
 });
