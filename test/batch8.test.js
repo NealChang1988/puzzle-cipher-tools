@@ -25,7 +25,7 @@ const byPath = Object.fromEntries(pages.map((page) => [page.path, page.html]));
 const PLAIN = "FOUR SCORE AND SEVEN YEARS AGO";
 const CIPHER = "YGXK LEGKT QFR LTCTF NTQKL QUG";
 const HELLO = "\u16BA\u16D6\u16DA\u16DA\u16DF";
-const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/", "/caesar-cipher/"];
+const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/"];
 const previous = [
   "https://puzzleandcipher.com/",
   "https://puzzleandcipher.com/anagram-solver/",
@@ -220,7 +220,7 @@ test("cryptogram puzzles and runes have their own copy", () => {
 
 test("the sitemap has 27 urls and the headers stay strict", () => {
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 37);
+  assert.equal(xml.match(/<loc>/g).length, 39);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/cryptogram-puzzles/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/runes-translator/</loc>"));
@@ -231,7 +231,7 @@ test("the sitemap has 27 urls and the headers stay strict", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 37);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
 });

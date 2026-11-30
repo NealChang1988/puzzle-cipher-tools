@@ -173,6 +173,19 @@ export function mount(doc) {
         link.textContent = "Open Polybius Square";
         item.append(link);
       }
+      if (guess.type === "caesar") {
+        const link = doc.createElement("a");
+        link.setAttribute("href", `/caesar-cipher/#m=${encodeURIComponent(input.value)}&s=${guess.shift}&mode=break`);
+        link.textContent = "Open Caesar Cipher";
+        item.append(link);
+      }
+      if (guess.type === "bacon") {
+        const link = doc.createElement("a");
+        const variant = guess.alphabet === 26 ? 26 : 24;
+        link.setAttribute("href", `/bacon-cipher/#m=${encodeURIComponent(input.value)}&v=${variant}&mode=decode`);
+        link.textContent = "Open Bacon Cipher";
+        item.append(link);
+      }
       results.append(item);
     }
     if (result.hint) {

@@ -163,7 +163,7 @@ ${faq([
   ],
   [
     "Does this leave my browser?",
-    "No. The shift is done on this page. Nothing you type is uploaded. A page that lets you pick any other shift may come later; this page always uses 13.",
+    'No. The shift is done on this page. Nothing you type is uploaded. For any other shift, open the <a href="/caesar-cipher/">Caesar Cipher</a>. This page always uses 13.',
   ],
 ])}
 ${more("/rot13/")}`;

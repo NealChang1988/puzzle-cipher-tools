@@ -431,6 +431,17 @@ export function breakCaesar(text, words, { includeZero = true } = {}) {
   return best;
 }
 
+export function listCaesarShifts(text, words) {
+  const rows = [];
+  for (let shift = 1; shift <= 25; shift++) {
+    const plain = caesar(text, (26 - (shift % 26)) % 26);
+    const scored = words ? scorePlain(plain, words) : { score: 0, wordCount: 0 };
+    rows.push({ shift, plain, score: scored.score, wordCount: scored.wordCount });
+  }
+  rows.sort((a, b) => b.score - a.score || a.shift - b.shift);
+  return rows;
+}
+
 function meets(scored) {
   if (!scored.wordCount) return false;
   const threshold = Math.max(1, Math.floor(scored.wordCount / 2));

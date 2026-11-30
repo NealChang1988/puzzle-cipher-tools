@@ -19,6 +19,7 @@ import { hieroglyphicsBody, wordSearchSolverBody } from "./batch11-html.js";
 import { anagramGeneratorBody, sosMorseBody } from "./batch12-html.js";
 import { wordScrambleBody } from "./batch13-html.js";
 import { killerSudokuBody } from "./batch14-html.js";
+import { baconBody, caesarBody } from "./batch15-html.js";
 import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
@@ -641,6 +642,8 @@ export function renderSite(config, { noindex = false } = {}) {
     sos: () => sosMorseBody(),
     scramble: () => wordScrambleBody(),
     killer: () => killerSudokuBody(),
+    caesar: () => caesarBody(),
+    bacon: () => baconBody(),
   };
   for (const tool of tools) {
     pages.push({

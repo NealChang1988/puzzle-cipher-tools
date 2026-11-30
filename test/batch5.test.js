@@ -15,7 +15,7 @@ const config = loadConfig();
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/batch5-expected.json", import.meta.url), "utf8"));
 const pages = renderSite(config, { noindex: false });
 const byPath = Object.fromEntries(pages.map((page) => [page.path, page.html]));
-const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/", "/caesar-cipher/"];
+const deferred = ["/vigenere-cipher/", "/playfair-cipher/", "/tap-code/", "/affine-cipher/"];
 const previous = [
   "https://puzzleandcipher.com/",
   "https://puzzleandcipher.com/anagram-solver/",
@@ -142,7 +142,7 @@ test("the identifier links Atbash and Pigpen without leaving the results area", 
   const pigpen = doc.getElementById("open-pigpen");
   assert.equal(pigpen.textContent, "Open Pigpen Cipher");
   assert.ok(pigpen.getAttribute("href").startsWith("/pigpen-cipher/"));
-  assert.equal(byPath["/cipher-identifier/"].includes("/caesar-cipher/"), false);
+  assert.equal(byPath["/cipher-identifier/"].includes("/caesar-cipher/"), true);
 });
 
 test("page metadata, sitemap, and privacy", () => {
@@ -187,7 +187,7 @@ test("page metadata, sitemap, and privacy", () => {
   assert.notEqual(section(byPath[specs[0].path], "example"), section(byPath[specs[1].path], "example"));
   assert.notEqual(section(byPath[specs[0].path], "faq"), section(byPath[specs[1].path], "faq"));
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 37);
+  assert.equal(xml.match(/<loc>/g).length, 39);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/pigpen-cipher/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/atbash-cipher/</loc>"));
@@ -205,5 +205,5 @@ test("built headers keep the worker policy and the sitemap has 21 urls", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 37);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 39);
 });

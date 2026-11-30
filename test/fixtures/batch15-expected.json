@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {"id": "caesar-hello-encode", "fn": "caesar_encode", "input": {"text": "HELLO", "shift": 3}, "expected": "KHOOR"},
+    {"id": "caesar-khoor-decode", "fn": "caesar_decode", "input": {"text": "KHOOR", "shift": 3}, "expected": "HELLO"},
+    {"id": "caesar-hello-world-punct", "fn": "caesar_encode", "input": {"text": "Hello, World!", "shift": 3}, "expected": "KHOOR, ZRUOG!"},
+    {"id": "caesar-autobreak-shift", "fn": "caesar_break_shift", "input": {"text": "KHOOR ZRUOG"}, "expected": 3},
+    {"id": "caesar-autobreak-plain", "fn": "caesar_break_plain", "input": {"text": "KHOOR ZRUOG"}, "expected": "HELLO WORLD"},
+    {"id": "bacon24-hello-encode", "fn": "bacon_encode", "input": {"text": "HELLO", "variant": "24"}, "expected": "aabbb aabaa ababa ababa abbab"},
+    {"id": "bacon24-hello-decode", "fn": "bacon_decode", "input": {"code": "aabbb aabaa ababa ababa abbab", "variant": "24"}, "expected": "HELLO"},
+    {"id": "bacon24-i", "fn": "bacon_encode", "input": {"text": "I", "variant": "24"}, "expected": "abaaa"},
+    {"id": "bacon24-j", "fn": "bacon_encode", "input": {"text": "J", "variant": "24"}, "expected": "abaaa"},
+    {"id": "bacon26-hello-encode", "fn": "bacon_encode", "input": {"text": "HELLO", "variant": "26"}, "expected": "aabbb aabaa ababb ababb abbba"},
+    {"id": "bacon26-hello-decode", "fn": "bacon_decode", "input": {"code": "aabbb aabaa ababb ababb abbba", "variant": "26"}, "expected": "HELLO"}
+  ]
+}
