@@ -209,6 +209,32 @@ test("both pages load the official puzzle and keep answers separate", async () =
   assert.equal(second[0].getAttribute("data-puzzle"), sheets[0].getAttribute("data-puzzle"));
   assert.equal(second[1].getAttribute("data-puzzle"), sheets[1].getAttribute("data-puzzle"));
 
+  const printCss = readFileSync(new URL("../src/site.css", import.meta.url), "utf8");
+  const printBlock = printCss.slice(printCss.lastIndexOf("@media print"));
+  assert.match(printBlock, /#puzzles \.gen-sheet,\s*#answers \.gen-sheet\s*\{[^}]*break-inside:\s*avoid/);
+  assert.match(printBlock, /#puzzles \.gen-sheet \+ \.gen-sheet,\s*#answers \.gen-sheet \+ \.gen-sheet\s*\{[^}]*break-before:\s*page/);
+  assert.match(printCss, /\.print-answer[\s\S]*break-before:\s*page/);
+  assert.equal(doc.getElementById("answers").classList.contains("print-answer"), true);
+  const puzzleSheets = doc.querySelectorAll("#puzzles .gen-sheet");
+  const answerSheets = doc.querySelectorAll("#answers .gen-sheet");
+  assert.equal(puzzleSheets.length, 2);
+  assert.equal(answerSheets.length, 2);
+  assert.equal(puzzleSheets[0].parent, doc.getElementById("puzzles"));
+  assert.equal(puzzleSheets[1].parent, doc.getElementById("puzzles"));
+  assert.equal(answerSheets[0].parent, doc.getElementById("answers"));
+  assert.equal(answerSheets[1].parent, doc.getElementById("answers"));
+  const pair = [];
+  for (let i = 0; i < 2; i++) {
+    pair.push({
+      size: 9,
+      puzzle: parseGrid(puzzleSheets[i].getAttribute("data-puzzle")).values,
+      solution: parseGrid(puzzleSheets[i].getAttribute("data-answer")).values,
+    });
+  }
+  const twoPdf = sudokuDocument(pair);
+  assert.equal((twoPdf.match(/\/Type \/Page /g) || []).length, 4);
+  assert.equal(/advert|sponsor/i.test(twoPdf), false);
+
   const wide = docFor("/printable-sudoku/");
   mountGen(wide);
   await wide.getElementById("size-16").click();

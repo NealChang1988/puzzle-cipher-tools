@@ -511,6 +511,16 @@ input[type="range"] { width: min(100%, 180px); }
   .gen-board-wrap { overflow: visible !important; }
   .gen-board, .gen-board.size-16 { width: 100% !important; max-width: 100% !important; }
   .gen-board.size-16 span { min-width: 0 !important; }
+  #puzzles .gen-sheet,
+  #answers .gen-sheet {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  #puzzles .gen-sheet + .gen-sheet,
+  #answers .gen-sheet + .gen-sheet {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
 }
 .nonogram-board { max-width: 100%; overflow: auto; margin-top: 8px; }
 .nonogram {
