@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"id":"crypto-gettysburg-encode","fn":"cryptogram_encode","input":"FOUR SCORE AND SEVEN YEARS AGO","expected":"YGXK LEGKT QFR LTCTF NTQKL QUG"},
+    {"id":"crypto-gettysburg-decode","fn":"cryptogram_decode","input":"YGXK LEGKT QFR LTCTF NTQKL QUG","expected":"FOUR SCORE AND SEVEN YEARS AGO"},
+    {"id":"crypto-key-derangement","fn":"is_derangement","input":null,"expected":true},
+    {"id":"runes-HELLO","fn":"runes_encode","input":"HELLO","expected":"\u16BA\u16D6\u16DA\u16DA\u16DF"},
+    {"id":"runes-HELLO-decode","fn":"runes_decode","input":"\u16BA\u16D6\u16DA\u16DA\u16DF","expected":"hello"},
+    {"id":"runes-the","fn":"runes_encode","input":"the","expected":"\u16A6\u16D6"},
+    {"id":"runes-king","fn":"runes_encode","input":"king","expected":"\u16B2\u16C1\u16DC"},
+    {"id":"runes-CAT","fn":"runes_encode","input":"CAT","expected":"\u16B2\u16A8\u16CF"},
+    {"id":"runes-KAT","fn":"runes_encode","input":"KAT","expected":"\u16B2\u16A8\u16CF"},
+    {"id":"runes-AX","fn":"runes_encode","input":"AX","expected":"\u16A8\u16B2\u16CA"}
+  ]
+}

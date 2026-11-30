@@ -191,6 +191,16 @@ export function mount(doc) {
     render(null);
     say("Cleared.");
   });
+  const hash = globalThis.location?.hash || "";
+  if (hash.startsWith("#m=")) {
+    let raw = hash.slice(3);
+    try {
+      raw = decodeURIComponent(raw);
+    } catch {
+      /* keep the raw text */
+    }
+    text.value = raw;
+  }
   render(null);
 }
 

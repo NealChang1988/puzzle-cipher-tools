@@ -1,3 +1,5 @@
+import { mulberry32 } from "./maze.js";
+
 /**
  * Letter-substitution solver.
  * Candidates come from ENABLE plus the single letters a and i.
@@ -459,4 +461,128 @@ export function letterMap(assign) {
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
     .map(([cipher, plain]) => `${cipher}=${plain.toUpperCase()}`)
     .join(" ");
+}
+
+/**
+ * Puzzle keys. OFFICIAL_KEY encrypts the opening of the Gettysburg
+ * Address. A is Q, B is W, and no letter stands for itself.
+ */
+export const OFFICIAL_KEY = "QWERTYUIOPASDFGHJKLZXCVBNM";
+export const OFFICIAL_PLAIN = "FOUR SCORE AND SEVEN YEARS AGO";
+export const OFFICIAL_CIPHER = "YGXK LEGKT QFR LTCTF NTQKL QUG";
+
+export const QUOTES = [
+  {
+    text: "FOUR SCORE AND SEVEN YEARS AGO",
+    source: "Abraham Lincoln, Gettysburg Address, 1863",
+  },
+  {
+    text: "TO BE OR NOT TO BE",
+    source: "William Shakespeare, Hamlet, about 1600",
+  },
+  {
+    text: "ALL THE WORLD IS A STAGE",
+    source: "William Shakespeare, As You Like It, about 1599",
+  },
+  {
+    text: "IT WAS THE BEST OF TIMES",
+    source: "Charles Dickens, A Tale of Two Cities, 1859",
+  },
+  {
+    text: "CALL ME ISHMAEL",
+    source: "Herman Melville, Moby-Dick, 1851",
+  },
+  {
+    text: "IN THE BEGINNING GOD CREATED THE HEAVEN AND THE EARTH",
+    source: "King James Bible, Genesis 1:1, 1611",
+  },
+  {
+    text: "WE THE PEOPLE OF THE UNITED STATES",
+    source: "United States Constitution, 1787",
+  },
+  {
+    text: "THE TIME HAS COME THE WALRUS SAID",
+    source: "Lewis Carroll, Through the Looking-Glass, 1871",
+  },
+];
+
+export function isDerangement(key) {
+  const text = String(key || "");
+  if (text.length !== 26) return false;
+  const seen = [];
+  for (let i = 0; i < 26; i++) seen.push(false);
+  for (let i = 0; i < 26; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 65 || code > 90) return false;
+    const index = code - 65;
+    if (seen[index] || index === i) return false;
+    seen[index] = true;
+  }
+  return true;
+}
+
+export function cryptogramEncode(text, key = OFFICIAL_KEY) {
+  const source = String(text);
+  let count = 0;
+  for (const _ch of source) count += 1;
+  if (count > MAX_CHARS) return { error: TOO_LONG, output: "" };
+  let output = "";
+  for (let i = 0; i < source.length; i++) {
+    const ch = source.charAt(i);
+    const up = ch.toUpperCase();
+    if (up >= "A" && up <= "Z") output += key.charAt(up.charCodeAt(0) - 65);
+    else output += ch;
+  }
+  return { output };
+}
+
+export function cryptogramDecode(text, key = OFFICIAL_KEY) {
+  const assign = new Map();
+  for (let i = 0; i < 26; i++) assign.set(key.charAt(i), String.fromCharCode(65 + i));
+  return decodeWith(String(text), assign);
+}
+
+export function derangementFromSeed(seed) {
+  const items = [];
+  for (let i = 0; i < 26; i++) items.push(i);
+  const rand = mulberry32(Number(seed) >>> 0);
+  for (let i = 25; i >= 1; i--) {
+    const j = Math.floor(rand() * i);
+    const tmp = items[i];
+    items[i] = items[j];
+    items[j] = tmp;
+  }
+  let key = "";
+  for (let i = 0; i < 26; i++) key += String.fromCharCode(65 + items[i]);
+  return key;
+}
+
+export function utcDateKey(date = new Date()) {
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function dateSeed(key) {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function dailyPuzzle(date = new Date()) {
+  const dateKey = utcDateKey(date);
+  const seed = dateSeed(dateKey);
+  const quote = QUOTES[seed % QUOTES.length];
+  const key = derangementFromSeed(seed);
+  return {
+    date: dateKey,
+    text: quote.text,
+    source: quote.source,
+    key,
+    ciphertext: cryptogramEncode(quote.text, key).output,
+  };
 }

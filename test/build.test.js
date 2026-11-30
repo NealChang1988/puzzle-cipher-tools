@@ -43,6 +43,7 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Morse Code Decoder",
     "Morse Code Audio Translator",
     "Cryptogram Solver",
+    "Cryptogram Puzzles",
     "Cipher Decoder",
     "Cipher Identifier",
     "ROT13 Decoder",
@@ -60,6 +61,7 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Maze Generator",
     "Nonogram Solver",
     "Wingdings Translator",
+    "Runes Translator",
   ]) {
     assert.match(home, new RegExp(`>${name}</a>`));
   }
@@ -90,7 +92,7 @@ test("SITE_URL overrides the canonical origin", () => {
 test("production pages use the spec titles and do not noindex", () => {
   const html = Object.fromEntries(renderSite(config, { noindex: false }).map((page) => [page.path, page.html]));
   for (const tool of tools) {
-    assert.match(html[tool.path], new RegExp(`<title>${tool.title.replace(/&/g, "&amp;")}</title>`));
+    assert.match(html[tool.path], new RegExp(`<title>${tool.title.replace(/&/g, "&amp;").replace(/[()]/g, "\\$&")}</title>`));
     assert.match(html[tool.path], new RegExp(`<h1>${tool.h1}</h1>`));
     assert.match(html[tool.path], new RegExp(`<a href="${tool.path}"[^>]*>${tool.name}</a>`));
     assert.equal(html[tool.path].includes("<form"), false);

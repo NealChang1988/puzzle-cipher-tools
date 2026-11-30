@@ -12,6 +12,7 @@ import { morseAudioBody, morseDecoderBody } from "./batch4-html.js";
 import { atbashBody, pigpenBody } from "./batch5-html.js";
 import { morsePracticeBody, railFenceBody } from "./batch6-html.js";
 import { printableSudokuBody, sudokuGeneratorBody } from "./batch7-html.js";
+import { cryptogramPuzzlesBody, runesBody } from "./batch8-html.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
 
@@ -551,6 +552,8 @@ function creditsPage() {
   <h2>Symbol font</h2>
   <p>The Wingdings translator draws symbols with a subset of Noto Sans Symbols and Noto Sans Symbols 2, kept under the SIL Open Font License 1.1. The subset’s font names are Puzzle Cipher Symbols and Puzzle Cipher Symbols 2. Copyright 2022 The Noto Project Authors (<a href="https://github.com/notofonts/symbols">github.com/notofonts/symbols</a>). Noto is a trademark of Google LLC. The license file is also stored next to the fonts at <a href="/fonts/OFL.txt">/fonts/OFL.txt</a>.</p>
   <pre class="legal">${esc(ofl)}</pre>
+  <h2>Cryptogram quotes</h2>
+  <p>The cryptogram puzzle page uses short public-domain lines. The example is the opening of Abraham Lincoln’s Gettysburg Address (1863). The daily list also uses lines from William Shakespeare, Charles Dickens’s A Tale of Two Cities (1859), Herman Melville’s Moby-Dick (1851), the King James Bible (1611), the United States Constitution (1787), and Lewis Carroll’s Through the Looking-Glass (1871). It does not copy newspaper puzzle banks.</p>
   <h2>Trademark</h2>
   <p>${esc(TRADEMARK)}</p>
 </div>`;
@@ -615,6 +618,8 @@ export function renderSite(config, { noindex = false } = {}) {
     "morse-practice": () => morsePracticeBody(),
     printable: () => printableSudokuBody(),
     generator: () => sudokuGeneratorBody(),
+    "crypto-puzzles": () => cryptogramPuzzlesBody(),
+    runes: () => runesBody(),
   };
   for (const tool of tools) {
     pages.push({
