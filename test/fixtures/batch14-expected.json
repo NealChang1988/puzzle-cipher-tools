@@ -1,0 +1,468 @@
+{
+  "cases": [
+    {
+      "id": "killer-official-cages-ok",
+      "fn": "cages_ok",
+      "input": {
+        "which": "official"
+      },
+      "expected": true
+    },
+    {
+      "id": "killer-official-status",
+      "fn": "solve_status",
+      "input": {
+        "which": "official",
+        "givens": "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": "unique"
+    },
+    {
+      "id": "killer-official-solution",
+      "fn": "first_solution",
+      "input": {
+        "which": "official",
+        "givens": "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": "534678912672195348198342567859761423426853791713924856961537284287419635345286179"
+    },
+    {
+      "id": "killer-official-with-givens-status",
+      "fn": "solve_status",
+      "input": {
+        "which": "official",
+        "givens": "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+      },
+      "expected": "unique"
+    },
+    {
+      "id": "killer-official-with-givens-solution",
+      "fn": "first_solution",
+      "input": {
+        "which": "official",
+        "givens": "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+      },
+      "expected": "534678912672195348198342567859761423426853791713924856961537284287419635345286179"
+    },
+    {
+      "id": "killer-conflict-none",
+      "fn": "solve_status",
+      "input": {
+        "which": "official",
+        "givens": "900000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": "none"
+    },
+    {
+      "id": "killer-row-sum-multiple",
+      "fn": "solve_status",
+      "input": {
+        "which": "row_sum",
+        "givens": "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": "multiple"
+    },
+    {
+      "id": "killer-overlap-invalid",
+      "fn": "cages_ok",
+      "input": {
+        "which": "overlap"
+      },
+      "expected": false
+    },
+    {
+      "id": "killer-incomplete-invalid",
+      "fn": "cages_ok",
+      "input": {
+        "which": "incomplete"
+      },
+      "expected": false
+    },
+    {
+      "id": "killer-size-9",
+      "fn": "size_supported",
+      "input": {
+        "size": 9
+      },
+      "expected": true
+    },
+    {
+      "id": "killer-size-16",
+      "fn": "size_supported",
+      "input": {
+        "size": 16
+      },
+      "expected": false
+    }
+  ],
+  "officialCages": [
+    {
+      "sum": 5,
+      "cells": [
+        0
+      ]
+    },
+    {
+      "sum": 3,
+      "cells": [
+        1
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        4
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        9
+      ]
+    },
+    {
+      "sum": 1,
+      "cells": [
+        12
+      ]
+    },
+    {
+      "sum": 9,
+      "cells": [
+        13
+      ]
+    },
+    {
+      "sum": 5,
+      "cells": [
+        14
+      ]
+    },
+    {
+      "sum": 9,
+      "cells": [
+        19
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        20
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        25
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        27
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        31
+      ]
+    },
+    {
+      "sum": 3,
+      "cells": [
+        35
+      ]
+    },
+    {
+      "sum": 4,
+      "cells": [
+        36
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        39
+      ]
+    },
+    {
+      "sum": 3,
+      "cells": [
+        41
+      ]
+    },
+    {
+      "sum": 1,
+      "cells": [
+        44
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        45
+      ]
+    },
+    {
+      "sum": 2,
+      "cells": [
+        49
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        53
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        55
+      ]
+    },
+    {
+      "sum": 2,
+      "cells": [
+        60
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        61
+      ]
+    },
+    {
+      "sum": 4,
+      "cells": [
+        66
+      ]
+    },
+    {
+      "sum": 1,
+      "cells": [
+        67
+      ]
+    },
+    {
+      "sum": 9,
+      "cells": [
+        68
+      ]
+    },
+    {
+      "sum": 5,
+      "cells": [
+        71
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        76
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        79
+      ]
+    },
+    {
+      "sum": 9,
+      "cells": [
+        80
+      ]
+    },
+    {
+      "sum": 10,
+      "cells": [
+        2,
+        3
+      ]
+    },
+    {
+      "sum": 17,
+      "cells": [
+        5,
+        6
+      ]
+    },
+    {
+      "sum": 3,
+      "cells": [
+        7,
+        8
+      ]
+    },
+    {
+      "sum": 9,
+      "cells": [
+        10,
+        11
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        15,
+        16
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        17
+      ]
+    },
+    {
+      "sum": 4,
+      "cells": [
+        18,
+        21
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        22,
+        23
+      ]
+    },
+    {
+      "sum": 12,
+      "cells": [
+        24,
+        26
+      ]
+    },
+    {
+      "sum": 14,
+      "cells": [
+        28,
+        29
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        30,
+        32
+      ]
+    },
+    {
+      "sum": 6,
+      "cells": [
+        33,
+        34
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        37,
+        38
+      ]
+    },
+    {
+      "sum": 12,
+      "cells": [
+        40,
+        42
+      ]
+    },
+    {
+      "sum": 9,
+      "cells": [
+        43
+      ]
+    },
+    {
+      "sum": 4,
+      "cells": [
+        46,
+        47
+      ]
+    },
+    {
+      "sum": 13,
+      "cells": [
+        48,
+        50
+      ]
+    },
+    {
+      "sum": 13,
+      "cells": [
+        51,
+        52
+      ]
+    },
+    {
+      "sum": 10,
+      "cells": [
+        54,
+        56
+      ]
+    },
+    {
+      "sum": 8,
+      "cells": [
+        57,
+        58
+      ]
+    },
+    {
+      "sum": 11,
+      "cells": [
+        59,
+        62
+      ]
+    },
+    {
+      "sum": 10,
+      "cells": [
+        63,
+        64
+      ]
+    },
+    {
+      "sum": 13,
+      "cells": [
+        65,
+        69
+      ]
+    },
+    {
+      "sum": 3,
+      "cells": [
+        70
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        72,
+        73
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        74,
+        75
+      ]
+    },
+    {
+      "sum": 7,
+      "cells": [
+        77,
+        78
+      ]
+    }
+  ],
+  "officialSolution": "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
+  "officialGivens": "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+}

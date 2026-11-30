@@ -1,7 +1,7 @@
 /**
  * Real Chrome check for the grouped Tools menu.
- * At 1024, 1280, and 1440, opening Tools shows all 33 names inside the viewport.
- * At 375 the menu starts closed, then opens to the same 33 names.
+ * At 1024, 1280, and 1440, opening Tools shows all 34 names inside the viewport.
+ * At 375 the menu starts closed, then opens to the same 34 names.
  * A click on Cipher Decoder opens /cipher-decoder/.
  *
  * Run: node scripts/check-nav.mjs
@@ -131,6 +131,7 @@ try {
     "Sudoku Solver",
     "Printable Sudoku",
     "Sudoku Generator",
+    "Killer Sudoku Solver",
     "Maze Generator",
     "Nonogram Solver",
     "Wingdings Translator",
@@ -205,7 +206,7 @@ try {
     const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 33 || missing.length || clipped.length || scroll || !value.open) {
+    if (value.links.length !== 34 || missing.length || clipped.length || scroll || !value.open) {
       problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
@@ -223,7 +224,7 @@ try {
   const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 33 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+  if (phone.links.length !== 34 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
     problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
   }
   const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
@@ -303,6 +304,7 @@ try {
     ["Anagram Generator", "/anagram-generator/"],
     ["SOS Morse Code", "/sos-morse-code/"],
     ["Word Scramble Maker", "/word-scramble-maker/"],
+    ["Killer Sudoku Solver", "/killer-sudoku-solver/"],
   ];
   for (let t = 0; t < newTools.length; t++) {
     const name = newTools[t][0];
@@ -349,7 +351,7 @@ try {
 
   for (const width of [320, 375]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/", "/polybius-square/", "/a1z26/", "/word-search-solver/", "/hieroglyphics-translator/", "/anagram-generator/", "/sos-morse-code/", "/word-scramble-maker/"]) {
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/", "/polybius-square/", "/a1z26/", "/word-search-solver/", "/hieroglyphics-translator/", "/anagram-generator/", "/sos-morse-code/", "/word-scramble-maker/", "/killer-sudoku-solver/"]) {
       await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
       await new Promise((resolve) => setTimeout(resolve, 300));
       const before = await menuReport();
@@ -400,7 +402,9 @@ try {
                                                   ? "sos-input"
                                                   : path === "/word-scramble-maker/"
                                                     ? "scramble-words"
-                                                    : "cipher-input";
+                                                    : path === "/killer-sudoku-solver/"
+                                                      ? "killer-cages"
+                                                      : "cipher-input";
       const first = (
         await send(
           "Runtime.evaluate",
