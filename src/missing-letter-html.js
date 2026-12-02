@@ -28,9 +28,17 @@ function example(intro, before, after) {
 <tbody><tr><td><pre>${esc(before)}</pre></td><td><pre>${esc(after)}</pre></td></tr></tbody></table></section>`;
 }
 
+const RELATED = [
+  "/crossword-solver/",
+  "/hangman-solver/",
+  "/word-ladder-solver/",
+  "/anagram-solver/",
+  "/unscramble-words/",
+];
+
 function more(current) {
-  const cards = tools
-    .filter((tool) => tool.path !== current)
+  const cards = RELATED.map((path) => tools.find((tool) => tool.path === path))
+    .filter((tool) => tool && tool.path !== current)
     .map((tool) => `<li class="card"><a href="${tool.path}">${esc(tool.name)}</a><p>${esc(tool.blurb)}</p></li>`)
     .join("");
   return `<section class="more"><h2>More puzzle tools</h2><ul class="cards">${cards}</ul></section>`;
@@ -42,8 +50,11 @@ function lengthOptions() {
   return html;
 }
 
-function pressed(id, label, on) {
-  return button(id, label, "search").replace(`id="${id}"`, `id="${id}" aria-pressed="${on ? "true" : "false"}"`);
+function pressed(id, label, iconName, on) {
+  return button(id, label, iconName, "ml-extra").replace(
+    `id="${id}"`,
+    `id="${id}" aria-pressed="${on ? "true" : "false"}"`,
+  );
 }
 
 export function patternCrossLink(current) {
@@ -56,49 +67,70 @@ export function patternCrossLink(current) {
       "is for a flexible pattern where _, ?, and . are 1 letter, * is 0 or more letters, plus length, exclude, starts-with, and ends-with filters",
     ],
   ];
-  const text = parts
-    .map(([path, name, rest]) => `${path === current ? name : `<a href="${path}">${name}</a>`} ${rest}`)
-    .join("; ");
+  const line = (path, name, rest) => {
+    const label = path === current ? name : `<a href="${path}">${name}</a>`;
+    return `${label} ${rest}`;
+  };
+  if (current === "/missing-letter-word-finder/") {
+    const copy = parts.map(([path, name, rest]) => {
+      const detail =
+        path === current
+          ? "is for a flexible pattern where _, ?, and . are 1 letter, * is 0 or more letters, plus length, exclude, Starts with, and Ends with filters"
+          : rest;
+      return `<p class="limits ml-cross">${line(path, name, detail)}.</p>`;
+    });
+    return copy.join("");
+  }
+  const text = parts.map(([path, name, rest]) => line(path, name, rest)).join("; ");
   return `<p class="limits">${text}.</p>`;
 }
 
 const WHERE = `<p class="where">Everything runs in your browser; nothing you type is uploaded.</p>`;
 
 export function missingLetterBody() {
-  return `<p class="lede">Find English words that fit a pattern, using _ ? . for one missing letter and * for any run of letters.</p>
+  return `<p class="lede">Find English words that fit a pattern. _, ?, or . stands for one missing letter, and * stands for any run of letters.</p>
 <div class="tool-wrap" id="tool">
   ${WHERE}
-  <section class="tool" aria-label="Missing Letter Word Finder">
+  <section class="tool ml-tool" aria-label="Missing Letter Word Finder">
     <label for="ml-pattern">Pattern</label>
-    <input id="ml-pattern" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="A_P_E">
-    <p class="hint">_ ? . is one letter. * is any run of letters, including none.</p>
+    <input id="ml-pattern" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="search" placeholder="A_P_E">
+    <p class="hint">_, ?, or . stands for one missing letter. * is any run of letters, including none.</p>
     <label for="ml-length">Word length</label>
     <select id="ml-length">${lengthOptions()}</select>
-    <label for="ml-exclude">Exclude letters</label>
-    <input id="ml-exclude" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="o">
-    <label for="ml-starts">Starts with</label>
-    <input id="ml-starts" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="st">
-    <label for="ml-ends">Ends with</label>
-    <input id="ml-ends" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="y">
-    <div class="actions">
-      ${button("btn-example", "Try example", "pencil")}
-      ${button("btn-find", "Find words", "search", "primary")}
-      ${pressed("btn-by-length", "By length", true)}
-      ${pressed("btn-az", "A\u2013Z", false)}
-      ${button("btn-copy", "Copy all", "copy")}
-      ${button("btn-link", "Copy link", "link")}
-      ${button("btn-more", "Show more", "search").replace('id="btn-more"', 'id="btn-more" hidden')}
-      ${button("btn-clear", "Clear", "clear")}
+    <div class="ml-advanced">
+      <button type="button" class="btn ml-filters-toggle" id="ml-filters-toggle" aria-expanded="false" aria-controls="ml-advanced-fields">More filters</button>
+      <div id="ml-advanced-fields">
+        <label for="ml-exclude">Exclude letters</label>
+        <input id="ml-exclude" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="search" placeholder="o">
+        <label for="ml-starts">Starts with</label>
+        <input id="ml-starts" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="search" placeholder="st">
+        <label for="ml-ends">Ends with</label>
+        <input id="ml-ends" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="search" placeholder="y">
+      </div>
     </div>
-    <div id="ml-results" class="results" aria-live="polite">Matching words will show up here.</div>
+    <div class="ml-work">
+      <div class="actions ml-primary">
+        ${button("btn-example", "Try example", "pencil")}
+        ${button("btn-find", "Find words", "search", "primary")}
+      </div>
+      <div class="actions ml-secondary">
+        ${pressed("btn-by-length", "By length", "lengths", true)}
+        ${pressed("btn-az", "A\u2013Z", "az", false)}
+        ${button("btn-copy", "Copy all", "copy")}
+        ${button("btn-link", "Copy link", "link")}
+        ${button("btn-more", "Show more", "chevron").replace('id="btn-more"', 'id="btn-more" hidden')}
+        ${button("btn-clear", "Clear", "clear")}
+      </div>
+      <div id="ml-results" class="results" aria-live="polite">Matching words will show up here.</div>
+    </div>
     <p id="ml-status" class="status" role="status"></p>
-    <p class="fine">Words from the ENABLE word list. Not an official tournament word list.</p>
+    <p class="fine">Words from ENABLE (a free English word list). Not an official tournament word list.</p>
     <p class="limits">2 to 28 letters. At least one known letter is required, except a blank pattern of 2 or 3 letters. The list shows 300 words at a time. Offensive words are hidden.</p>
     ${patternCrossLink("/missing-letter-word-finder/")}
   </section>
 </div>
 ${howTo([
-  'Type a pattern into "Pattern", or press "Try example". Use _ or ? or . for one letter and * for any run of letters.',
+  'Type a pattern into "Pattern", or press "Try example". _, ?, or . stands for one missing letter, and * stands for any run of letters.',
   'Set "Word length", "Exclude letters", "Starts with", or "Ends with" if you need them, then press "Find words".',
   'Press "Copy all" to copy every match, or "Copy link" to copy a link that opens this search again. Press "Show more" for the next words, "A\u2013Z" to sort alphabetically, or "By length" to group by word length.',
 ])}
@@ -109,8 +141,8 @@ ${example(
 )}
 ${faq([
   [
-    "What do _ ? . and * mean?",
-    "_ ? and . each stand for one missing letter. * stands for any run of letters, including none. A_P_E, a?p?e, A . P . E, and a p e all search for the same words.",
+    "What do _, ?, ., and * mean?",
+    "_, ?, or . stands for one missing letter. * stands for any run of letters, including none. A_P_E, a?p?e, A . P . E, and a p e all search for the same words.",
   ],
   [
     "What if the length does not match the pattern?",
@@ -118,7 +150,7 @@ ${faq([
   ],
   [
     "Why is a word missing?",
-    "Offensive words are hidden, and the count says how many. Words that use an excluded letter are left out. The list is ENABLE, not an official tournament word list.",
+    "Offensive words are hidden, and the count says how many. Words that use an excluded letter are left out. The list is ENABLE (a free English word list), not an official tournament word list.",
   ],
   [
     "Which tool should I open?",

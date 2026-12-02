@@ -1,7 +1,9 @@
 import {
   NO_MATCH,
   PAGE_SIZE,
+  conflictNote,
   findMissing,
+  ignoredNote,
 } from "../lib/missing-letter.js";
 import { WORD_LIST_LOAD_ERROR, loadWordIndex } from "../lib/wordlist.js";
 import { COPY_FAILED, copyText, withBusy } from "./ui.js";
@@ -33,10 +35,22 @@ function commas(n) {
   return out;
 }
 
+export function resultSummary(count, hidden) {
+  const noun = count === 1 ? "word" : "words";
+  const base = `${commas(count)} ${noun}.`;
+  if (!hidden) return base;
+  const hiddenNoun = hidden === 1 ? "offensive word" : "offensive words";
+  return `${base} ${commas(hidden)} ${hiddenNoun} hidden.`;
+}
+
 function byAlpha(a, b) {
   if (a < b) return -1;
   if (a > b) return 1;
   return 0;
+}
+
+function isEnter(event) {
+  return event.key === "Enter" || event.code === "Enter" || event.keyCode === 13;
 }
 
 export function mount(doc) {
@@ -50,6 +64,8 @@ export function mount(doc) {
   const more = doc.getElementById("btn-more");
   const byLength = doc.getElementById("btn-by-length");
   const alpha = doc.getElementById("btn-az");
+  const filtersToggle = doc.getElementById("ml-filters-toggle");
+  const filterFields = doc.getElementById("ml-advanced-fields");
   let dictionary = null;
   let loading = null;
   let last = null;
@@ -77,6 +93,12 @@ export function mount(doc) {
     byLength.setAttribute("aria-pressed", order === "length" ? "true" : "false");
     alpha.setAttribute("aria-pressed", order === "alpha" ? "true" : "false");
   }
+  function setFiltersOpen(open) {
+    if (!filtersToggle || !filterFields) return;
+    filtersToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) filterFields.classList.add("is-open");
+    else filterFields.classList.remove("is-open");
+  }
   function viewOf(words) {
     if (order === "alpha") return words.slice().sort(byAlpha);
     return words;
@@ -96,6 +118,13 @@ export function mount(doc) {
     li.append(button);
     return li;
   }
+  function addNote(text, id) {
+    if (!text) return;
+    const note = doc.createElement("p");
+    if (id) note.id = id;
+    note.textContent = text;
+    results.append(note);
+  }
   function paint() {
     results.replaceChildren();
     if (!last) {
@@ -108,20 +137,20 @@ export function mount(doc) {
       p.className = "error";
       p.textContent = last.error;
       results.append(p);
+      addNote(last.note, "ml-searched");
       more.hidden = true;
       return;
     }
     const summary = doc.createElement("p");
     summary.className = "count";
-    const noun = last.words.length === 1 ? "word" : "words";
-    summary.textContent = last.hidden
-      ? `${commas(last.words.length)} ${noun}. ${commas(last.hidden)} hidden.`
-      : `${commas(last.words.length)} ${noun}.`;
+    summary.textContent = resultSummary(last.words.length, last.hidden);
     results.append(summary);
+    addNote(last.note, "ml-searched");
     if (!last.words.length) {
       const empty = doc.createElement("p");
       empty.textContent = NO_MATCH;
       results.append(empty);
+      addNote(last.conflict, "ml-conflict");
       more.hidden = true;
       return;
     }
@@ -151,32 +180,25 @@ export function mount(doc) {
     }
     more.hidden = shown >= view.length;
   }
-  async function run() {
-    let index;
-    try {
-      index = await load();
-    } catch (error) {
-      say(error.message || WORD_LIST_LOAD_ERROR);
-      return;
-    }
-    last = findMissing(index.words, index.offensive, {
+  function formInput() {
+    return {
       pattern: pattern.value,
       length: length.value,
       exclude: exclude.value,
       starts: starts.value,
       ends: ends.value,
-    });
-    shown = PAGE_SIZE;
-    paint();
-    if (!last.ok) {
-      say(last.error);
+    };
+  }
+  function sortStatus() {
+    if (last?.ok && last.words.length) {
+      say(
+        order === "alpha"
+          ? "Alphabetical order. Click a word to copy it, or press Copy all."
+          : "Shortest words are first. Click a word to copy it, or press Copy all.",
+      );
       return;
     }
-    if (!last.words.length) {
-      say(NO_MATCH);
-      return;
-    }
-    say(order === "alpha" ? "Alphabetical order. Click a word to copy it, or press Copy all." : "Shortest words are first. Click a word to copy it, or press Copy all.");
+    say(order === "alpha" ? "Alphabetical order." : "Shortest words are first.");
   }
   function queryFromForm() {
     const params = new URLSearchParams();
@@ -188,9 +210,75 @@ export function mount(doc) {
     if (order === "alpha") params.set("o", "az");
     return params.toString();
   }
+  function syncUrl() {
+    const loc = globalThis.location;
+    const hist = globalThis.history;
+    if (!loc || typeof hist?.replaceState !== "function") return;
+    const qs = queryFromForm();
+    const next = `${loc.pathname}${qs ? `?${qs}` : ""}`;
+    try {
+      hist.replaceState(null, "", next);
+    } catch {
+      /* location may be read-only in a test double */
+    }
+  }
+  function revealResults() {
+    if (typeof results.scrollIntoView !== "function" || typeof results.getBoundingClientRect !== "function") return;
+    const view = doc.defaultView || globalThis;
+    const height = Number(view.innerHeight) || 0;
+    if (!height) return;
+    const width = Number(view.innerWidth) || 0;
+    const narrow = width > 0 && width < 800;
+    let margin = 16;
+    if (narrow) {
+      const header = doc.querySelector("header.top");
+      let headerHeight = 0;
+      if (header && typeof header.getBoundingClientRect === "function") {
+        headerHeight = header.getBoundingClientRect().height || 0;
+      }
+      margin = Math.round(headerHeight || 72) + 8;
+    }
+    if (results.style?.setProperty) results.style.setProperty("scroll-margin-top", `${margin}px`);
+    const top = results.getBoundingClientRect().top;
+    const above = top < 0;
+    const below = top > height - 1;
+    const covered = narrow && top < margin;
+    if (above || below || covered) results.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  async function run(options = {}) {
+    let index;
+    try {
+      index = await load();
+    } catch (error) {
+      say(error.message || WORD_LIST_LOAD_ERROR);
+      return;
+    }
+    const input = formInput();
+    const found = findMissing(index.words, index.offensive, input);
+    last = {
+      ...found,
+      note: ignoredNote(input),
+      conflict: found.ok && !found.words.length ? conflictNote(input) : "",
+    };
+    shown = PAGE_SIZE;
+    paint();
+    syncUrl();
+    if (!last.ok || !last.words.length) say("");
+    else {
+      say(
+        order === "alpha"
+          ? "Alphabetical order. Click a word to copy it, or press Copy all."
+          : "Shortest words are first. Click a word to copy it, or press Copy all.",
+      );
+    }
+    if (options.reveal) revealResults();
+  }
+
+  const header = doc.querySelector("header.top");
+  if (header?.classList?.add) header.classList.add("ml-sticky");
 
   doc.getElementById("btn-find").addEventListener("click", () =>
-    withBusy(doc.getElementById("btn-find"), () => run()),
+    withBusy(doc.getElementById("btn-find"), () => run({ reveal: true })),
   );
   doc.getElementById("btn-example").addEventListener("click", () =>
     withBusy(doc.getElementById("btn-example"), async () => {
@@ -199,10 +287,19 @@ export function mount(doc) {
       exclude.value = "";
       starts.value = "";
       ends.value = "";
-      await run();
+      await run({ reveal: true });
       say("Example loaded. ample and apple.");
     }),
   );
+  function onEnter(event) {
+    if (!isEnter(event)) return;
+    if (typeof event.preventDefault === "function") event.preventDefault();
+    return doc.getElementById("btn-find").click();
+  }
+  for (const input of [pattern, exclude, starts, ends]) input.addEventListener("keydown", onEnter);
+  filtersToggle?.addEventListener("click", () => {
+    setFiltersOpen(filtersToggle.getAttribute("aria-expanded") !== "true");
+  });
   more.addEventListener("click", () => {
     shown += PAGE_SIZE;
     paint();
@@ -210,12 +307,20 @@ export function mount(doc) {
   byLength.addEventListener("click", () => {
     order = "length";
     syncOrder();
-    if (last) paint();
+    if (last) {
+      paint();
+      syncUrl();
+    }
+    sortStatus();
   });
   alpha.addEventListener("click", () => {
     order = "alpha";
     syncOrder();
-    if (last) paint();
+    if (last) {
+      paint();
+      syncUrl();
+    }
+    sortStatus();
   });
   doc.getElementById("btn-copy").addEventListener("click", () =>
     withBusy(doc.getElementById("btn-copy"), async () => {
@@ -247,6 +352,7 @@ export function mount(doc) {
     shown = PAGE_SIZE;
     order = "length";
     syncOrder();
+    setFiltersOpen(false);
     paint();
     const loc = globalThis.location;
     if (loc && loc.search && globalThis.history?.replaceState) history.replaceState(null, "", loc.pathname);
@@ -262,9 +368,11 @@ export function mount(doc) {
     ends.value = startup.ends;
     order = startup.order;
     syncOrder();
+    setFiltersOpen(!!(startup.exclude || startup.starts || startup.ends));
     return run();
   }
   syncOrder();
+  setFiltersOpen(false);
   paint();
   return Promise.resolve();
 }

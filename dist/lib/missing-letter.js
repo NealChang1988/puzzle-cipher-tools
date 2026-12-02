@@ -78,6 +78,48 @@ export function normalizeLength(raw) {
   return Number(text);
 }
 
+export function displayPattern(pattern) {
+  let out = "";
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern.charAt(i);
+    out += ch >= "a" && ch <= "z" ? ch.toUpperCase() : ch;
+  }
+  return out;
+}
+
+export function ignoredNote(input = {}) {
+  const pattern = normalizePattern(input.pattern);
+  const ignored = [
+    ...strippedChars(input.pattern, true),
+    ...strippedChars(input.exclude, false),
+    ...strippedChars(input.starts, false),
+    ...strippedChars(input.ends, false),
+  ];
+  if (!ignored.length) return "";
+  const shown = displayPattern(pattern);
+  const body = ignored.join(" ");
+  if (!shown) return `Searched for: (ignored: ${body})`;
+  return `Searched for: ${shown} (ignored: ${body})`;
+}
+
+export function conflictNote(input = {}) {
+  const pattern = normalizePattern(input.pattern);
+  const exclude = uniqueLetters(normalizeLetters(input.exclude));
+  const prefix = normalizeLetters(input.starts);
+  const suffix = normalizeLetters(input.ends);
+  const start = affixClash(pattern, prefix, false);
+  if (start) return start;
+  const end = affixClash(pattern, suffix, true);
+  if (end) return end;
+  for (let i = 0; i < exclude.length; i++) {
+    const ch = exclude.charAt(i);
+    if (pattern.indexOf(ch) !== -1) return `Exclude letters has ${ch}, which is already in your pattern.`;
+    if (prefix.indexOf(ch) !== -1) return `Exclude letters has ${ch}, which is already in Starts with.`;
+    if (suffix.indexOf(ch) !== -1) return `Exclude letters has ${ch}, which is already in Ends with.`;
+  }
+  return "";
+}
+
 export function lengthMismatch(patternLength, selected) {
   return `This pattern is already ${letterCount(patternLength)} long, which does not match your selected length of ${selected}.`;
 }
@@ -135,6 +177,51 @@ export function findMissing(words, offensive, input = {}) {
 
 function fail(error) {
   return { ok: false, error, pattern: "", words: [], hidden: 0 };
+}
+
+function preparedText(raw) {
+  return String(raw ?? "")
+    .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+    .normalize("NFKC")
+    .toLowerCase()
+    .trim();
+}
+
+function strippedChars(raw, patternMode) {
+  const text = preparedText(raw);
+  const out = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charAt(i);
+    if (isGap(ch)) continue;
+    if (ch >= "a" && ch <= "z") continue;
+    if (patternMode && (ch === "_" || ch === "?" || ch === "." || ch === "*")) continue;
+    out.push(ch);
+  }
+  return out;
+}
+
+function affixClash(pattern, affix, fromEnd) {
+  if (!pattern || !affix) return "";
+  const star = fromEnd ? pattern.lastIndexOf("*") : pattern.indexOf("*");
+  const fixed = star === -1 ? pattern : fromEnd ? pattern.slice(star + 1) : pattern.slice(0, star);
+  const limit = Math.min(fixed.length, affix.length);
+  for (let i = 0; i < limit; i++) {
+    const pCh = fromEnd ? fixed.charAt(fixed.length - 1 - i) : fixed.charAt(i);
+    const aCh = fromEnd ? affix.charAt(affix.length - 1 - i) : affix.charAt(i);
+    if (pCh === "_" || pCh === aCh) continue;
+    if (fromEnd) {
+      if (i === 0) return `Ends with "${aCh}" conflicts with your pattern ending with "${pCh}".`;
+      return `Ends with "${aCh}" conflicts with the letter "${pCh}" in your pattern.`;
+    }
+    if (i === 0) return `Starts with "${aCh}" conflicts with your pattern starting with "${pCh}".`;
+    return `Starts with "${aCh}" conflicts with the letter "${pCh}" in your pattern.`;
+  }
+  if (star === -1 && affix.length > pattern.length) {
+    const shown = displayPattern(pattern);
+    if (fromEnd) return `Ends with "${affix}" conflicts with your pattern "${shown}".`;
+    return `Starts with "${affix}" conflicts with your pattern "${shown}".`;
+  }
+  return "";
 }
 
 function letterCount(n) {
