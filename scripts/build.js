@@ -71,6 +71,7 @@ export function build({ distDir, noindex = false, config = loadConfig() } = {}) 
     "og-cryptogram-puzzles.png",
     "og-runes-translator.png",
     "og-hangman-solver.png",
+    "og-missing-letter-word-finder.png",
     "og-word-ladder-solver.png",
     "og-polybius-square.png",
     "og-a1z26.png",

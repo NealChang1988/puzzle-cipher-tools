@@ -21,6 +21,7 @@ import { wordScrambleBody } from "./batch13-html.js";
 import { killerSudokuBody } from "./batch14-html.js";
 import { baconBody, caesarBody } from "./batch15-html.js";
 import { crosswordMakerBody } from "./batch16-html.js";
+import { missingLetterBody } from "./missing-letter-html.js";
 import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
 import { TRADEMARK, menuGroups, tools } from "./registry.js";
@@ -646,6 +647,7 @@ export function renderSite(config, { noindex = false } = {}) {
     caesar: () => caesarBody(),
     bacon: () => baconBody(),
     "xw-maker": () => crosswordMakerBody(),
+    missing: () => missingLetterBody(),
   };
   for (const tool of tools) {
     pages.push({
