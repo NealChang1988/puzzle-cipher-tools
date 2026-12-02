@@ -5,7 +5,7 @@
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
   { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "caesar", "pigpen", "atbash", "rail", "bacon", "polybius", "a1z26"] },
-  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "xw-maker", "ws-solver", "crossword", "hangman", "ladder"] },
+  { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "xw-maker", "ws-solver", "crossword", "hangman", "missing", "ladder"] },
   { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "killer", "maze", "nonogram"] },
   { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
 ];
@@ -491,6 +491,19 @@ export const tools = [
     blurb: "Print a crossword from your own words.",
     script: "/js/crossword-maker-page.js",
     og: "/og/crossword-maker.png",
+  },
+  {
+    id: "missing",
+    name: "Missing Letter Word Finder",
+    path: "/missing-letter-word-finder/",
+    title: "Missing Letter Word Finder \u2013 Find Words With Missing Letters",
+    h1: "Missing Letter Word Finder",
+    description:
+      "Find words with missing letters. _ ? . are one letter, * is any run, and filters cover length, excluded letters, a prefix, and a suffix. It runs in your browser.",
+    lede: "Find English words that fit a pattern, using _ ? . for one missing letter and * for any run of letters.",
+    blurb: "Find words with missing letters.",
+    script: "/js/missing-letter-page.js",
+    og: "/og/missing-letter-word-finder.png",
   },
 ];
 

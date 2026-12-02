@@ -19,6 +19,7 @@ Free puzzle tools that run entirely in the browser.
 - `/printable-sudoku/` and `/sudoku-generator/`
 - `/cryptogram-puzzles/` and `/runes-translator/`
 - `/hangman-solver/` and `/word-ladder-solver/`
+- `/missing-letter-word-finder/`
 - `/polybius-square/` and `/a1z26/`
 - `/word-search-solver/` and `/hieroglyphics-translator/`
 - `/anagram-generator/` and `/sos-morse-code/`
@@ -64,7 +65,7 @@ Change `canonicalOrigin` in `site.config.json`, then rebuild, when the domain is
 npm test
 ```
 
-`npm test` runs the unit tests, then `node scripts/check-nav.mjs`. That script opens headless Chrome against the built site. The grouped Tools menu starts closed. After it is opened, all 37 tool names have a real box on screen at 1024, 1280, and 1440, and at 375. Clicks also open Caesar Cipher, Bacon Cipher, and Crossword Maker. Chrome must be on `PATH` (`google-chrome`). Set `CHROME_PATH` if it lives somewhere else.
+`npm test` runs the unit tests, then `node scripts/check-nav.mjs`. That script opens headless Chrome against the built site. The grouped Tools menu starts closed. After it is opened, all 38 tool names have a real box on screen at 1024, 1280, and 1440, and at 375. Clicks also open Caesar Cipher, Bacon Cipher, and Crossword Maker. Chrome must be on `PATH` (`google-chrome`). Set `CHROME_PATH` if it lives somewhere else.
 
 Cipher library cases live in `test/ciphers.test.js` and `test/fixtures/batch1-expected.json`. Nonogram cases live in `test/nonogram.test.js` and `test/fixtures/batch2-expected.json`. Run them with the rest of the suite, or on their own:
 

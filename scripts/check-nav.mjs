@@ -1,7 +1,7 @@
 /**
  * Real Chrome check for the grouped Tools menu.
- * At 1024, 1280, and 1440, opening Tools shows all 37 names inside the viewport.
- * At 375 the menu starts closed, then opens to the same 37 names.
+ * At 1024, 1280, and 1440, opening Tools shows every tool name inside the viewport.
+ * At 375 the menu starts closed, then opens to the same names.
  * A click on Cipher Decoder opens /cipher-decoder/.
  *
  * Run: node scripts/check-nav.mjs
@@ -130,6 +130,7 @@ try {
     "Word Search Solver",
     "Crossword Solver",
     "Hangman Solver",
+    "Missing Letter Word Finder",
     "Word Ladder Solver",
     "Sudoku Solver",
     "Printable Sudoku",
@@ -209,7 +210,7 @@ try {
     const row = `${width}: ${value.links.length} menu links, clipped ${clipped.length}, scroll ${scroll}`;
     lines.push(row);
     console.log(row);
-    if (value.links.length !== 37 || missing.length || clipped.length || scroll || !value.open) {
+    if (value.links.length !== toolNames.length || missing.length || clipped.length || scroll || !value.open) {
       problems.push({ width, names: value.links.map((link) => link.name), missing, clipped, scrollW: value.scrollW, clientW: value.clientW });
     }
   }
@@ -227,7 +228,7 @@ try {
   const phoneRow = `375 menu open: ${phone.links.length} links, clipped ${phoneClipped.length}`;
   lines.push(phoneRow);
   console.log(phoneRow);
-  if (phone.links.length !== 37 || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
+  if (phone.links.length !== toolNames.length || phoneMissing.length || phoneClipped.length || phone.scrollW > phone.clientW + 1) {
     problems.push({ width: 375, clipped: phoneClipped, names: phone.links.map((link) => link.name), missing: phoneMissing, scrollW: phone.scrollW });
   }
   const decoder = phone.links.find((link) => link.name === "Cipher Decoder");
@@ -357,7 +358,7 @@ try {
 
   for (const width of [320, 375]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 667, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/", "/polybius-square/", "/a1z26/", "/word-search-solver/", "/hieroglyphics-translator/", "/anagram-generator/", "/sos-morse-code/", "/word-scramble-maker/", "/killer-sudoku-solver/", "/caesar-cipher/", "/bacon-cipher/", "/crossword-maker/"]) {
+    for (const path of ["/", "/cipher-decoder/", "/cipher-identifier/", "/nonogram-solver/", "/rot13/", "/morse-code-alphabet-chart/", "/morse-code-decoder/", "/morse-code-audio-translator/", "/pigpen-cipher/", "/atbash-cipher/", "/rail-fence-cipher/", "/morse-code-practice/", "/printable-sudoku/", "/sudoku-generator/", "/cryptogram-puzzles/", "/runes-translator/", "/hangman-solver/", "/word-ladder-solver/", "/polybius-square/", "/a1z26/", "/word-search-solver/", "/hieroglyphics-translator/", "/anagram-generator/", "/sos-morse-code/", "/word-scramble-maker/", "/killer-sudoku-solver/", "/caesar-cipher/", "/bacon-cipher/", "/crossword-maker/", "/missing-letter-word-finder/"]) {
       await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` }, sessionId);
       await new Promise((resolve) => setTimeout(resolve, 300));
       const before = await menuReport();
@@ -416,7 +417,9 @@ try {
                                                           ? "bacon-input"
                                                           : path === "/crossword-maker/"
                                                             ? "crossword-words"
-                                                            : "cipher-input";
+                                                            : path === "/missing-letter-word-finder/"
+                                                              ? "ml-pattern"
+                                                              : "cipher-input";
       const first = (
         await send(
           "Runtime.evaluate",
@@ -442,6 +445,44 @@ try {
       if (after.scrollW > after.clientW + 1) problems.push({ width, path, scroll: "open", scrollW: after.scrollW, clientW: after.clientW });
     }
   }
+
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, sessionId);
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/missing-letter-word-finder/` }, sessionId);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const wide = (
+    await send(
+      "Runtime.evaluate",
+      {
+        expression: `(() => {
+          const h1 = document.querySelector("h1").getBoundingClientRect();
+          const input = document.getElementById("ml-pattern").getBoundingClientRect();
+          return {
+            name: document.querySelector("h1").textContent,
+            h1: h1.top,
+            h1b: h1.bottom,
+            input: input.top,
+            ih: input.height,
+            scrollW: document.documentElement.scrollWidth,
+            clientW: document.documentElement.clientWidth,
+          };
+        })()`,
+        returnByValue: true,
+      },
+      sessionId,
+    )
+  ).result.result.value;
+  const wideOk =
+    wide.name === "Missing Letter Word Finder" &&
+    wide.h1 >= 0 &&
+    wide.h1 < 800 &&
+    wide.h1b > 0 &&
+    wide.input < 800 &&
+    wide.ih > 20 &&
+    wide.scrollW <= wide.clientW + 1;
+  const wideRow = `missing-letter 1280 ${wideOk} input ${Math.round(wide.input)} scroll ${wide.scrollW}/${wide.clientW}`;
+  lines.push(wideRow);
+  console.log(wideRow);
+  if (!wideOk) problems.push({ width: 1280, path: "/missing-letter-word-finder/", wide });
 
   async function pdfPages(paperWidth, paperHeight) {
     const printed = await send(

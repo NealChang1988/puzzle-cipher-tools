@@ -1,4 +1,5 @@
 import { button, icon } from "./icons.js";
+import { patternCrossLink } from "./missing-letter-html.js";
 import { tools } from "./registry.js";
 
 function esc(value) {
@@ -230,6 +231,7 @@ export function crosswordBody() {
     <p id="cross-status" class="status" role="status"></p>
     <p class="fine">This tool finds words that fit the letters you know. It does not read clues. Words come from the ENABLE word list. Not an official tournament word list. Offensive words are hidden.</p>
     <p class="limits">2 to 28 letters. For 4 or more letters, at least one letter must be filled in. The list shows 300 words at a time.</p>
+    ${patternCrossLink("/crossword-solver/")}
   </section>
 </div>
 ${howTo([

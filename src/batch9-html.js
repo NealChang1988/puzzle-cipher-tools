@@ -1,4 +1,5 @@
 import { button, icon } from "./icons.js";
+import { patternCrossLink } from "./missing-letter-html.js";
 import { tools } from "./registry.js";
 
 function esc(value) {
@@ -55,6 +56,7 @@ ${WHERE}
     </div>
     <p id="hangman-status" class="status" role="status"></p>
     <p class="limits">Up to 28 letters. _ and ? are blanks. Common words come first. Offensive words are already left out.</p>
+    ${patternCrossLink("/hangman-solver/")}
   </section>
 </div>
 ${howTo([

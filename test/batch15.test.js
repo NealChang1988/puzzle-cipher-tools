@@ -191,7 +191,7 @@ test("Caesar and Bacon metadata, sitemap, and privacy", () => {
     for (const banned of deferred) assert.equal(html.includes(banned), false, banned);
   }
   const xml = sitemapXml(config);
-  assert.equal(xml.match(/<loc>/g).length, 40);
+  assert.equal(xml.match(/<loc>/g).length, 41);
   for (const url of previous) assert.ok(xml.includes(`<loc>${url}</loc>`), url);
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/caesar-cipher/</loc>"));
   assert.ok(xml.includes("<loc>https://puzzleandcipher.com/bacon-cipher/</loc>"));
@@ -202,7 +202,7 @@ test("Caesar and Bacon metadata, sitemap, and privacy", () => {
   assert.match(headers, /worker-src 'self'/);
   assert.match(headers, /form-action 'none'/);
   assert.match(headers, /microphone=\(\)/);
-  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 40);
+  assert.equal(readFileSync(join(dir, "sitemap.xml"), "utf8").match(/<loc>/g).length, 41);
   assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /Allow: \//);
   assert.match(headersFile(false), /worker-src 'self'/);
   assert.equal(byPath["/cipher-identifier/"].includes('href="/tap-code/'), false);
