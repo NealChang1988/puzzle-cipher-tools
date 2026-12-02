@@ -575,3 +575,44 @@ input[type="range"] { width: min(100%, 180px); }
 .xw-letter { line-height: 1; }
 #crossword-puzzle h3, #crossword-answers h3 { margin: 12px 0 4px; font-size: 1rem; }
 #crossword-puzzle ol, #crossword-answers ol { margin: 0; padding-left: 1.4rem; }
+
+.ml-filters-toggle { display: none; }
+#ml-advanced-fields { display: block; }
+.ml-work {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ml-work .actions { margin-top: 0; }
+.ml-work .ml-primary,
+.ml-work .ml-secondary { display: contents; }
+.ml-work #ml-results { flex: 1 0 100%; min-width: 0; scroll-margin-top: 1rem; }
+.ml-tool .btn.ml-extra[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+@media (max-width: 799px) {
+  header.top.ml-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .ml-filters-toggle { display: inline-flex; margin-top: 10px; }
+  #ml-advanced-fields { display: none; }
+  #ml-advanced-fields.is-open { display: block; }
+  .ml-work { flex-direction: column; }
+  .ml-work .ml-primary,
+  .ml-work .ml-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .ml-work .ml-primary { order: 1; }
+  .ml-work #ml-results { order: 2; flex: 0 0 auto; scroll-margin-top: 5.5rem; }
+  .ml-work .ml-secondary { order: 3; }
+}

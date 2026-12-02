@@ -500,7 +500,7 @@ export const tools = [
     h1: "Missing Letter Word Finder",
     description:
       "Find words with missing letters. _ ? . are one letter, * is any run, and filters cover length, excluded letters, a prefix, and a suffix. It runs in your browser.",
-    lede: "Find English words that fit a pattern, using _ ? . for one missing letter and * for any run of letters.",
+    lede: "Find English words that fit a pattern. _, ?, or . stands for one missing letter, and * stands for any run of letters.",
     blurb: "Find words with missing letters.",
     script: "/js/missing-letter-page.js",
     og: "/og/missing-letter-word-finder.png",
