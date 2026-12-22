@@ -254,6 +254,30 @@ test("saved inputs come back, a cleared visit stays empty, and reset restores th
   prepare(hashed, "morse");
   assert.equal(hashed.documentElement.dataset.pctState, "hash");
   assert.notEqual(hashed.getElementById("morse-input").value, "HELLO");
+
+  memory.setItem("pct:morse-practice", JSON.stringify({ cleared: true }));
+  const practice = parseDocument(byPath["/morse-code-practice/"]);
+  installBrowserGlobals(practice, {
+    origin: "https://puzzleandcipher.com",
+    pathname: "/morse-code-practice/",
+    search: "",
+    hash: "",
+  });
+  practice.getElementById("practice-wpm").value = "";
+  prepare(practice, "morse-practice");
+  assert.equal(practice.getElementById("practice-wpm").value, "20");
+
+  memory.setItem("pct:cryptogram", JSON.stringify({ cleared: true }));
+  const crypto = parseDocument(byPath["/cryptogram-solver/"]);
+  installBrowserGlobals(crypto, {
+    origin: "https://puzzleandcipher.com",
+    pathname: "/cryptogram-solver/",
+    search: "",
+    hash: "",
+  });
+  crypto.getElementById("crypto-self").checked = false;
+  prepare(crypto, "cryptogram");
+  assert.equal(crypto.getElementById("crypto-self").checked, true);
 });
 
 test("results sit above the share groups and info pages have JSON-LD", () => {
@@ -271,10 +295,20 @@ test("results sit above the share groups and info pages have JSON-LD", () => {
     assert.ok(types.includes("WebPage"), path);
     assert.ok(types.includes("BreadcrumbList"), path);
   }
+  const credits = JSON.parse(byPath["/credits/"].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const creditsApp = credits["@graph"].find((node) => node["@type"] === "WebApplication");
+  const creditsPage = credits["@graph"].find((node) => node["@type"] === "WebPage");
+  assert.equal(creditsApp["@id"], "https://puzzleandcipher.com/#app");
+  assert.equal(creditsApp.name, "Puzzle & Cipher Tools");
+  assert.equal(creditsApp.url, "https://puzzleandcipher.com/");
+  assert.equal(creditsApp.applicationCategory, "GameApplication");
+  assert.equal(creditsApp.operatingSystem, "Any");
+  assert.deepEqual(creditsPage.about, { "@id": "https://puzzleandcipher.com/#app" });
+  const css = readFileSync(new URL("../src/site.css", import.meta.url), "utf8");
+  assert.match(css, /#killer-solution,\s*\.fine \{[^}]*word-break: break-all/);
   const home = JSON.parse(byPath["/"].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const names = home["@graph"].find((node) => node["@type"] === "BreadcrumbList").itemListElement.map((item) => item.name);
   assert.deepEqual(names, ["Home", "Morse Code Translator"]);
-  const css = readFileSync(new URL("../src/site.css", import.meta.url), "utf8");
   assert.match(css, /\.example pre \{[^}]*font: 16px/);
   assert.match(css, /\.legal \{[^}]*overflow-wrap: anywhere/);
   assert.match(css, /\.nums \.btn \{[^}]*min-height: 44px/);

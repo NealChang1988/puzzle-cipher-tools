@@ -238,6 +238,18 @@ export function jsonLd(config, page, main) {
       })),
     });
   }
+  if (page.path === "/credits/") {
+    const webpage = graph.find((node) => node["@type"] === "WebPage");
+    if (webpage) webpage.about = { "@id": origin + "/#app" };
+    graph.push({
+      "@type": "WebApplication",
+      "@id": origin + "/#app",
+      name: "Puzzle & Cipher Tools",
+      url: origin + "/",
+      applicationCategory: "GameApplication",
+      operatingSystem: "Any",
+    });
+  }
   const data = { "@context": "https://schema.org", "@graph": graph };
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }

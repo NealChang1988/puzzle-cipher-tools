@@ -118,6 +118,11 @@ const SAVED_KICK = {
 
 const SELF_START = new Set(["anagram-gen", "cryptogram", "scramble", "crypto-puzzles", "morse-audio", "morse-practice"]);
 
+const CLEAR_KEEP = {
+  "morse-practice": { "practice-wpm": "20" },
+  cryptogram: { "crypto-self": true },
+};
+
 const HASH_SKIP = new Set([
   "crypto-puzzles",
   "killer",
@@ -191,6 +196,10 @@ function readFields(doc) {
   return data;
 }
 
+function fieldKind(el) {
+  return el.type || el.getAttribute?.("type") || "";
+}
+
 function writeField(doc, id, value) {
   if (id.startsWith("pressed:")) {
     doc.getElementById(id.slice(8))?.setAttribute("aria-pressed", value);
@@ -198,7 +207,8 @@ function writeField(doc, id, value) {
   }
   const el = doc.getElementById(id);
   if (!el) return;
-  if (el.type === "checkbox" || el.type === "radio") el.checked = value === true || value === "true";
+  const kind = fieldKind(el);
+  if (kind === "checkbox" || kind === "radio") el.checked = value === true || value === "true";
   else el.value = value == null ? "" : String(value);
 }
 
@@ -209,7 +219,7 @@ export function applyFields(doc, values) {
 
 function blank(doc) {
   for (const el of fields(doc)) {
-    if (el.type === "checkbox" || el.type === "radio") el.checked = false;
+    if (fieldKind(el) === "checkbox" || fieldKind(el) === "radio") el.checked = false;
     else if (String(el.tagName).toLowerCase() === "select") el.selectedIndex = 0;
     else el.value = "";
   }
@@ -319,6 +329,7 @@ export function prepare(doc, toolId) {
   } else if (saved?.cleared) {
     state = "cleared";
     blank(doc);
+    applyFields(doc, CLEAR_KEEP[toolId]);
   } else if (saved?.values) {
     state = "saved";
     applyFields(doc, saved.values);
@@ -407,6 +418,7 @@ function wireMemory(doc, toolId) {
     "click",
     () => {
       clearing = true;
+      applyFields(doc, CLEAR_KEEP[toolId]);
       const write = () => {
         const box = storage();
         if (box) box.setItem(keyFor(toolId), JSON.stringify({ cleared: true }));
