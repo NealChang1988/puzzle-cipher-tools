@@ -25,7 +25,10 @@ export function mount(doc) {
   const copy = doc.getElementById("btn-copy");
   const root = doc.getElementById("tool");
   const defaultMode = root.getAttribute("data-default-mode") === "any" ? "any" : "all";
-  doc.getElementById(defaultMode === "any" ? "mode-any" : "mode-all").checked = true;
+  const kept = doc.documentElement?.dataset?.pctState;
+  if (kept !== "saved" && kept !== "hash") {
+    doc.getElementById(defaultMode === "any" ? "mode-any" : "mode-all").checked = true;
+  }
 
   let index = null;
   let last = null;

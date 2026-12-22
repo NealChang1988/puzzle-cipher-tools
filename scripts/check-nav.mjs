@@ -372,7 +372,7 @@ try {
             : path === "/rot13/"
               ? "rot13-input"
               : path === "/morse-code-alphabet-chart/"
-                ? "alphabet-chart"
+                ? "chart-input"
                 : path === "/morse-code-decoder/"
                   ? "morse-decode-input"
                   : path === "/morse-code-audio-translator/"
@@ -1115,6 +1115,149 @@ try {
     console.log(turnRow);
     if (!turnOk) problems.push({ seed, turn });
   }
+
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, sessionId);
+  await go("/");
+  const header = await value(`(() => {
+    const brand = document.querySelector(".brand").getBoundingClientRect();
+    const summary = document.querySelector(".tool-menu summary").getBoundingClientRect();
+    const search = document.getElementById("header-search").getBoundingClientRect();
+    const input = document.getElementById("header-search");
+    return {
+      brandTop: Math.round(brand.top),
+      toolsTop: Math.round(summary.top),
+      searchTop: Math.round(search.top),
+      searchW: Math.round(search.width),
+      placeholder: input.getAttribute("placeholder"),
+      font: parseFloat(getComputedStyle(input).fontSize),
+      wrap: document.querySelector(".top").getBoundingClientRect().height,
+    };
+  })()`);
+  const headerOk =
+    Math.abs(header.brandTop - header.toolsTop) < 16 &&
+    Math.abs(header.toolsTop - header.searchTop) < 16 &&
+    header.searchW >= 160 &&
+    header.placeholder === "Search tools" &&
+    header.font >= 16 &&
+    header.wrap < 80;
+  lines.push(`header 1280 ${headerOk} h${header.wrap}`);
+  console.log(lines.at(-1));
+  if (!headerOk) problems.push({ header });
+  await value(`(() => {
+    const input = document.getElementById("header-search");
+    input.value = "caesar";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  const searchHit = await value(`document.querySelector("#header-search-results a")?.textContent || ""`);
+  lines.push(`search caesar ${searchHit}`);
+  console.log(lines.at(-1));
+  if (searchHit !== "Caesar Cipher") problems.push({ searchHit });
+
+  await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 700, deviceScaleFactor: 1, mobile: true }, sessionId);
+  const paths = await value(`JSON.parse(document.getElementById("tool-index").textContent).map((tool) => tool.path)`);
+  for (const path of paths) {
+    await go(path);
+    const report = await value(`(() => {
+      const brand = document.querySelector(".brand").getBoundingClientRect();
+      const summary = document.querySelector(".tool-menu summary").getBoundingClientRect();
+      const h1 = document.querySelector("h1").getBoundingClientRect();
+      const field = document.querySelector("textarea, input:not([type=search]):not(.sudoku-key), .tool");
+      const fieldTop = field ? field.getBoundingClientRect().top : 9999;
+      const short = [];
+      for (const el of document.querySelectorAll("button.btn, a.btn, .tool-menu summary")) {
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        if (style.display === "none" || el.hidden || box.height === 0) continue;
+        if (el.closest && el.closest(".grid, .killer-grid")) continue;
+        if (box.height < 44) short.push((el.id || el.className || el.tagName) + ":" + Math.round(box.height));
+      }
+      const small = [];
+      for (const el of document.querySelectorAll("p, label, button, a, input, textarea, h1, h2")) {
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        const size = parseFloat(style.fontSize);
+        if (size < 16) small.push((el.id || el.tagName) + ":" + size);
+        if (small.length > 6) break;
+      }
+      return {
+        scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        sameRow: summary.top < brand.bottom && brand.top < summary.bottom && summary.bottom < 90,
+        h1Top: Math.round(h1.top),
+        fieldTop: Math.round(fieldTop),
+        short: short.slice(0, 6),
+        small: small.slice(0, 6),
+        take: !!document.querySelector(".take-puzzle h2"),
+        recommend: !!document.querySelector(".recommend h2"),
+      };
+    })()`);
+    const ok = report.scroll <= 1 && report.sameRow && report.h1Top < 220 && report.fieldTop < 700 && !report.short.length && !report.small.length && report.take && report.recommend;
+    if (!ok) {
+      problems.push({ path, report });
+      lines.push(`375 ${path} FAIL ${JSON.stringify(report)}`);
+      console.log(lines.at(-1));
+    }
+  }
+  lines.push(`375 layout ${paths.length} pages`);
+  console.log(lines.at(-1));
+
+  await go("/morse-code-alphabet-chart/");
+  const chart = await value(`Math.round(document.getElementById("chart-input").getBoundingClientRect().top)`);
+  lines.push(`chart input top ${chart}`);
+  console.log(lines.at(-1));
+  if (chart > 700) problems.push({ chart });
+
+  await go("/");
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const morse = await value(`(() => ({ input: document.getElementById("morse-input").value, output: document.getElementById("morse-output").value }))()`);
+  lines.push(`morse prefill ${morse.input} ${morse.output}`);
+  console.log(lines.at(-1));
+  if (morse.input !== "SOS" || !morse.output.includes("...")) problems.push({ morse });
+
+  async function clickButton(id) {
+    const box = await value(`(() => {
+      const el = document.getElementById(${JSON.stringify(id)});
+      el.scrollIntoView({ block: "center" });
+      const rect = el.getBoundingClientRect();
+      return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+    })()`);
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 }, sessionId);
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x, y: box.y, button: "left", clickCount: 1 }, sessionId);
+  }
+  await go("/crossword-maker/");
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  await clickButton("btn-make");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const made = await value(`(() => {
+    const box = document.getElementById("crossword-puzzle").getBoundingClientRect();
+    return { top: Math.round(box.top), text: document.getElementById("crossword-puzzle").textContent.slice(0, 40) };
+  })()`);
+  lines.push(`crossword make top ${made.top}`);
+  console.log(lines.at(-1));
+  if (made.top < 0 || made.top > 700) problems.push({ made });
+
+  await go("/sudoku-generator/");
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  await clickButton("btn-generate");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  const generated = await value(`(() => {
+    const box = document.getElementById("puzzles").getBoundingClientRect();
+    return { top: Math.round(box.top), text: document.getElementById("gen-status").textContent };
+  })()`);
+  lines.push(`sudoku generate top ${generated.top} ${generated.text}`);
+  console.log(lines.at(-1));
+  if (generated.top < 0 || generated.top > 700) problems.push({ generated });
+
+  await go("/sudoku-solver/");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await clickButton("btn-check");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  const checked = await value(`(() => {
+    const box = document.getElementById("sudoku-status").getBoundingClientRect();
+    return { top: Math.round(box.top), text: document.getElementById("sudoku-status").textContent };
+  })()`);
+  lines.push(`sudoku check top ${checked.top} ${checked.text}`);
+  console.log(lines.at(-1));
+  if (checked.top < 0 || checked.top > 700) problems.push({ checked });
 } finally {
   ws.close();
   chrome.kill();

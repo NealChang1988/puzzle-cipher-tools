@@ -484,23 +484,23 @@ test("the page is English only and uses the shared shell", () => {
   assert.match(section(html, "example"), /<th>Before<\/th><th>After<\/th>/);
   assert.match(section(html, "example"), /ample, apple/);
   assert.match(section(html, "faq"), /<h2>FAQ<\/h2>/);
-  assert.match(html, /<h2>More puzzle tools<\/h2>/);
+  assert.match(html, /<h2>Related tools<\/h2>/);
   assert.match(html, /href="\/crossword-solver\/"/);
   assert.match(html, /href="\/hangman-solver\/"/);
-  const moreStart = html.indexOf('<section class="more">');
+  const moreStart = html.indexOf('<section class="related">');
   const moreHtml = html.slice(moreStart, html.indexOf("</section>", moreStart));
-  assert.equal((moreHtml.match(/<li class="card">/g) || []).length, 5);
-  for (const path of ["/crossword-solver/", "/hangman-solver/", "/word-ladder-solver/", "/anagram-solver/", "/unscramble-words/"]) {
-    assert.match(moreHtml, new RegExp(`href="${path}"`));
-  }
+  const relatedLinks = moreHtml.match(/<a href="[^"]+">/g) || [];
+  assert.ok(relatedLinks.length >= 3 && relatedLinks.length <= 5);
+  assert.equal(moreHtml.includes("/missing-letter-word-finder/"), false);
   assert.equal(moreHtml.includes("/sudoku-solver/"), false);
-  const crosswordMoreStart = byPath["/crossword-solver/"].indexOf('<section class="more">');
+  const crosswordMoreStart = byPath["/crossword-solver/"].indexOf('<section class="related">');
   const crosswordMore = byPath["/crossword-solver/"].slice(
     crosswordMoreStart,
     byPath["/crossword-solver/"].indexOf("</section>", crosswordMoreStart),
   );
-  assert.ok((crosswordMore.match(/<li class="card">/g) || []).length > 5);
-  assert.match(crosswordMore, /href="\/sudoku-solver\/"/);
+  const crosswordLinks = crosswordMore.match(/<a href="[^"]+">/g) || [];
+  assert.ok(crosswordLinks.length >= 3 && crosswordLinks.length <= 5);
+  assert.equal(crosswordMore.includes('href="/crossword-solver/"'), false);
   const crosses = [...html.matchAll(/<p class="limits ml-cross">([\s\S]*?)<\/p>/g)].map((item) => item[1]);
   assert.equal(crosses.length, 3);
   assert.match(crosses[0], /<a href="\/crossword-solver\/">Crossword Solver<\/a>/);

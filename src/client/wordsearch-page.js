@@ -293,8 +293,20 @@ export function mount(doc) {
       say(`Downloaded ${name}. Page 1 is the puzzle. Page 2 is the answer.`);
     }),
   );
-  if (!doc.getElementById("ws-seed").value) doc.getElementById("ws-seed").value = "1";
+  const kept = doc.documentElement?.dataset?.pctState;
+  if (!doc.getElementById("ws-seed").value && kept !== "cleared") doc.getElementById("ws-seed").value = "1";
   answerBox.classList.add("answer-only");
+  doc.getElementById("btn-clear")?.addEventListener("click", () => {
+    doc.getElementById("ws-words").value = "";
+    if (titleInput) titleInput.value = "";
+    puzzle = null;
+    const board = doc.getElementById("ws-puzzle");
+    if (board) board.textContent = "";
+    const list = doc.getElementById("ws-list");
+    if (list) list.textContent = "";
+    say("Cleared.");
+  });
+  if (doc.getElementById("ws-words").value.trim()) make();
 }
 
 export function placedCells(puzzle) {

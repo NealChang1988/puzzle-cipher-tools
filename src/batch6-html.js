@@ -122,6 +122,7 @@ ${WHERE}
       ${button("btn-wav", "Download WAV", "download")}
       ${button("btn-new", "New word", "refresh")}
       ${button("btn-reveal", "Show answer", "check").replace('id="btn-reveal"', 'id="btn-reveal" hidden')}
+      ${button("btn-share", "Share link", "link")}
       ${button("btn-clear", "Clear", "clear")}
     </div>
     <p id="practice-status" class="status" role="status"></p>

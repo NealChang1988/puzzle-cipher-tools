@@ -230,6 +230,8 @@ export function mount(doc) {
     }),
   );
 
+  if (doc.getElementById("size-16")?.getAttribute("aria-pressed") === "true") setSize(16);
+
   const hashed = readHash();
   if (hashed?.example) {
     showExample();

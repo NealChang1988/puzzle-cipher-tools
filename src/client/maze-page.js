@@ -45,7 +45,8 @@ export function mount(doc) {
   let drawing = false;
   let ignoreMouse = 0;
   let pan = null;
-  if (!seed.value) seed.value = "12345";
+  const kept = doc.documentElement?.dataset?.pctState;
+  if (!seed.value && kept !== "cleared") seed.value = "12345";
 
   function say(text) {
     status.textContent = text;
@@ -361,7 +362,20 @@ export function mount(doc) {
       say(`Downloaded ${name}. Page 1 is the maze. Page 2 is the answer.`);
     }),
   );
-  draw();
+  doc.getElementById("btn-clear")?.addEventListener("click", () => {
+    if (titleInput) titleInput.value = "";
+    width.value = "";
+    height.value = "";
+    seed.value = "";
+    maze = null;
+    player = [];
+    if (view?.getContext) {
+      const ctx = view.getContext("2d");
+      ctx?.clearRect?.(0, 0, view.width, view.height);
+    }
+    say("Cleared.");
+  });
+  if (width.value && height.value) draw();
 }
 
 export function paint(canvas, maze, showSolution, lineWidth, path, showStart) {

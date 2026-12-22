@@ -1,7 +1,7 @@
 import { buildWav, soundDurationMs, translate } from "../lib/morse.js";
 import { practiceCorrect } from "../lib/morse-practice.js";
 import { loadWordIndex } from "../lib/wordlist.js";
-import { downloadBlob, withBusy } from "./ui.js";
+import { COPY_FAILED, copyText, downloadBlob, withBusy } from "./ui.js";
 
 const SOS = "SOS";
 
@@ -212,6 +212,18 @@ export function mount(doc) {
     judge();
     status.textContent = "Cleared the answer. The drill is still ready.";
   });
+
+  doc.getElementById("btn-share")?.addEventListener("click", () =>
+    withBusy(doc.getElementById("btn-share"), async () => {
+      const word = target || "SOS";
+      const loc = globalThis.location;
+      const url = `${loc.origin}${loc.pathname}#m=${encodeURIComponent(word)}`;
+      const ok = await copyText(url);
+      status.textContent = ok
+        ? "Copied a link. The drill is only in the # part, which is not uploaded."
+        : COPY_FAILED;
+    }),
+  );
 
   const hashed = readHash();
   if (hashed) loadDrill(hashed);

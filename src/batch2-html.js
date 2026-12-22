@@ -205,6 +205,8 @@ ${faq([
   ["What if a name is not in the word list?", "The solver only uses ordinary words, plus a and i. Add the letters you already know and press Solve again. Blank letters stay as underscores."],
   ["Why did an answer disappear?", "Offensive answers are hidden. The line above the list says how many were hidden."],
   ["What if it is taking too long?", "Solving stops after 5 seconds and shows the best answers so far. Add a known letter and press Solve again."],
+  ["How do you solve a cryptogram?", "Paste the coded text into this page, fill in any letters you already know under \"Known letters\", and the solver tries letter substitutions to find the most likely reading. The text stays in your browser."],
+  ["How can I solve a cryptoquote puzzle?", "A cryptoquote is the letter-substitution puzzle often printed in newspapers. It works the same way as a cryptogram: paste it into this page and solve it here."],
 ])}
 ${more("/cryptogram-solver/")}`;
 }

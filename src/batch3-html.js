@@ -52,6 +52,7 @@ const WHERE = `<p class="where">Everything runs in your browser; nothing you typ
 
 export function morseChartBody() {
   return `<p class="lede">See how every letter, number and usual mark is written in Morse code, then translate a short phrase under the chart.</p>
+<div class="chart-page">
 ${WHERE}
 <section class="reference" id="chart-block">
   <p>ITU-R M.1677-1 is the international Morse alphabet. A tag that says “Common, not an ITU standard” is a mark people use that is not part of that standard.</p>
@@ -78,6 +79,7 @@ ${WHERE}
     <p class="limits">Up to 10,000 characters at a time.</p>
     <p class="hint"><a href="/">Open the Morse Code Translator</a> on the home page for sound, downloads, and the full toolbox.</p>
   </section>
+</div>
 </div>
 ${howTo([
   "Read the Morse Code Alphabet Chart for the letter, number or mark you need.",

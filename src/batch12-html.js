@@ -33,7 +33,7 @@ function more(current) {
 const WHERE = `<p class="where">Everything runs in your browser; nothing you type is uploaded.</p>`;
 
 export function anagramGeneratorBody() {
-  return `<p class="lede">Rearrange a name or phrase into real English words, using every letter. This is a different tool from the Anagram Solver.</p>
+  return `<p class="lede">Rearrange a name or phrase into real English words, using every letter. This is a different tool from the Anagram Solver. It works as an anagram maker for names, phrases and word games.</p>
 ${WHERE}
 <div class="tool-wrap" id="tool">
   <section class="tool" aria-label="Anagram Generator">

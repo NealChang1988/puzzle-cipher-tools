@@ -192,14 +192,12 @@ export function mount(doc) {
     say("Cleared.");
   });
   const hash = globalThis.location?.hash || "";
-  if (hash.startsWith("#m=")) {
-    let raw = hash.slice(3);
-    try {
-      raw = decodeURIComponent(raw);
-    } catch {
-      /* keep the raw text */
+  if (hash.length > 1) {
+    const params = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
+    if (params.has("m")) {
+      text.value = params.get("m");
+      if (params.get("k")) known.value = params.get("k");
     }
-    text.value = raw;
   }
   render(null);
 }
