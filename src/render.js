@@ -257,7 +257,7 @@ function morseBody(index) {
 ${howTo([
   'Type or paste into "Your message". The box turns text into Morse code, or Morse code into text, on its own.',
   'Press "Play sound" to hear it, or "Stop" to end the sound.',
-  'Press "Copy" to copy the result, "Download WAV" or "Download TXT" to save a file, or "Share link" to copy a link.',
+  'Press "Copy" to copy the result, "Download WAV" or "Download TXT" to save a file, or "Copy puzzle link" to copy a link.',
 ])}
 ${example(
   "Sam is in an escape room and types a messy note. The marks are bullets and long dashes, with uneven spaces.",
@@ -282,7 +282,7 @@ ${faq([
     "Sound stops at 10 minutes so the page does not freeze. Shorten the message or raise Speed (WPM), then press Play sound again.",
   ],
   [
-    "Does Share link upload what I typed?",
+    "Does Copy puzzle link upload what I typed?",
     "No. The words are placed after a # in the link. Browsers do not send that part to the site.",
   ],
 ])}
@@ -558,7 +558,7 @@ function privacyPage(config) {
 <div class="prose">
   <p>There is no account and no sign-in. What you type stays in your browser. Inputs and settings are saved only on this device (in local storage) so you can continue later. The site does not collect your name or what you type.</p>
   <p>Google Analytics 4 uses browser cookies to count anonymous visits. Signals and ad personalization are turned off. Future third-party ads (Google AdSense) may use cookies. The site does not ask for your name, school, class, or a child’s answers.</p>
-  <p>When you use a tool, the only network requests are for the page itself, and, on the letter tools, for the word-list files. Those files are the same for every visitor. The request does not include the letters or puzzle you typed.</p>
+  <p>When you use a tool, the page itself is requested, and, on the letter tools, the word-list files. Those files are the same for every visitor. The page also sends Google Analytics requests that count anonymous visits. Those requests do not include the letters or puzzle you typed, and they do not include the query string or the # part of the address.</p>
   <p>Copy puzzle link puts the puzzle after a # in the address. Browsers do not send that part to the server. Copy buttons use the copy feature on your device. Download buttons save a file on your device.</p>
   <p>The letter tools, the cryptogram solver, and the crossword helper hide offensive words. That filtering happens in your browser after the word list has loaded. Maze and word-search pages are for making printed sheets. They do not ask for a name, a school, or anyone’s answers.</p>
   <p>Feedback is an email link to <a href="mailto:${esc(config.feedbackEmail)}">${esc(config.feedbackEmail)}</a>. A message you send by email is just an email. There is no form on this site.</p>

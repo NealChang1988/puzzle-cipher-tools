@@ -179,7 +179,7 @@ export function wordSearchPdf(puzzle, { title = "Word search", answer = false, i
   const width = 612;
   const height = 792;
   const side = puzzle.grid.length;
-  const list = (puzzle.placed || []).map((item) => item.original || item.letters);
+  const list = (puzzle.placed || []).map((item) => String(item.original || item.letters || "").normalize("NFKC"));
   const listRows = Math.ceil(list.length / 3) || 1;
   const listBlock = 18 + listRows * 16;
   const cell = Math.min((width - 56) / side, (height - 96 - listBlock) / side);

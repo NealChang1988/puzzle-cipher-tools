@@ -36,8 +36,8 @@ export function mulberry32(seed) {
 }
 
 export function cleanWord(raw) {
-  const original = String(raw).replace(/[\u00A0\u3000]/g, " ").trim();
-  const letters = original.normalize("NFKC").toUpperCase().replace(/[^A-Z]/g, "");
+  const original = String(raw).replace(/[\u00A0\u3000]/g, " ").trim().normalize("NFKC");
+  const letters = original.toUpperCase().replace(/[^A-Z]/g, "");
   return { original, letters };
 }
 

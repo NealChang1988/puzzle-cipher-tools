@@ -244,6 +244,7 @@ input[type="range"] { width: min(100%, 180px); }
   font-size: clamp(14px, 4.2vw, 22px);
   padding: 0;
   color: var(--ink);
+  touch-action: manipulation;
 }
 .cell.b3 { border-right-width: 2px; }
 .cell.r3 { border-bottom-width: 2px; }
@@ -737,10 +738,14 @@ input[type="range"] { width: min(100%, 180px); }
   .wrap:has(.sudoku-layout) { padding-top: 4px; }
   .wrap:has(.sudoku-layout) h1 { margin: 0 0 2px; font-size: 1.35rem; line-height: 1.1; }
   .wrap:has(.sudoku-layout) .lede { margin: 0 0 4px; }
-  .tool:has(.sudoku-layout) { padding: 8px; }
+  .wrap:has(.sudoku-layout),
+  .wrap:has(#killer-grid) { width: min(1080px, calc(100% - 8px)); }
+  .tool:has(.sudoku-layout),
+  .tool:has(#killer-grid) { padding: 4px; }
   .tool-wrap:has(.sudoku-layout) > .where { display: none; }
   .sudoku-layout { gap: 4px; }
-  .sudoku-layout .grid { width: min(100%, 276px); }
+  .sudoku-layout .grid,
+  #killer-grid { width: min(100%, 360px); }
   .sudoku-layout .paste { order: 0; }
   .sudoku-layout .paste-toggle,
   .sudoku-layout .paste .hint { display: none; }
