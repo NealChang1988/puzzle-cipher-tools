@@ -10,7 +10,7 @@ const CRYPTO =
   "YGXK LEGKT QFR LTCTF NTQKL QUG GXK YQZITKL WKGXUIZ YGKZI GF ZIOL EGFZOFTFZ Q FTV FQZOGF";
 
 export const DEFAULTS = {
-  morse: { "morse-input": "SOS" },
+  morse: { "morse-input": "SOS", wpm: "20", pitch: "600" },
   anagram: { "letters-input": "LISTEN", "mode-all": true, "mode-any": false, "min-length": "3" },
   unscramble: { "letters-input": "P, L, O, E", "mode-all": false, "mode-any": true, "min-length": "3" },
   sudoku: { "paste-input": SUDOKU },
@@ -221,6 +221,7 @@ function blank(doc) {
   for (const el of fields(doc)) {
     if (fieldKind(el) === "checkbox" || fieldKind(el) === "radio") el.checked = false;
     else if (String(el.tagName).toLowerCase() === "select") el.selectedIndex = 0;
+    else if (fieldKind(el) === "range") el.value = el.getAttribute?.("value") || el.value;
     else el.value = "";
   }
 }
@@ -268,9 +269,11 @@ function track(name, extra) {
   const gtag = globalThis.gtag;
   if (typeof gtag !== "function") return;
   const loc = globalThis.location;
+  const pageLocation = loc ? `${loc.origin || ""}${loc.pathname || "/"}` : "";
   gtag("event", name, {
     tool_page: loc?.pathname || "/",
     site_language: "en",
+    page_location: pageLocation,
     ...extra,
   });
 }
@@ -306,7 +309,8 @@ export function start(doc) {
 export function prepare(doc, toolId) {
   const hash = globalThis.location?.hash || "";
   const hasHash = hash && hash !== "#";
-  const search = globalThis.location?.search || "";
+  const liveSearch = globalThis.location?.search || "";
+  const search = liveSearch && liveSearch !== "?" ? liveSearch : globalThis.__pctSearch || "";
   const box = storage();
   let saved = null;
   if (box) {
@@ -354,7 +358,7 @@ function finish(doc, toolId, state) {
 
 function wireShare(doc, toolId) {
   const native = doc.getElementById("share-native");
-  if (native && globalThis.navigator?.share) {
+  if (native && typeof globalThis.navigator?.share === "function") {
     native.hidden = false;
     native.removeAttribute("hidden");
     native.addEventListener("click", async () => {
@@ -442,6 +446,7 @@ export function resetTool(doc, toolId) {
   if (box) box.removeItem(keyFor(toolId));
   blank(doc);
   applyFields(doc, DEFAULTS[toolId] || {});
+  syncRangeLabels(doc);
   if (doc.documentElement?.dataset) doc.documentElement.dataset.pctState = "example";
   const loc = globalThis.location;
   if (loc && (loc.hash || loc.search) && globalThis.history?.replaceState) {
@@ -500,6 +505,41 @@ function wireEvents(doc, toolId) {
   }
 }
 
+function queryTokens(query) {
+  return String(query || "")
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function toolHaystack(tool, name) {
+  const keys = tool?.keys ? tool.keys.join(" ") : "";
+  return `${name || ""} ${tool?.name || ""} ${tool?.id || ""} ${tool?.path || ""} ${keys}`.toLowerCase();
+}
+
+function matchesQuery(tool, name, query) {
+  const tokens = queryTokens(query);
+  if (!tokens.length) return true;
+  const hay = toolHaystack(tool, name);
+  return tokens.every((token) => hay.includes(token));
+}
+
+function syncRangeLabels(doc) {
+  const wpm = doc.getElementById("wpm");
+  const pitch = doc.getElementById("pitch");
+  if (wpm) {
+    const label = doc.getElementById("wpm-value");
+    if (label) label.textContent = String(wpm.value || "20");
+    wpm.dispatchEvent?.(new Event("input", { bubbles: true }));
+  }
+  if (pitch) {
+    const label = doc.getElementById("pitch-value");
+    if (label) label.textContent = String(pitch.value || "600");
+    pitch.dispatchEvent?.(new Event("input", { bubbles: true }));
+  }
+}
+
 export function filterMenu(doc, list, query) {
   const byPath = new Map();
   for (let i = 0; i < list.length; i++) byPath.set(list[i].path, list[i]);
@@ -511,18 +551,7 @@ export function filterMenu(doc, list, query) {
     for (const link of links) {
       const tool = byPath.get(link.getAttribute("href"));
       const name = (link.textContent || "").toLowerCase();
-      let match = !query;
-      if (query) {
-        match = name.includes(query);
-        if (!match && tool) {
-          for (let k = 0; k < tool.keys.length; k++) {
-            if (tool.keys[k].includes(query)) {
-              match = true;
-              break;
-            }
-          }
-        }
-      }
+      const match = matchesQuery(tool, name, query);
       if (match) {
         link.hidden = false;
         link.removeAttribute("hidden");
@@ -595,6 +624,7 @@ function setupSearch(doc) {
         let rank = 3;
         if (name.startsWith(query)) rank = 0;
         else if (name.includes(query)) rank = 1;
+        else if (matchesQuery(tool, name, query)) rank = 2;
         else {
           for (let k = 0; k < tool.keys.length; k++) {
             if (tool.keys[k].includes(query)) {

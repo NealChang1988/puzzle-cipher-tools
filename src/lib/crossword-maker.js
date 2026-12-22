@@ -127,6 +127,16 @@ function cleanWord(raw) {
   return word;
 }
 
+function looksLikeWordList(parts) {
+  if (parts.length < 2) return false;
+  for (let i = 0; i < parts.length; i++) {
+    const text = String(parts[i] || "").normalize("NFKC").trim();
+    if (!text || /[\s:|]/.test(text)) return false;
+    if (!cleanWord(text)) return false;
+  }
+  return true;
+}
+
 export function parseEntries(raw) {
   const lines = String(raw || "").split(/\n/);
   const entries = [];
@@ -139,6 +149,21 @@ export function parseEntries(raw) {
     if (bar >= 0) {
       wordPart = line.slice(0, bar);
       clue = line.slice(bar + 1).trim();
+    } else if (/[,;]/.test(line)) {
+      const listed = line.split(/[,;]+/).map((part) => part.trim()).filter(Boolean);
+      if (looksLikeWordList(listed)) {
+        for (let w = 0; w < listed.length; w++) {
+          const word = cleanWord(listed[w]);
+          if (word) entries.push({ word, clue: "" });
+        }
+        continue;
+      }
+      const parts = line.split(/\s+/);
+      wordPart = parts[0];
+      if (parts.length > 1) {
+        clue = parts[1];
+        for (let p = 2; p < parts.length; p++) clue += " " + parts[p];
+      }
     } else {
       const parts = line.split(/\s+/);
       wordPart = parts[0];

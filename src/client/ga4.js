@@ -9,10 +9,24 @@
       return "";
     }
   }
+  try {
+    window.__pctSearch = location.search || "";
+    if (location.search && window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", location.pathname + (location.hash || ""));
+    }
+  } catch (error) {
+    /* keep going so Analytics still starts */
+  }
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () {
     window.dataLayer.push(arguments);
   };
+  window.gtag("consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    analytics_storage: "granted",
+  });
   var page = strip(location.href);
   var referrer = strip(document.referrer);
   window.gtag("js", new Date());

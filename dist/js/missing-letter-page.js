@@ -8,8 +8,14 @@ import {
 import { WORD_LIST_LOAD_ERROR, loadWordIndex } from "../lib/wordlist.js";
 import { COPY_FAILED, copyText, withBusy } from "./ui.js";
 
-function readQuery() {
+function currentSearch() {
   const search = globalThis.location?.search || "";
+  if (search && search !== "?") return search;
+  return globalThis.__pctSearch || "";
+}
+
+function readQuery() {
+  const search = currentSearch();
   if (!search || search === "?") return null;
   const params = new URLSearchParams(search.charAt(0) === "?" ? search.slice(1) : search);
   if (!params.has("p") && !params.has("l") && !params.has("x") && !params.has("s") && !params.has("e") && !params.has("o")) {
