@@ -192,25 +192,39 @@ export function extractFaqs(html) {
 }
 
 export function jsonLd(config, page, main) {
-  if (!page.script) return "";
+  if (!page.path || page.path === "/404.html") return "";
   const origin = config.canonicalOrigin.replace(/\/$/, "");
   const url = origin + page.path;
+  const crumbs =
+    page.path === "/"
+      ? [
+          { "@type": "ListItem", position: 1, name: "Home", item: origin + "/" },
+          { "@type": "ListItem", position: 2, name: "Morse Code Translator", item: origin + "/" },
+        ]
+      : [
+          { "@type": "ListItem", position: 1, name: "Home", item: origin + "/" },
+          { "@type": "ListItem", position: 2, name: page.h1, item: url },
+        ];
   const graph = [
-    {
-      "@type": "WebApplication",
-      name: page.h1,
-      url,
-      description: page.description,
-      applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Any",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    },
+    page.script
+      ? {
+          "@type": "WebApplication",
+          name: page.h1,
+          url,
+          description: page.description,
+          applicationCategory: "UtilitiesApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }
+      : {
+          "@type": "WebPage",
+          name: page.h1,
+          url,
+          description: page.description,
+        },
     {
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Morse Code Translator", item: origin + "/" },
-        { "@type": "ListItem", position: 2, name: page.h1, item: url },
-      ],
+      itemListElement: crumbs,
     },
   ];
   const faqs = extractFaqs(main);

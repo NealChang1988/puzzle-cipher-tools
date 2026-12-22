@@ -352,14 +352,16 @@ function lettersBody(kind, index) {
       <label><input type="radio" name="mode" id="mode-any" value="any"${anagram ? "" : " checked"}> Any length</label>
       <label>Shortest word <select id="min-length">${lengthOptions()}</select></label>
     </div>
-    <div class="actions">
+    <div class="actions primary-actions">
       ${button("btn-find", "Find words", "search", "primary")}
+    </div>
+    <div id="letters-results" class="results" aria-live="polite">Words you can spell will show up here.</div>
+    <p id="letters-status" class="status" role="status"></p>
+    <div class="actions">
       ${button("btn-copy", "Copy all", "copy")}
       ${button("btn-clear", "Clear", "clear")}
       ${button("btn-more", "Show more", "search").replace('id="btn-more"', 'id="btn-more" hidden')}
     </div>
-    <div id="letters-results" class="results" aria-live="polite">Words you can spell will show up here.</div>
-    <p id="letters-status" class="status" role="status"></p>
     <p class="fine">Words from the ENABLE word list. Not an official tournament word list.</p>
     <p class="fine">Offensive words are hidden. Letters filled by a ? or * wildcard are underlined.</p>
     <p class="limits">${esc(limits)}</p>

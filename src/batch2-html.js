@@ -223,14 +223,16 @@ export function crosswordBody() {
     ${button("btn-example", "Try example", "pencil")}
     <label>Length <select id="cross-length">${options}</select></label>
     <div id="cross-boxes" class="boxes" aria-label="Letter boxes"></div>
-    <div class="actions">
+    <div class="actions primary-actions">
       ${button("btn-find", "Find words", "search", "primary")}
+    </div>
+    <div id="cross-results" class="results" aria-live="polite">Matching words will show up here.</div>
+    <p id="cross-status" class="status" role="status"></p>
+    <div class="actions">
       ${button("btn-copy", "Copy all", "copy")}
       ${button("btn-more", "Show more", "search").replace('id="btn-more"', 'id="btn-more" hidden')}
       ${button("btn-clear", "Clear", "clear")}
     </div>
-    <div id="cross-results" class="results" aria-live="polite">Matching words will show up here.</div>
-    <p id="cross-status" class="status" role="status"></p>
     <p class="fine">This tool finds words that fit the letters you know. It does not read clues. Words come from the ENABLE word list. Not an official tournament word list. Offensive words are hidden.</p>
     <p class="limits">2 to 28 letters. For 4 or more letters, at least one letter must be filled in. The list shows 300 words at a time.</p>
     ${patternCrossLink("/crossword-solver/")}

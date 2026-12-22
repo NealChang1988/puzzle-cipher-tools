@@ -210,6 +210,8 @@ export function mount(doc) {
     hintBox.checked = hashed.hint;
     if (hashed.count) doc.getElementById("scramble-count").value = hashed.count;
     renderCustom();
+  } else if ((doc.documentElement?.dataset?.pctState === "example" || doc.documentElement?.dataset?.pctState === "saved") && input.value.trim()) {
+    renderCustom();
   }
 }
 

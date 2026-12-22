@@ -17,6 +17,7 @@ export const DEFAULTS = {
   maze: { "maze-title": "Class maze", "maze-width": "10", "maze-height": "10", "maze-seed": "12345", "maze-thickness": "2" },
   wingdings: { "wd-text": "Hello" },
   wordsearch: {
+    "ws-title": "",
     "ws-words": "cat, dog, elephant, zebra, lion, hippo, ice cream, T-Rex",
     "ws-size": "12",
     "ws-seed": "1",
@@ -45,7 +46,7 @@ export const DEFAULTS = {
   "morse-practice": { "practice-wpm": "20", "practice-answer": "" },
   printable: { difficulty: "easy", "puzzle-count": "1", seed: "" },
   generator: { difficulty: "easy", "puzzle-count": "1", seed: "" },
-  "crypto-puzzles": { "crypto-puzzle-input": "FOUR SCORE AND SEVEN YEARS AGO" },
+  "crypto-puzzles": { "crypto-puzzle-input": "FOUR SCORE AND SEVEN YEARS AGO", "crypto-puzzle-seed": "", "crypto-puzzle-cipher": "" },
   runes: { "runes-input": "HELLO" },
   hangman: { "hangman-pattern": "c_t", "hangman-wrong": "o", "hangman-guesses": "6" },
   ladder: { "ladder-start": "COLD", "ladder-end": "WARM" },
@@ -72,7 +73,7 @@ const KICK = {
   wingdings: ["input:wd-text"],
   wordsearch: ["click:btn-example"],
   cryptogram: ["click:btn-solve"],
-  crossword: ["click:btn-find"],
+  crossword: ["input:cross-pattern", "click:btn-find"],
   "cipher-decoder": ["input:cipher-input"],
   "cipher-identifier": ["input:cipher-input"],
   nonogram: ["input:row-clues"],
@@ -114,6 +115,8 @@ const SAVED_KICK = {
   "xw-maker": ["input:crossword-words"],
   scramble: ["input:scramble-words"],
 };
+
+const SELF_START = new Set(["anagram-gen", "cryptogram", "scramble", "crypto-puzzles", "morse-audio", "morse-practice"]);
 
 const HASH_SKIP = new Set([
   "crypto-puzzles",
@@ -234,6 +237,23 @@ function plainPageUrl() {
   return loc.origin + loc.pathname;
 }
 
+export function canonicalPageUrl(doc) {
+  const links = doc.querySelectorAll ? doc.querySelectorAll("link") : [];
+  for (const link of links) {
+    if ((link.getAttribute?.("rel") || "") !== "canonical") continue;
+    const href = link.getAttribute("href") || "";
+    if (!href) continue;
+    try {
+      const url = new URL(href, "https://puzzleandcipher.com");
+      return url.origin + url.pathname;
+    } catch {
+      /* try the next link */
+    }
+  }
+  const path = globalThis.location?.pathname || "/";
+  return "https://puzzleandcipher.com" + path;
+}
+
 function track(name, extra) {
   const gtag = globalThis.gtag;
   if (typeof gtag !== "function") return;
@@ -314,6 +334,7 @@ function finish(doc, toolId, state) {
   wireMemory(doc, toolId);
   wireEvents(doc, toolId);
   if (state === "cleared") return;
+  if (SELF_START.has(toolId)) return;
   if (state === "hash" && HASH_SKIP.has(toolId)) return;
   if (state === "hash") runKick(doc, toolId, "saved");
   else if (state === "saved") runKick(doc, toolId, "saved");
@@ -326,7 +347,7 @@ function wireShare(doc, toolId) {
     native.hidden = false;
     native.removeAttribute("hidden");
     native.addEventListener("click", async () => {
-      const url = plainPageUrl();
+      const url = canonicalPageUrl(doc);
       try {
         await navigator.share({ title: doc.title || "Puzzle & Cipher Tools", url });
         note(doc, "Shared.");
@@ -336,11 +357,11 @@ function wireShare(doc, toolId) {
     });
   }
   doc.getElementById("share-discord")?.addEventListener("click", async () => {
-    const ok = await copyText(plainPageUrl());
+    const ok = await copyText(canonicalPageUrl(doc));
     note(doc, ok ? "Link copied. Paste it in Discord." : "Copy failed.");
   });
   doc.getElementById("share-copy-tool")?.addEventListener("click", async () => {
-    const ok = await copyText(plainPageUrl());
+    const ok = await copyText(canonicalPageUrl(doc));
     note(doc, ok ? "Copied the tool link." : "Copy failed.");
   });
   if (doc.body.dataset.share === "generic") {
@@ -398,18 +419,23 @@ function wireMemory(doc, toolId) {
   );
   doc.getElementById("btn-reset")?.addEventListener("click", () => {
     clearing = true;
-    const box = storage();
-    if (box) box.removeItem(keyFor(toolId));
-    applyFields(doc, DEFAULTS[toolId]);
-    if (doc.documentElement?.dataset) doc.documentElement.dataset.pctState = "example";
-    const loc = globalThis.location;
-    if (loc && (loc.hash || loc.search) && globalThis.history?.replaceState) {
-      history.replaceState(null, "", loc.pathname);
-    }
+    resetTool(doc, toolId);
     clearing = false;
-    runKick(doc, toolId, "fresh");
     save();
   });
+}
+
+export function resetTool(doc, toolId) {
+  const box = storage();
+  if (box) box.removeItem(keyFor(toolId));
+  blank(doc);
+  applyFields(doc, DEFAULTS[toolId] || {});
+  if (doc.documentElement?.dataset) doc.documentElement.dataset.pctState = "example";
+  const loc = globalThis.location;
+  if (loc && (loc.hash || loc.search) && globalThis.history?.replaceState) {
+    history.replaceState(null, "", loc.pathname);
+  }
+  runKick(doc, toolId, "fresh");
 }
 
 function scrollResult(id) {
@@ -462,6 +488,65 @@ function wireEvents(doc, toolId) {
   }
 }
 
+export function filterMenu(doc, list, query) {
+  const byPath = new Map();
+  for (let i = 0; i < list.length; i++) byPath.set(list[i].path, list[i]);
+  let shown = 0;
+  const groups = doc.querySelectorAll(".tool-menu .menu-group");
+  for (const group of groups) {
+    let any = false;
+    const links = group.querySelectorAll("a");
+    for (const link of links) {
+      const tool = byPath.get(link.getAttribute("href"));
+      const name = (link.textContent || "").toLowerCase();
+      let match = !query;
+      if (query) {
+        match = name.includes(query);
+        if (!match && tool) {
+          for (let k = 0; k < tool.keys.length; k++) {
+            if (tool.keys[k].includes(query)) {
+              match = true;
+              break;
+            }
+          }
+        }
+      }
+      if (match) {
+        link.hidden = false;
+        link.removeAttribute("hidden");
+        any = true;
+        if (query) shown += 1;
+      } else {
+        link.hidden = true;
+        link.setAttribute("hidden", "");
+      }
+    }
+    if (query && !any) {
+      group.hidden = true;
+      group.setAttribute("hidden", "");
+    } else {
+      group.hidden = false;
+      group.removeAttribute("hidden");
+    }
+  }
+  let empty = doc.getElementById("menu-search-empty");
+  if (!empty) {
+    empty = doc.createElement("p");
+    empty.id = "menu-search-empty";
+    empty.className = "menu-empty";
+    empty.textContent = "No matching tools";
+    const panel = doc.querySelector(".menu-panel");
+    if (panel) panel.append(empty);
+  }
+  if (query && shown === 0) {
+    empty.hidden = false;
+    empty.removeAttribute("hidden");
+  } else if (empty) {
+    empty.hidden = true;
+    empty.setAttribute("hidden", "");
+  }
+}
+
 function setupSearch(doc) {
   const node = doc.getElementById("tool-index");
   if (!node) return;
@@ -474,8 +559,17 @@ function setupSearch(doc) {
   for (const input of doc.querySelectorAll(".tool-search")) {
     const box = input.parentElement?.querySelector?.(".search-results") || doc.getElementById(input.getAttribute("data-results") || "");
     const paint = () => {
-      if (!box) return;
       const query = input.value.trim().toLowerCase();
+      if (input.id === "menu-search") {
+        filterMenu(doc, list, query);
+        if (box) {
+          box.hidden = true;
+          box.setAttribute("hidden", "");
+          box.textContent = "";
+        }
+        return;
+      }
+      if (!box) return;
       box.textContent = "";
       if (!query) {
         box.hidden = true;

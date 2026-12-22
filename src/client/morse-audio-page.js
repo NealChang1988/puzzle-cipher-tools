@@ -166,6 +166,10 @@ export function mount(doc) {
     const read = translate(hashed, "morse");
     textOut.value = read.error ? "" : read.output;
     status.textContent = "Loaded from the link. The recording itself is not in the link.";
+  } else if (doc.documentElement?.dataset?.pctState === "example" || doc.documentElement?.dataset?.pctState === "saved") {
+    wpmInput.value = wpmInput.value || "20";
+    const made = buildWav(SOS, { wpm: Number(wpmInput.value) || 20, freq: 600 });
+    if (!made.error) decodeBytes(made.wav);
   }
 }
 

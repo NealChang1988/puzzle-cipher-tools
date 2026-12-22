@@ -13,12 +13,24 @@
   window.gtag = function () {
     window.dataLayer.push(arguments);
   };
+  var page = strip(location.href);
+  var referrer = strip(document.referrer);
   window.gtag("js", new Date());
+  window.gtag("set", {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: page,
+    page_referrer: referrer,
+  });
   window.gtag("config", id, {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
-    page_location: strip(location.href),
-    page_referrer: strip(document.referrer),
-    send_page_view: true,
+    page_location: page,
+    page_referrer: referrer,
+    send_page_view: false,
+  });
+  window.gtag("event", "page_view", {
+    page_location: page,
+    page_referrer: referrer,
   });
 })();

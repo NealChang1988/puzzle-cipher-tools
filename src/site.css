@@ -212,6 +212,8 @@ input[type="range"] { width: min(100%, 180px); }
 .paste-toggle { display: none; }
 .sudoku-key {
   position: absolute;
+  top: 8px;
+  left: 8px;
   width: 1px;
   height: 1px;
   opacity: 0;
@@ -245,7 +247,7 @@ input[type="range"] { width: min(100%, 180px); }
 .cell.bad { background: var(--bad-bg); color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad); }
 .cell.selected { box-shadow: inset 0 0 0 3px var(--teal); }
 .nums { display: flex; flex-wrap: wrap; gap: 6px; }
-.nums .btn { min-width: 44px; justify-content: center; padding-inline: 8px; }
+.nums .btn { min-width: 44px; min-height: 44px; height: 44px; justify-content: center; padding-inline: 8px; }
 
 .how ol, .cards {
   display: grid;
@@ -265,7 +267,7 @@ input[type="range"] { width: min(100%, 180px); }
 .example table { width: 100%; border-collapse: collapse; table-layout: fixed; background: var(--card); }
 .example th, .example td { border: 1px solid var(--line); padding: 8px; vertical-align: top; word-break: break-word; }
 .example th { text-align: left; }
-.example pre { margin: 0; white-space: pre-wrap; font: 0.95rem/1.4 ui-monospace, monospace; }
+.example pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; font: 16px/1.4 ui-monospace, monospace; }
 .example td.symbols pre { font-family: "Puzzle Cipher Symbols", sans-serif; font-size: 1.35rem; }
 .faq details { padding: 10px 12px; margin-top: 8px; }
 .faq summary { cursor: pointer; font-weight: 700; }
@@ -287,7 +289,10 @@ input[type="range"] { width: min(100%, 180px); }
 .prose p, .prose li { margin: 0.5rem 0; }
 .legal {
   white-space: pre-wrap;
-  font: 0.78rem/1.4 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+  font: 16px/1.4 ui-monospace, monospace;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -723,6 +728,27 @@ input[type="range"] { width: min(100%, 180px); }
 }
 @media (max-width: 959px) {
   .sudoku-layout .take-puzzle > h2 { margin: 0; font-size: 16px; line-height: 1.1; }
+  .wrap:has(.sudoku-layout) { padding-top: 4px; }
+  .wrap:has(.sudoku-layout) h1 { margin: 0 0 2px; font-size: 1.35rem; line-height: 1.1; }
+  .wrap:has(.sudoku-layout) .lede { margin: 0 0 4px; }
+  .tool:has(.sudoku-layout) { padding: 8px; }
+  .tool-wrap:has(.sudoku-layout) > .where { display: none; }
+  .sudoku-layout { gap: 4px; }
+  .sudoku-layout .grid { width: min(100%, 276px); }
+  .sudoku-layout .paste { order: 0; }
+  .sudoku-layout .paste-toggle,
+  .sudoku-layout .paste .hint { display: none; }
+  .sudoku-layout .paste label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    margin-bottom: 2px;
+  }
+  .sudoku-layout .paste:not(.open) textarea { display: block; min-height: 44px; height: 44px; }
+  .primary-actions { margin-top: 8px; margin-bottom: 8px; }
+  .take-puzzle h2, .recommend h2 { margin-top: 0.5rem; }
 }
 .sudoku-layout .take-puzzle { display: contents; }
 .sudoku-layout .take-puzzle > h2,

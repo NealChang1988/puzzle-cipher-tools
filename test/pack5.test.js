@@ -5,7 +5,10 @@ import test from "node:test";
 import { build, loadConfig } from "../scripts/build.js";
 import { headersFile, renderSite } from "../src/render.js";
 import { menuGroups, tools } from "../src/registry.js";
-import { prepare, applyFields, DEFAULTS } from "../src/client/boot.js";
+import { prepare, applyFields, DEFAULTS, canonicalPageUrl, filterMenu, resetTool } from "../src/client/boot.js";
+import { mount as mountCrossword } from "../src/client/crossword-page.js";
+import { mount as mountPuzzles } from "../src/client/cryptogram-puzzles-page.js";
+import { mount as mountWordSearch } from "../src/client/wordsearch-page.js";
 import { installBrowserGlobals, parseDocument } from "./helpers/dom.js";
 
 const config = loadConfig();
@@ -108,7 +111,9 @@ test("JSON-LD matches the visible page and privacy mentions analytics cookies", 
     assert.equal(app.offers.price, "0");
     assert.equal(app.applicationCategory, "UtilitiesApplication");
     const crumbs = data["@graph"].find((node) => node["@type"] === "BreadcrumbList");
-    assert.equal(crumbs.itemListElement[0].name, "Morse Code Translator");
+    assert.equal(crumbs.itemListElement[0].name, "Home");
+    if (tool.path === "/") assert.equal(crumbs.itemListElement[1].name, "Morse Code Translator");
+    else assert.equal(crumbs.itemListElement[1].name, tool.h1);
     assert.equal(crumbs.itemListElement[0].item, "https://puzzleandcipher.com/");
     if (html.includes('<section class="faq">')) {
       const faq = data["@graph"].find((node) => node["@type"] === "FAQPage");
@@ -143,8 +148,11 @@ test("GA4 is external, optional, and the headers allow it without unsafe-inline"
   assert.match(headers, /https:\/\/www\.google-analytics\.com/);
   assert.match(headers, /https:\/\/\*\.analytics\.google\.com/);
   const ga = readFileSync(new URL("../src/client/ga4.js", import.meta.url), "utf8");
+  assert.match(ga, /gtag\("set"/);
   assert.match(ga, /allow_google_signals: false/);
   assert.match(ga, /allow_ad_personalization_signals: false/);
+  assert.match(ga, /send_page_view: false/);
+  assert.match(ga, /gtag\("event", "page_view"/);
   assert.match(ga, /page_location/);
   assert.match(ga, /page_referrer/);
   assert.equal(ga.includes("unsafe-inline"), false);
@@ -190,6 +198,8 @@ test("a built preview omits GA and a production id writes the external config", 
   assert.match(ga, /G-M1T2K264E0/);
   assert.equal(ga.includes("__GA4_ID__"), false);
   assert.match(ga, /allow_google_signals: false/);
+  assert.match(ga, /send_page_view: false/);
+  assert.match(ga, /gtag\("event", "page_view"/);
   const manifest = JSON.parse(readFileSync(join(prod, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.name, "Puzzle & Cipher Tools");
   assert.equal(manifest.display, "standalone");
@@ -244,4 +254,114 @@ test("saved inputs come back, a cleared visit stays empty, and reset restores th
   prepare(hashed, "morse");
   assert.equal(hashed.documentElement.dataset.pctState, "hash");
   assert.notEqual(hashed.getElementById("morse-input").value, "HELLO");
+});
+
+test("results sit above the share groups and info pages have JSON-LD", () => {
+  for (const path of ["/anagram-generator/", "/anagram-solver/", "/unscramble-words/", "/crossword-solver/"]) {
+    const html = byPath[path];
+    const findAt = html.indexOf('id="btn-find"');
+    const resultAt = html.search(/id="(?:anagram-results|letters-results|cross-results)"/);
+    const takeAt = html.indexOf("Take this puzzle");
+    assert.ok(findAt > 0 && resultAt > findAt && takeAt > resultAt, path);
+  }
+  for (const path of ["/about/", "/privacy/", "/credits/"]) {
+    const html = byPath[path];
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const types = data["@graph"].map((node) => node["@type"]);
+    assert.ok(types.includes("WebPage"), path);
+    assert.ok(types.includes("BreadcrumbList"), path);
+  }
+  const home = JSON.parse(byPath["/"].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const names = home["@graph"].find((node) => node["@type"] === "BreadcrumbList").itemListElement.map((item) => item.name);
+  assert.deepEqual(names, ["Home", "Morse Code Translator"]);
+  const css = readFileSync(new URL("../src/site.css", import.meta.url), "utf8");
+  assert.match(css, /\.example pre \{[^}]*font: 16px/);
+  assert.match(css, /\.legal \{[^}]*overflow-wrap: anywhere/);
+  assert.match(css, /\.nums \.btn \{[^}]*min-height: 44px/);
+});
+
+test("recommend actions use the canonical origin and menu search hides misses", () => {
+  const doc = parseDocument(byPath["/rot13/"]);
+  installBrowserGlobals(doc, {
+    origin: "https://puzzle-cipher-tools-preview.nealchang1988.workers.dev",
+    pathname: "/rot13/",
+    search: "",
+    hash: "",
+  });
+  assert.equal(canonicalPageUrl(doc), "https://puzzleandcipher.com/rot13/");
+  const list = JSON.parse(doc.getElementById("tool-index").textContent);
+  filterMenu(doc, list, "caesar");
+  const visible = [...doc.querySelectorAll(".tool-menu .menu-group a")].filter((link) => !link.hidden).map((link) => link.textContent);
+  assert.ok(visible.includes("Caesar Cipher"));
+  assert.equal(visible.includes("Morse Code Translator"), false);
+  const hiddenGroups = [...doc.querySelectorAll(".tool-menu .menu-group")].filter((group) => group.hidden);
+  assert.ok(hiddenGroups.length >= 4);
+  filterMenu(doc, list, "zzzz-not-a-tool");
+  assert.equal(doc.getElementById("menu-search-empty").hidden, false);
+  filterMenu(doc, list, "");
+  const restored = [...doc.querySelectorAll(".tool-menu .menu-group a")].filter((link) => !link.hidden);
+  assert.equal(restored.length, 38);
+});
+
+test("reset defaults clears derived fields on word search, crossword, and cryptogram puzzles", async () => {
+  globalThis.localStorage = {
+    map: new Map(),
+    getItem(key) {
+      return this.map.has(key) ? this.map.get(key) : null;
+    },
+    setItem(key, value) {
+      this.map.set(key, String(value));
+    },
+    removeItem(key) {
+      this.map.delete(key);
+    },
+  };
+  const search = parseDocument(byPath["/word-search-generator/"]);
+  installBrowserGlobals(search, {
+    origin: "https://puzzleandcipher.com",
+    pathname: "/word-search-generator/",
+    search: "",
+    hash: "",
+  });
+  mountWordSearch(search);
+  search.getElementById("ws-title").value = "zebra";
+  resetTool(search, "wordsearch");
+  assert.equal(search.getElementById("ws-title").value, "");
+  assert.match(search.getElementById("ws-words").value, /cat/);
+
+  const cross = parseDocument(byPath["/crossword-solver/"]);
+  installBrowserGlobals(cross, {
+    origin: "https://puzzleandcipher.com",
+    pathname: "/crossword-solver/",
+    search: "",
+    hash: "",
+  });
+  mountCrossword(cross);
+  cross.getElementById("cross-pattern").value = "S__E";
+  await cross.getElementById("cross-pattern").dispatchEvent({ type: "input" });
+  assert.equal(cross.getElementById("cross-boxes").querySelectorAll("input")[0].value, "S");
+  resetTool(cross, "crossword");
+  const boxes = [...cross.getElementById("cross-boxes").querySelectorAll("input")].map((input) => input.value);
+  assert.equal(cross.getElementById("cross-pattern").value, "C?T");
+  assert.deepEqual(boxes, ["C", "", "T"]);
+
+  const puzzles = parseDocument(byPath["/cryptogram-puzzles/"]);
+  installBrowserGlobals(puzzles, {
+    origin: "https://puzzleandcipher.com",
+    pathname: "/cryptogram-puzzles/",
+    search: "",
+    hash: "",
+  });
+  mountPuzzles(puzzles);
+  puzzles.getElementById("crypto-puzzle-input").value = "zebra";
+  puzzles.getElementById("crypto-puzzle-seed").value = "73579";
+  await puzzles.getElementById("crypto-puzzle-input").dispatchEvent({ type: "input" });
+  const zebraCipher = puzzles.getElementById("crypto-puzzle-cipher").value;
+  assert.ok(zebraCipher);
+  resetTool(puzzles, "crypto-puzzles");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(puzzles.getElementById("crypto-puzzle-seed").value, "");
+  assert.equal(puzzles.getElementById("crypto-puzzle-input").value, "FOUR SCORE AND SEVEN YEARS AGO");
+  assert.notEqual(puzzles.getElementById("crypto-puzzle-cipher").value, zebraCipher);
+  assert.ok(puzzles.getElementById("crypto-puzzle-cipher").value);
 });

@@ -51,15 +51,17 @@ ${WHERE}
       </select>
     </label>
     <p class="hint">Press "Find phrases". The list does not update on every keystroke. Common words are listed first, and every letter is used.</p>
-    <div class="actions">
+    <div class="actions primary-actions">
       ${button("btn-find", "Find phrases", "search", "primary")}
+    </div>
+    <p id="anagram-status" class="status" role="status"></p>
+    <div id="anagram-results" class="results"></div>
+    <div class="actions">
       ${button("btn-example", "Try example", "pencil")}
       ${button("btn-copy", "Copy", "copy")}
       ${button("btn-share", "Share link", "link")}
       ${button("btn-clear", "Clear", "clear")}
     </div>
-    <p id="anagram-status" class="status" role="status"></p>
-    <div id="anagram-results" class="results"></div>
     <p class="fine">Words from the ENABLE word list. Not an official tournament word list.</p>
     <p class="cross">The <a href="/anagram-solver/">Anagram Solver</a> finds single words you can spell from a pile of letters, including leftovers and wildcards.</p>
     <p class="limits">Up to 22 letters. Each word is at least 3 letters. The search stops after about 6 seconds and shows the phrases found so far.</p>

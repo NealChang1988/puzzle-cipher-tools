@@ -200,6 +200,8 @@ export function mount(doc) {
     }
   }
   render(null);
+  const state = doc.documentElement?.dataset?.pctState;
+  if (state !== "cleared" && text.value.trim()) run();
 }
 
 if (typeof document !== "undefined" && document.getElementById?.("crypto-text")) mount(document);

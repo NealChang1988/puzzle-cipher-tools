@@ -227,6 +227,10 @@ export function mount(doc) {
 
   const hashed = readHash();
   if (hashed) loadDrill(hashed);
+  else if (doc.documentElement?.dataset?.pctState === "example" || doc.documentElement?.dataset?.pctState === "saved") {
+    setMode("read");
+    loadDrill(SOS);
+  }
 }
 
 if (typeof document !== "undefined" && document.getElementById?.("practice-answer")) {

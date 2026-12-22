@@ -129,12 +129,15 @@ export function mount(doc) {
   );
 
   const hashed = readHash();
+  const state = doc.documentElement?.dataset?.pctState;
   if (hashed) {
     input.value = hashed.text;
     const options = count.children || [];
     for (let i = 0; i < options.length; i++) {
       if (options[i].value === hashed.range) count.value = hashed.range;
     }
+    run();
+  } else if ((state === "example" || state === "saved") && input.value.trim()) {
     run();
   } else paint({ empty: true });
 }
