@@ -302,6 +302,9 @@ export function mount(doc) {
     }
     paste.value = raw;
     paste.dispatchEvent(new Event("input", { bubbles: true }));
+  } else if (paste.value.trim()) {
+    paste.dispatchEvent(new Event("input", { bubbles: true }));
+    doc.getElementById("btn-solve").click();
   }
 }
 

@@ -158,12 +158,12 @@ test("anagram generator and SOS Morse have their own copy", () => {
   const specs = [
     {
       path: "/anagram-generator/",
-      title: "Anagram Generator \u2013 Rearrange a Name Into Real Words",
+      title: "Anagram Generator &amp; Maker \u2013 Turn a Name or Phrase Into Real Words",
       h1: "Anagram Generator",
       description:
-        "Anagram generator: rearrange a name or phrase into real English words, using every letter. Words are from the ENABLE word list. Everything runs in your browser.",
+        "Free anagram generator and anagram maker: rearrange a name or phrase into real English words using every letter. Find 2- or 3-word anagram phrases instantly in your browser.",
       og: "https://puzzleandcipher.com/og/anagram-generator.png",
-      descriptionLength: 160,
+      descriptionLength: 173,
     },
     {
       path: "/sos-morse-code/",

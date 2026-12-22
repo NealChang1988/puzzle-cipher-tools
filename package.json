@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Static puzzle and cipher tools. Computation runs in the browser.",
   "scripts": {
-    "build": "node scripts/build.js",
+    "build": "GA4_ID=G-M1T2K264E0 node scripts/build.js",
     "build:preview": "NOINDEX=1 node scripts/build.js",
     "test": "node --test && node scripts/check-nav.mjs",
     "test:nav": "node scripts/check-nav.mjs"

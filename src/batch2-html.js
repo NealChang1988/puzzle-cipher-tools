@@ -205,6 +205,8 @@ ${faq([
   ["What if a name is not in the word list?", "The solver only uses ordinary words, plus a and i. Add the letters you already know and press Solve again. Blank letters stay as underscores."],
   ["Why did an answer disappear?", "Offensive answers are hidden. The line above the list says how many were hidden."],
   ["What if it is taking too long?", "Solving stops after 5 seconds and shows the best answers so far. Add a known letter and press Solve again."],
+  ["How do you solve a cryptogram?", "Paste the coded text into this page, fill in any letters you already know under \"Known letters\", and the solver tries letter substitutions to find the most likely reading. The text stays in your browser."],
+  ["How can I solve a cryptoquote puzzle?", "A cryptoquote is the letter-substitution puzzle often printed in newspapers. It works the same way as a cryptogram: paste it into this page and solve it here."],
 ])}
 ${more("/cryptogram-solver/")}`;
 }
@@ -221,14 +223,16 @@ export function crosswordBody() {
     ${button("btn-example", "Try example", "pencil")}
     <label>Length <select id="cross-length">${options}</select></label>
     <div id="cross-boxes" class="boxes" aria-label="Letter boxes"></div>
-    <div class="actions">
+    <div class="actions primary-actions">
       ${button("btn-find", "Find words", "search", "primary")}
+    </div>
+    <div id="cross-results" class="results" aria-live="polite">Matching words will show up here.</div>
+    <p id="cross-status" class="status" role="status"></p>
+    <div class="actions">
       ${button("btn-copy", "Copy all", "copy")}
       ${button("btn-more", "Show more", "search").replace('id="btn-more"', 'id="btn-more" hidden')}
       ${button("btn-clear", "Clear", "clear")}
     </div>
-    <div id="cross-results" class="results" aria-live="polite">Matching words will show up here.</div>
-    <p id="cross-status" class="status" role="status"></p>
     <p class="fine">This tool finds words that fit the letters you know. It does not read clues. Words come from the ENABLE word list. Not an official tournament word list. Offensive words are hidden.</p>
     <p class="limits">2 to 28 letters. For 4 or more letters, at least one letter must be filled in. The list shows 300 words at a time.</p>
     ${patternCrossLink("/crossword-solver/")}

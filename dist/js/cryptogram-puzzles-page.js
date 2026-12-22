@@ -281,6 +281,15 @@ export function mount(doc) {
     if (hashed.seed) seedInput.value = hashed.seed;
     quoteSource = "Your sentence. No letter stands for itself.";
     show(hashed.text, derangementFromSeed(hashed.seed ? hashed.seed : ensureSeed()), quoteSource);
+  } else if (doc.documentElement?.dataset?.pctState === "example" || doc.documentElement?.dataset?.pctState === "saved") {
+    if (input.value.trim() && seedInput.value.trim()) {
+      quoteSource = "Your sentence. No letter stands for itself.";
+      show(input.value, derangementFromSeed(seedInput.value), quoteSource);
+    } else {
+      quoteSource = "Abraham Lincoln, Gettysburg Address, 1863. Public domain.";
+      show(OFFICIAL_PLAIN, OFFICIAL_KEY, quoteSource);
+      status.textContent = "Example loaded.";
+    }
   }
 }
 

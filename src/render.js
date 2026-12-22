@@ -24,7 +24,8 @@ import { crosswordMakerBody } from "./batch16-html.js";
 import { missingLetterBody } from "./missing-letter-html.js";
 import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
-import { TRADEMARK, menuGroups, tools } from "./registry.js";
+import { catalogHtml, decorateMain, jsonLd, menuPanel, toolIndex } from "./chrome.js";
+import { TRADEMARK, tools } from "./registry.js";
 
 const SOLUTION =
   "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
@@ -65,11 +66,14 @@ function groupLines(items) {
   return lines.join("\n");
 }
 
-function head({ config, page, noindex }) {
+function head({ config, page, noindex, json = "", ga4Id = "" }) {
   const canonical = config.canonicalOrigin.replace(/\/$/, "") + page.path;
   const css = [`/css/site.css`];
   if (page.symbols) css.push("/css/symbols.css");
   if (page.hieroFont) css.push("/css/hieroglyphs.css");
+  const ga = ga4Id
+    ? `<script src="/js/ga4.js"></script>\n<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(ga4Id)}"></script>`
+    : "";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,35 +91,40 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(page.title)}">
+<meta name="twitter:description" content="${esc(page.description)}">
 <meta name="theme-color" content="#1c1915">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
+${json}
+${ga}
 </head>`;
 }
 
 function header(config, current) {
-  const byId = new Map();
-  for (let i = 0; i < tools.length; i++) byId.set(tools[i].id, tools[i]);
-  let panel = "";
-  for (let g = 0; g < menuGroups.length; g++) {
-    const group = menuGroups[g];
-    let links = "";
-    for (let i = 0; i < group.ids.length; i++) {
-      const tool = byId.get(group.ids[i]);
-      const currentAttr = tool.path === current ? ' aria-current="page"' : "";
-      links += `<a href="${tool.path}"${currentAttr}>${esc(tool.name)}</a>`;
-    }
-    panel += `<section class="menu-group"><p class="menu-label">${esc(group.label)}</p><nav aria-label="${esc(group.label)}">${links}</nav></section>`;
-  }
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/">${MARK}<span>${esc(config.siteName)}</span></a>
-  <details class="tool-menu">
-    <summary>Tools</summary>
-    <div class="menu-panel">${panel}</div>
-  </details>
+  <div class="top-bar">
+    <details class="tool-menu">
+      <summary>Tools</summary>
+      <div class="menu-panel">
+        <label class="menu-search"><span class="sr-only">Search tools</span>
+          <input id="menu-search" class="tool-search" type="search" placeholder="Search tools" autocomplete="off" enterkeyhint="search" data-results="menu-search-results">
+        </label>
+        <div id="menu-search-results" class="search-results" hidden></div>
+        ${menuPanel(current)}
+      </div>
+    </details>
+    <label class="header-search">
+      <span class="sr-only">Search tools</span>
+      <input id="header-search" class="tool-search" type="search" placeholder="Search tools" autocomplete="off" enterkeyhint="search" data-results="header-search-results">
+      <div id="header-search-results" class="search-results" hidden></div>
+    </label>
+  </div>
 </header>`;
 }
 
@@ -128,6 +137,7 @@ function footer(config) {
       <a href="/credits/">Credits</a>
       <a href="mailto:${esc(config.feedbackEmail)}">Feedback</a>
     </nav>
+    <p class="home-hint">To keep this site on your phone, use the browser menu and choose Add to Home Screen. This page will not ask you to install it.</p>
     <p class="trade">${esc(TRADEMARK)}</p>
   </div>
 </footer>`;
@@ -170,16 +180,19 @@ function more(current) {
   return `<section class="more"><h2>More puzzle tools</h2><ul class="cards">${cards}</ul></section>`;
 }
 
-function shell(config, page, main, noindex) {
+function shell(config, page, main, noindex, ga4Id = "") {
   const script = page.script ? `<script type="module" src="${page.script}"></script>` : "";
-  return `${head({ config, page, noindex })}
-<body>
+  const toolAttr = page.id ? ` data-tool="${esc(page.id)}" data-share="${esc(page.share || "native")}"` : "";
+  return `${head({ config, page, noindex, json: jsonLd(config, page, main), ga4Id })}
+<body${toolAttr}>
 ${header(config, page.path)}
 <main class="wrap" id="main">
 <h1>${esc(page.h1)}</h1>
 ${main}
 </main>
 ${footer(config)}
+<script type="application/json" id="tool-index">${JSON.stringify(toolIndex()).replace(/</g, "\\u003c")}</script>
+<script type="module" src="/js/boot.js"></script>
 ${script}
 </body>
 </html>`;
@@ -339,14 +352,16 @@ function lettersBody(kind, index) {
       <label><input type="radio" name="mode" id="mode-any" value="any"${anagram ? "" : " checked"}> Any length</label>
       <label>Shortest word <select id="min-length">${lengthOptions()}</select></label>
     </div>
-    <div class="actions">
+    <div class="actions primary-actions">
       ${button("btn-find", "Find words", "search", "primary")}
+    </div>
+    <div id="letters-results" class="results" aria-live="polite">Words you can spell will show up here.</div>
+    <p id="letters-status" class="status" role="status"></p>
+    <div class="actions">
       ${button("btn-copy", "Copy all", "copy")}
       ${button("btn-clear", "Clear", "clear")}
       ${button("btn-more", "Show more", "search").replace('id="btn-more"', 'id="btn-more" hidden')}
     </div>
-    <div id="letters-results" class="results" aria-live="polite">Words you can spell will show up here.</div>
-    <p id="letters-status" class="status" role="status"></p>
     <p class="fine">Words from the ENABLE word list. Not an official tournament word list.</p>
     <p class="fine">Offensive words are hidden. Letters filled by a ? or * wildcard are underlined.</p>
     <p class="limits">${esc(limits)}</p>
@@ -541,9 +556,10 @@ function aboutPage(config) {
 function privacyPage(config) {
   return `<p class="lede">What you type stays in your browser. This site does not upload your puzzles.</p>
 <div class="prose">
-  <p>There is no account, no sign-in, and no analytics. The site does not set tracking cookies, and it does not ask for your name, school, class, or a child’s answers.</p>
+  <p>There is no account and no sign-in. What you type stays in your browser. Inputs and settings are saved only on this device (in local storage) so you can continue later. The site does not collect your name or what you type.</p>
+  <p>Google Analytics 4 uses browser cookies to count anonymous visits. Signals and ad personalization are turned off. Future third-party ads (Google AdSense) may use cookies. The site does not ask for your name, school, class, or a child’s answers.</p>
   <p>When you use a tool, the only network requests are for the page itself, and, on the letter tools, for the word-list files. Those files are the same for every visitor. The request does not include the letters or puzzle you typed.</p>
-  <p>Share link on the Morse page puts the message after a # in the address. Browsers do not send that part to the server. Copy buttons use the copy feature on your device. Download buttons save a file on your device.</p>
+  <p>Copy puzzle link puts the puzzle after a # in the address. Browsers do not send that part to the server. Copy buttons use the copy feature on your device. Download buttons save a file on your device.</p>
   <p>The letter tools, the cryptogram solver, and the crossword helper hide offensive words. That filtering happens in your browser after the word list has loaded. Maze and word-search pages are for making printed sheets. They do not ask for a name, a school, or anyone’s answers.</p>
   <p>Feedback is an email link to <a href="mailto:${esc(config.feedbackEmail)}">${esc(config.feedbackEmail)}</a>. A message you send by email is just an email. There is no form on this site.</p>
 </div>`;
@@ -606,7 +622,7 @@ export function filePathFor(urlPath) {
   return urlPath.replace(/^\//, "").replace(/\/$/, "") + "/index.html";
 }
 
-export function renderSite(config, { noindex = false } = {}) {
+export function renderSite(config, { noindex = false, ga4Id = "" } = {}) {
   const index = letterIndex();
   const pages = [];
   const bodies = {
@@ -650,10 +666,11 @@ export function renderSite(config, { noindex = false } = {}) {
     missing: () => missingLetterBody(),
   };
   for (const tool of tools) {
+    const decorated = decorateMain(bodies[tool.id](), tool, config.canonicalOrigin);
     pages.push({
       path: tool.path,
       file: filePathFor(tool.path),
-      html: shell(config, tool, bodies[tool.id](), noindex),
+      html: shell(config, { ...tool, share: decorated.share }, decorated.html, noindex, ga4Id),
     });
   }
   for (const info of INFO) {
@@ -661,7 +678,7 @@ export function renderSite(config, { noindex = false } = {}) {
     pages.push({
       path: info.path,
       file: filePathFor(info.path),
-      html: shell(config, page, info.body(config), noindex),
+      html: shell(config, page, info.body(config), noindex, ga4Id),
     });
   }
   const missing = {
@@ -678,8 +695,9 @@ export function renderSite(config, { noindex = false } = {}) {
     html: shell(
       config,
       missing,
-      `<p class="lede">That page is not here.</p><p>Try one of the tools:</p>${more("")}`,
+      `<p class="lede">That page is not here.</p><p>Try one of the tools:</p>${catalogHtml()}`,
       noindex,
+      ga4Id,
     ),
   });
   return pages;
@@ -706,10 +724,10 @@ export function headersFile(noindex) {
   const lines = [
     "/*",
     "  X-Content-Type-Options: nosniff",
-    "  Referrer-Policy: no-referrer",
+    "  Referrer-Policy: strict-origin",
     "  X-Frame-Options: DENY",
     "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
-    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
   ];
   if (noindex) lines.push("  X-Robots-Tag: noindex");
   return lines.join("\n") + "\n";
