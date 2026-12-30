@@ -183,7 +183,7 @@ function more(current) {
 function shell(config, page, main, noindex, ga4Id = "") {
   const script = page.script ? `<script type="module" src="${page.script}"></script>` : "";
   const toolAttr = page.id ? ` data-tool="${esc(page.id)}" data-share="${esc(page.share || "native")}"` : "";
-  return `${head({ config, page, noindex, json: jsonLd(config, page, main), ga4Id })}
+  return `${head({ config, page, noindex, json: jsonLd(config, page), ga4Id })}
 <body${toolAttr}>
 ${header(config, page.path)}
 <main class="wrap" id="main">

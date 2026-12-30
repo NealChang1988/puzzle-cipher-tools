@@ -115,14 +115,10 @@ test("JSON-LD matches the visible page and privacy mentions analytics cookies", 
     if (tool.path === "/") assert.equal(crumbs.itemListElement[1].name, "Morse Code Translator");
     else assert.equal(crumbs.itemListElement[1].name, tool.h1);
     assert.equal(crumbs.itemListElement[0].item, "https://puzzleandcipher.com/");
+    assert.equal(types.includes("FAQPage"), false, tool.path);
+    assert.equal(types.includes("HowTo"), false, tool.path);
     if (html.includes('<section class="faq">')) {
-      const faq = data["@graph"].find((node) => node["@type"] === "FAQPage");
-      assert.ok(faq, tool.path);
-      const visible = html.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-      for (const entity of faq.mainEntity) {
-        assert.ok(visible.includes(`<summary>${entity.name}</summary>`), tool.path + " " + entity.name);
-        assert.ok(visible.includes(entity.acceptedAnswer.text.slice(0, 40)), tool.path + " " + entity.name);
-      }
+      assert.match(html, /<section class="faq"><h2>FAQ<\/h2>/, tool.path);
     }
   }
   const privacy = byPath["/privacy/"];
@@ -398,4 +394,78 @@ test("reset defaults clears derived fields on word search, crossword, and crypto
   assert.equal(puzzles.getElementById("crypto-puzzle-input").value, "FOUR SCORE AND SEVEN YEARS AGO");
   assert.notEqual(puzzles.getElementById("crypto-puzzle-cipher").value, zebraCipher);
   assert.ok(puzzles.getElementById("crypto-puzzle-cipher").value);
+});
+
+function jsonLdBlocks(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) =>
+    JSON.parse(match[1]),
+  );
+}
+
+function collectJsonLdTypes(node, types = []) {
+  if (!node || typeof node !== "object") return types;
+  if (Array.isArray(node)) {
+    for (const item of node) collectJsonLdTypes(item, types);
+    return types;
+  }
+  const value = node["@type"];
+  if (Array.isArray(value)) types.push(...value);
+  else if (value) types.push(value);
+  for (const child of Object.values(node)) collectJsonLdTypes(child, types);
+  return types;
+}
+
+function assertNoDeprecatedJsonLd(html, label) {
+  for (const data of jsonLdBlocks(html)) {
+    const types = collectJsonLdTypes(data);
+    assert.equal(types.includes("FAQPage"), false, label);
+    assert.equal(types.includes("HowTo"), false, label);
+  }
+}
+
+test("built and rendered HTML omit FAQPage and HowTo JSON-LD", () => {
+  const rendered = renderSite(config, { noindex: false, ga4Id: "" });
+  for (const page of rendered) {
+    assertNoDeprecatedJsonLd(page.html, page.path);
+    if (page.html.includes('<section class="faq">')) {
+      assert.match(page.html, /<section class="faq"><h2>FAQ<\/h2>/, page.path);
+    }
+    const tool = tools.find((item) => item.path === page.path);
+    if (tool) {
+      const types = jsonLdBlocks(page.html).flatMap((data) => collectJsonLdTypes(data));
+      assert.ok(types.includes("WebApplication"), page.path);
+      assert.ok(types.includes("BreadcrumbList"), page.path);
+    }
+  }
+
+  const distDir = join("/tmp", `pct-pack5-jsonld-${process.pid}`);
+  build({
+    distDir,
+    noindex: false,
+    config,
+    ga4Id: "G-M1T2K264E0",
+  });
+  const htmlFiles = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name.endsWith(".html")) htmlFiles.push(path);
+    }
+  };
+  walk(distDir);
+  assert.ok(htmlFiles.length > 0);
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8");
+    assertNoDeprecatedJsonLd(html, file);
+    if (html.includes('<section class="faq">')) {
+      assert.match(html, /<section class="faq"><h2>FAQ<\/h2>/, file);
+    }
+  }
+  for (const tool of tools) {
+    const file = tool.path === "/" ? join(distDir, "index.html") : join(distDir, tool.path.slice(1), "index.html");
+    const types = jsonLdBlocks(readFileSync(file, "utf8")).flatMap((data) => collectJsonLdTypes(data));
+    assert.ok(types.includes("WebApplication"), tool.path);
+    assert.ok(types.includes("BreadcrumbList"), tool.path);
+  }
 });
