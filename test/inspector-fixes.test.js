@@ -300,10 +300,10 @@ test("homepage how-to and FAQ use Copy puzzle link", () => {
   const home = byPath["/"];
   assert.equal(home.includes("Share link"), false);
   assert.match(home, /Copy puzzle link/);
-  const faq = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  const blob = JSON.stringify(faq);
-  assert.equal(blob.includes("Share link"), false);
-  assert.match(blob, /Copy puzzle link/);
+  const faq = home.match(/<section class="faq">([\s\S]*?)<\/section>/);
+  assert.ok(faq);
+  assert.equal(faq[1].includes("Share link"), false);
+  assert.match(faq[1], /Copy puzzle link/);
 });
 
 test("privacy page mentions Google Analytics requests without puzzle text", () => {

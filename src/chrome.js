@@ -169,29 +169,7 @@ export function menuPanel(current) {
   return panel;
 }
 
-export function plainText(html) {
-  return String(html)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function extractFaqs(html) {
-  const faqs = [];
-  const re = /<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g;
-  let match;
-  while ((match = re.exec(html))) {
-    faqs.push({ q: plainText(match[1]), a: plainText(match[2]) });
-  }
-  return faqs;
-}
-
-export function jsonLd(config, page, main) {
+export function jsonLd(config, page) {
   if (!page.path || page.path === "/404.html") return "";
   const origin = config.canonicalOrigin.replace(/\/$/, "");
   const url = origin + page.path;
@@ -227,17 +205,6 @@ export function jsonLd(config, page, main) {
       itemListElement: crumbs,
     },
   ];
-  const faqs = extractFaqs(main);
-  if (faqs.length) {
-    graph.push({
-      "@type": "FAQPage",
-      mainEntity: faqs.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    });
-  }
   if (page.path === "/credits/") {
     const webpage = graph.find((node) => node["@type"] === "WebPage");
     if (webpage) webpage.about = { "@id": origin + "/#app" };
