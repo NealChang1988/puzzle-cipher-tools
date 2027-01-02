@@ -83,7 +83,7 @@ function head({ config, page, noindex, json = "", ga4Id = "" }) {
   if (page.hieroFont) css.push("/css/hieroglyphs.css");
   if (page.cuneiform) css.push("/css/cuneiform.css");
   const ga = ga4Id
-    ? `<script src="/js/ga4.js"></script>\n<script async src="https://www.googletagmanager.com/gtag/js"></script>`
+    ? `<script src="/js/ga4.js"></script>\n<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(ga4Id)}"></script>`
     : "";
   return `<!DOCTYPE html>
 <html lang="en">

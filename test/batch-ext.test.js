@@ -12,7 +12,8 @@ import { DEFAULT_HEART, cluesFromGrid, formatClues, uniquenessOf } from "../src/
 import { nonogramPuzzlePdf, zebraPuzzlePdf } from "../src/lib/print-pdf.js";
 import { scytaleDecode, scytaleEncode, scytaleTryAll } from "../src/lib/scytale.js";
 import { SEMAPHORE, letterFromPose, poseFor, semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
-import { drawSemaphoreFigure, semaphoreVector } from "../src/client/semaphore-page.js";
+import { drawSemaphoreFigure, semaphoreArmTips, semaphoreVector } from "../src/client/semaphore-page.js";
+import { chartRows } from "../src/lib/semaphore.js";
 import { paintCipherWheel } from "../src/client/cipher-wheel-page.js";
 import { paintNonogramCanvas } from "../src/client/nonogram-maker-page.js";
 import { DEFAULT_PUZZLE, solveZebra } from "../src/lib/zebra.js";
@@ -686,4 +687,42 @@ test("semaphore Wikipedia poses, zebra PDF grid lines, and unique letter pairs",
   assert.equal(Math.max(...xs) > Math.min(...xs), true);
   assert.match(grid, /Fish/);
   assert.equal(pdf.includes("Alex / Tea / Cat"), false);
+});
+
+function rectHitsCircle(rect, cx, cy, r) {
+  const nx = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+  const ny = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+  return Math.hypot(nx - cx, ny - cy) < r;
+}
+
+function flagBoxes(pose) {
+  const tips = semaphoreArmTips(pose, 70, 52, 42);
+  const boxes = [];
+  for (const tip of [tips.left, tips.right]) {
+    const vec = semaphoreVector(tip.dir);
+    const tipX = tip.x + vec.x * 8;
+    const tipY = tip.y + vec.y * 8;
+    const px = -vec.y;
+    const py = vec.x;
+    for (const sign of [-1, 1]) {
+      const cx = tipX + px * sign * 3.4;
+      const cy = tipY + py * sign * 3.4;
+      boxes.push({ x: cx - 5, y: cy - 3.2, w: 10, h: 6.4 });
+    }
+  }
+  return boxes;
+}
+
+test("semaphore flags stay outside the head and torso on every pose", () => {
+  const rows = chartRows();
+  assert.equal(rows.length, 38);
+  for (const row of rows) {
+    const pose = { left: row.left, right: row.right };
+    for (const box of flagBoxes(pose)) {
+      assert.equal(rectHitsCircle(box, 70, 28, 8), false, row.letter + " head");
+      const torso = { x: 67, y: 36, w: 6, h: 32 };
+      const overlap = box.x < torso.x + torso.w && box.x + box.w > torso.x && box.y < torso.y + torso.h && box.y + box.h > torso.y;
+      assert.equal(overlap, false, row.letter + " torso");
+    }
+  }
 });

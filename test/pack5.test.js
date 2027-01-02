@@ -155,8 +155,7 @@ test("GA4 is external, optional, and the headers allow it without unsafe-inline"
   assert.equal(plain.includes("/js/ga4.js"), false);
   const tagged = renderSite(config, { noindex: false, ga4Id: "G-M1T2K264E0" }).find((page) => page.path === "/").html;
   assert.match(tagged, /<script src="\/js\/ga4\.js"><\/script>/);
-  assert.match(tagged, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js"/);
-  assert.equal(tagged.includes("gtag/js?id="), false);
+  assert.match(tagged, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-M1T2K264E0"/);
   assert.equal(tagged.includes("gtag("), false);
   const headers = headersFile(false);
   assert.match(headers, /Referrer-Policy: strict-origin/);

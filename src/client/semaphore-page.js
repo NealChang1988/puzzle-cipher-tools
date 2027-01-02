@@ -25,37 +25,46 @@ function node(doc, name) {
   return doc.createElementNS ? doc.createElementNS("http://www.w3.org/2000/svg", name) : doc.createElement(name);
 }
 
+export function semaphoreArmTips(pose, cx, shoulderY, radius) {
+  function tip(dir) {
+    const vec = semaphoreVector(dir);
+    return { x: cx + vec.x * radius, y: shoulderY + vec.y * radius, dir };
+  }
+  return { left: tip(pose.left), right: tip(pose.right) };
+}
+
 function svgPose(doc, pose, label) {
   const svg = node(doc, "svg");
-  svg.setAttribute("viewBox", "0 0 140 120");
+  svg.setAttribute("viewBox", "0 0 140 140");
   svg.setAttribute("width", "112");
-  svg.setAttribute("height", "96");
+  svg.setAttribute("height", "112");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", label);
   const body = node(doc, "circle");
   body.setAttribute("cx", "70");
-  body.setAttribute("cy", "22");
+  body.setAttribute("cy", "28");
   body.setAttribute("r", "8");
   svg.append(body);
   const torso = node(doc, "line");
   torso.setAttribute("x1", "70");
-  torso.setAttribute("y1", "30");
+  torso.setAttribute("y1", "36");
   torso.setAttribute("x2", "70");
-  torso.setAttribute("y2", "58");
+  torso.setAttribute("y2", "68");
   svg.append(torso);
   const shoulders = node(doc, "line");
   shoulders.setAttribute("x1", "48");
-  shoulders.setAttribute("y1", "46");
+  shoulders.setAttribute("y1", "52");
   shoulders.setAttribute("x2", "92");
-  shoulders.setAttribute("y2", "46");
+  shoulders.setAttribute("y2", "52");
   svg.append(shoulders);
-  function arm(dir, originX, flagA, flagB) {
+  const tips = semaphoreArmTips(pose, 70, 52, 42);
+  function arm(dir, originX, tip, flagA, flagB) {
     const vec = semaphoreVector(dir);
-    const x2 = originX + vec.x * 26;
-    const y2 = 46 + vec.y * 26;
+    const x2 = tip.x;
+    const y2 = tip.y;
     const line = node(doc, "line");
     line.setAttribute("x1", String(originX));
-    line.setAttribute("y1", "46");
+    line.setAttribute("y1", "52");
     line.setAttribute("x2", String(x2));
     line.setAttribute("y2", String(y2));
     line.setAttribute("data-dir", dir);
@@ -79,8 +88,8 @@ function svgPose(doc, pose, label) {
     half(-1, flagA);
     half(1, flagB);
   }
-  arm(pose.left, 48, "#c1121f", "#f4d35e");
-  arm(pose.right, 92, "#f4d35e", "#c1121f");
+  arm(pose.left, 48, tips.left, "#c1121f", "#f4d35e");
+  arm(pose.right, 92, tips.right, "#f4d35e", "#c1121f");
   return svg;
 }
 
@@ -101,10 +110,11 @@ export function drawSemaphoreFigure(ctx, pose, x, y, scale) {
   ctx.moveTo(x - 22 * s, shoulderY);
   ctx.lineTo(x + 22 * s, shoulderY);
   ctx.stroke();
-  function arm(dir, originX, flagA, flagB) {
+  const tips = semaphoreArmTips(pose, x, shoulderY, 40 * s);
+  function arm(dir, originX, tip, flagA, flagB) {
     const vec = semaphoreVector(dir);
-    const x2 = originX + vec.x * 26 * s;
-    const y2 = shoulderY + vec.y * 26 * s;
+    const x2 = tip.x;
+    const y2 = tip.y;
     ctx.beginPath();
     ctx.moveTo(originX, shoulderY);
     ctx.lineTo(x2, y2);
@@ -117,8 +127,8 @@ export function drawSemaphoreFigure(ctx, pose, x, y, scale) {
     ctx.fillRect(tipX - 7 * s, tipY, 14 * s, 7 * s);
     ctx.fillStyle = "#fffaf1";
   }
-  arm(pose.left, x - 22 * s, "#c1121f", "#f4d35e");
-  arm(pose.right, x + 22 * s, "#f4d35e", "#c1121f");
+  arm(pose.left, x - 22 * s, tips.left, "#c1121f", "#f4d35e");
+  arm(pose.right, x + 22 * s, tips.right, "#f4d35e", "#c1121f");
   ctx.restore?.();
 }
 
