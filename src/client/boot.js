@@ -65,7 +65,15 @@ export const DEFAULTS = {
   scytale: { "scytale-input": "ATTACKATDAWN", "scytale-cols": "4", "scytale-pad": "X" },
   zebra: { "zebra-size": "3" },
   semaphore: { "sema-input": "HELP ME" },
-  book: { "book-line": true, "book-whole": false, "book-first": true, "book-rotate": false, "book-spell": false },
+  book: {
+    "book-text": "The red fox runs\npast the blue gate\nand meets a fox",
+    "book-message": "The fox meets",
+    "book-line": true,
+    "book-whole": false,
+    "book-first": true,
+    "book-rotate": false,
+    "book-spell": false,
+  },
   wheel: { "wheel-input": "HELLO WORLD", "wheel-shift": "3", "wheel-keyword": "" },
   cuneiform: { "cune-input": "a-ba-an" },
   "math-cage": { "cage-size": "4", "cage-target": "3", "cage-op": "+" },
@@ -137,7 +145,6 @@ const SELF_START = new Set(["anagram-gen", "cryptogram", "scramble", "crypto-puz
 const CLEAR_KEEP = {
   "morse-practice": { "practice-wpm": "20" },
   cryptogram: { "crypto-self": true },
-  zebra: { "zebra-size": "3" },
   "math-cage": { "cage-size": "4", "cage-target": "3", "cage-op": "+" },
   "nonogram-maker": { "maker-width": "5", "maker-height": "5" },
   wheel: { "wheel-shift": "3" },
@@ -447,14 +454,11 @@ function wireMemory(doc, toolId) {
     "click",
     () => {
       clearing = true;
+      if (typeof clearTimeout === "function") clearTimeout(timer);
       applyFields(doc, CLEAR_KEEP[toolId]);
-      const write = () => {
-        const box = storage();
-        if (box) box.setItem(keyFor(toolId), JSON.stringify({ cleared: true }));
-        clearing = false;
-      };
-      if (typeof setTimeout === "function") setTimeout(write, 0);
-      else write();
+      const box = storage();
+      if (box) box.setItem(keyFor(toolId), JSON.stringify({ cleared: true }));
+      clearing = false;
     },
     true,
   );

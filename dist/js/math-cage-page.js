@@ -28,6 +28,7 @@ export function mount(doc) {
   function invalidate() {
     output.textContent = "";
     last = "";
+    status.textContent = "";
     setDisabled(doc, ["btn-copy"], true);
   }
 

@@ -244,6 +244,7 @@ test("existing pages keep trailing slashes and gain the requested backlinks", ()
     ["/cryptogram-solver/", "/book-cipher/"],
     ["/caesar-cipher/", "/cipher-wheel/"],
     ["/hieroglyphics-translator/", "/cuneiform-translator/"],
+    ["/killer-sudoku-solver/", "/math-cage-solver/"],
   ];
   for (const [from, to] of visible) {
     const html = byPath[from];
@@ -292,6 +293,15 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   assert.equal(zebra.getElementById("btn-copy").disabled, true);
   await zebra.getElementById("btn-clear").click();
   assert.equal(custom.value, "");
+  zebra.getElementById("zebra-size").value = "custom";
+  await zebra.getElementById("zebra-size").dispatchEvent({ type: "change" });
+  custom.value = "Name: Ann, Bea, Cy\nDrink: Tea, Coffee, Juice";
+  await custom.dispatchEvent({ type: "input" });
+  zebra.getElementById("zebra-size").value = "3";
+  await zebra.getElementById("btn-clear").click();
+  assert.equal(custom.value, "");
+  assert.equal(zebra.getElementById("zebra-clues").textContent, "");
+  assert.equal(zebra.getElementById("zebra-grid").textContent, "");
 
   const book = docFor("/book-cipher/");
   mountBook(book);
@@ -306,6 +316,12 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   assert.equal(bookReload.getElementById("book-text").value, "");
   assert.equal(bookReload.getElementById("book-output").value, "");
   assert.equal(bookReload.getElementById("book-preview").textContent.includes("fox"), false);
+  bookReload.getElementById("book-text").value = "The red fox runs\npast the blue gate\nand meets a fox";
+  bookReload.getElementById("book-message").value = "The fox meets";
+  bookReload.documentElement.dataset.pctState = "example";
+  await bookReload.getElementById("book-message").dispatchEvent({ type: "input" });
+  assert.equal(bookReload.getElementById("book-output").value, "1:1 1:3 3:2");
+  assert.equal(bookReload.getElementById("btn-copy").disabled, false);
 
   const wheel = docFor("/cipher-wheel/");
   mountWheel(wheel);
@@ -328,9 +344,14 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   await cage.getElementById("cage-grid").children[0].click();
   await cage.getElementById("btn-add-cage").click();
   assert.match(cage.getElementById("cage-status").textContent, /empty target|target number/i);
+  await cage.getElementById("btn-example").click();
   await cage.getElementById("btn-solve").click();
   assert.match(cage.getElementById("cage-output").textContent, /1 2 3 4/);
   assert.equal(cage.getElementById("btn-copy").disabled, false);
+  await cage.getElementById("cage-grid").children[0].click();
+  await cage.getElementById("btn-del-cage").click();
+  assert.equal(cage.getElementById("cage-status").textContent.includes("Unique solution"), false);
+  assert.equal(cage.getElementById("cage-output").textContent, "");
   await cage.getElementById("btn-del-cage").click();
   cage.getElementById("cage-size").value = "5";
   await cage.getElementById("cage-size").dispatchEvent({ type: "change" });
@@ -343,8 +364,12 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   maker.getElementById("maker-width").value = "1";
   await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
   assert.equal(maker.getElementById("maker-clues").textContent, "");
+  assert.match(maker.getElementById("maker-status").textContent, /5 to 15/);
   assert.equal(maker.getElementById("btn-answer-pdf").disabled, true);
   assert.equal(maker.getElementById("btn-answer-png").disabled, true);
+  maker.getElementById("maker-width").value = "5";
+  await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
+  assert.equal(maker.getElementById("maker-status").textContent.includes("5 to 15"), false);
   maker.getElementById("maker-width").value = "12";
   await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
   maker.getElementById("maker-width").value = "5";

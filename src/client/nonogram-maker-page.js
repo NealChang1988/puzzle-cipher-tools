@@ -61,6 +61,7 @@ export function mount(doc) {
   function paint() {
     const { width, height } = size();
     if (width == null || height == null) return failSize();
+    if (status.textContent === "Use a width and height from 5 to 15.") status.textContent = "";
     rows = rowsFromStore(store, width, height);
     grid.textContent = "";
     grid.style.setProperty("--cols", String(width));

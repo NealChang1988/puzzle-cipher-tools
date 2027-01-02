@@ -87,6 +87,7 @@ export function mount(doc) {
   let history = [];
   let last = "";
   let customDraft = custom ? custom.value : "";
+  let customMode = sizeEl.value === "custom";
 
   function key(a, b) {
     return a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -211,7 +212,10 @@ export function mount(doc) {
     show("", false);
   }
 
-  sizeEl.addEventListener("change", () => loadPuzzle(false));
+  sizeEl.addEventListener("change", () => {
+    customMode = sizeEl.value === "custom";
+    loadPuzzle(false);
+  });
   custom?.addEventListener("input", () => {
     customDraft = custom.value;
     if (sizeEl.value === "custom") loadPuzzle(false);
@@ -272,7 +276,11 @@ export function mount(doc) {
       custom.value = "";
       customDraft = "";
     }
-    if (sizeEl.value === "custom") {
+    if (customMode || sizeEl.value === "custom" || (builder && !builder.hidden)) {
+      customMode = true;
+      sizeEl.value = "custom";
+      builder.hidden = false;
+      builder.removeAttribute("hidden");
       puzzle = { houses: 3, categories: [], clues: [] };
       cluesEl.textContent = "";
       grid.textContent = "";

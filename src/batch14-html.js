@@ -83,7 +83,7 @@ ${WHERE}
     </div>
     <p id="killer-status" class="status" role="status"></p>
     <p id="killer-solution" class="fine"></p>
-    <p class="limits">9 by 9 only. Solving stops after 2 seconds. Cages must cover every cell once. Digits in one cage cannot repeat, and they must add up to the cage sum.</p>
+    <p class="limits">9 by 9 only. Solving stops after 2 seconds. Cages must cover every cell once. Digits in one cage cannot repeat, and they must add up to the cage sum. A smaller Latin square with arithmetic cages is on the <a href="/math-cage-solver/">Math Cage Solver</a>.</p>
   </section>
 </div>
 ${howTo([
