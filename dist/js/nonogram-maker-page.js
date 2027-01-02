@@ -2,7 +2,7 @@ import { DEFAULT_HEART, cluesFromGrid, emptyGrid, formatClues, formatPuzzleText,
 import { nonogramAnswerPdf, nonogramPuzzlePdf } from "../lib/print-pdf.js";
 import { canvasPng, copyResult, downloadPdf, intValue, pageCleared, setDisabled } from "./ext-ui.js";
 
-const EXPORTS = ["btn-copy", "btn-pdf", "btn-png", "btn-print", "btn-answer-pdf", "btn-answer-png"];
+const EXPORTS = ["btn-copy", "btn-pdf", "btn-png", "btn-print", "btn-answer-pdf", "btn-answer-png", "btn-share"];
 
 function storeFromRows(rows) {
   const store = {};

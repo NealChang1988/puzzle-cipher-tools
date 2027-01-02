@@ -344,6 +344,10 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   await cage.getElementById("cage-grid").children[0].click();
   await cage.getElementById("btn-add-cage").click();
   assert.match(cage.getElementById("cage-status").textContent, /empty target|target number/i);
+  await cage.getElementById("btn-clear").click();
+  await cage.getElementById("btn-solve").click();
+  assert.match(cage.getElementById("cage-status").textContent, /cage|cell|cover|partition|missing/i);
+  assert.equal(cage.getElementById("cage-status").textContent.trim().length > 0, true);
   await cage.getElementById("btn-example").click();
   await cage.getElementById("btn-solve").click();
   assert.match(cage.getElementById("cage-output").textContent, /1 2 3 4/);
@@ -367,6 +371,8 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   assert.match(maker.getElementById("maker-status").textContent, /5 to 15/);
   assert.equal(maker.getElementById("btn-answer-pdf").disabled, true);
   assert.equal(maker.getElementById("btn-answer-png").disabled, true);
+  assert.equal(maker.getElementById("btn-share").disabled, true);
+  assert.equal(maker.getElementById("share-copy-tool").disabled, false);
   maker.getElementById("maker-width").value = "5";
   await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
   assert.equal(maker.getElementById("maker-status").textContent.includes("5 to 15"), false);

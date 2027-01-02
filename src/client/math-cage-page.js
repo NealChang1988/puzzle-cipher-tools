@@ -121,8 +121,8 @@ export function mount(doc) {
     const shown = visibleCages();
     const err = partitionError(shown, size);
     if (err) {
-      status.textContent = err;
       invalidate();
+      status.textContent = err;
       return;
     }
     const made = solveMathCage(shown, size, 2);
