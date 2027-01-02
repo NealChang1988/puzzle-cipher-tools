@@ -80,6 +80,13 @@ function svgPose(doc, pose, label) {
   torso.setAttribute("y2", "68");
   svg.append(torso);
   const arms = semaphoreArmGeometry(pose, 70, 52, 42, 1);
+  const shoulder = node(doc, "line");
+  shoulder.setAttribute("x1", String(Math.min(70, arms.left.x1, arms.right.x1)));
+  shoulder.setAttribute("y1", "52");
+  shoulder.setAttribute("x2", String(Math.max(70, arms.left.x1, arms.right.x1)));
+  shoulder.setAttribute("y2", "52");
+  shoulder.setAttribute("data-shoulder", "1");
+  svg.append(shoulder);
   function arm(seg, flagA, flagB) {
     const dir = seg.dir;
     const vec = semaphoreVector(dir);
@@ -132,6 +139,10 @@ export function drawSemaphoreFigure(ctx, pose, x, y, scale) {
   ctx.lineTo(x, shoulderY + 16 * s);
   ctx.stroke();
   const arms = semaphoreArmGeometry(pose, x, shoulderY, 40 * s, s);
+  ctx.beginPath();
+  ctx.moveTo(Math.min(x, arms.left.x1, arms.right.x1), shoulderY);
+  ctx.lineTo(Math.max(x, arms.left.x1, arms.right.x1), shoulderY);
+  ctx.stroke();
   function arm(seg, flagA, flagB) {
     const dir = seg.dir;
     const vec = semaphoreVector(dir);

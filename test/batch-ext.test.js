@@ -528,6 +528,12 @@ test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG
   const rightTip = pngCalls.filter((item) => item.kind === "line").at(-1);
   assert.ok(rightTip.x > 40);
   assert.ok(Math.abs(rightTip.y - (30 + 24)) < 0.01);
+  const fArms = semaphoreArmGeometry(poseFor("F"), 40, 54, 40, 1);
+  const shoulderStart = pngCalls.find((item, index) => item.kind === "move" && pngCalls[index + 1]?.kind === "line" && Math.abs(item.y - 54) < 0.01 && Math.abs(pngCalls[index + 1].y - 54) < 0.01 && pngCalls[index + 1].x !== item.x);
+  assert.ok(shoulderStart);
+  const shoulderEnd = pngCalls[pngCalls.indexOf(shoulderStart) + 1];
+  assert.equal(shoulderStart.x, Math.min(40, fArms.left.x1, fArms.right.x1));
+  assert.equal(shoulderEnd.x, Math.max(40, fArms.left.x1, fArms.right.x1));
 
   const zebra = docFor("/zebra-puzzle/");
   mountZebra(zebra);
@@ -748,4 +754,21 @@ test("semaphore flags stay outside the head and torso on every pose", async () =
   await sema.getElementById("sema-input").dispatchEvent({ type: "input" });
   await sema.getElementById("btn-png").click();
   assert.ok(Number(canvases.at(-1).dataset.labelGap) >= 14);
+
+  const figures = sema.getElementById("sema-stage").querySelectorAll("svg");
+  assert.ok(figures.length >= 38);
+  for (const svg of figures) {
+    const arms = svg.querySelectorAll("line").filter((line) => line.getAttribute("data-dir"));
+    const shoulder = svg.querySelectorAll("line").find((line) => line.getAttribute("data-shoulder") === "1");
+    assert.ok(shoulder);
+    assert.equal(Number(shoulder.getAttribute("y1")), 52);
+    assert.equal(Number(shoulder.getAttribute("y2")), 52);
+    const starts = [70, ...arms.map((line) => Number(line.getAttribute("x1")))];
+    assert.equal(Number(shoulder.getAttribute("x1")), Math.min(...starts));
+    assert.equal(Number(shoulder.getAttribute("x2")), Math.max(...starts));
+    for (const arm of arms) {
+      const x1 = Number(arm.getAttribute("x1"));
+      assert.ok(x1 >= Number(shoulder.getAttribute("x1")) - 1e-6 && x1 <= Number(shoulder.getAttribute("x2")) + 1e-6);
+    }
+  }
 });
