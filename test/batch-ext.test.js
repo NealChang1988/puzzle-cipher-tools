@@ -5,14 +5,16 @@ import { join } from "node:path";
 import test from "node:test";
 import { build, loadConfig } from "../scripts/build.js";
 import { decodeBook, encodeBook, DEFAULT_BOOK } from "../src/lib/book-cipher.js";
-import { keywordAlphabet, wheelTransform } from "../src/lib/cipher-wheel.js";
+import { innerAlphabet, keywordAlphabet, wheelTransform } from "../src/lib/cipher-wheel.js";
 import { signsToSyllables, syllablesToSigns } from "../src/lib/cuneiform.js";
 import { DEFAULT_CAGES, solveMathCage } from "../src/lib/math-cage.js";
 import { DEFAULT_HEART, cluesFromGrid, formatClues, uniquenessOf } from "../src/lib/nonogram-maker.js";
 import { nonogramPuzzlePdf, zebraPuzzlePdf } from "../src/lib/print-pdf.js";
 import { scytaleDecode, scytaleEncode, scytaleTryAll } from "../src/lib/scytale.js";
 import { poseFor, semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
-import { drawSemaphoreFigure } from "../src/client/semaphore-page.js";
+import { drawSemaphoreFigure, semaphoreVector } from "../src/client/semaphore-page.js";
+import { paintCipherWheel } from "../src/client/cipher-wheel-page.js";
+import { paintNonogramCanvas } from "../src/client/nonogram-maker-page.js";
 import { DEFAULT_PUZZLE, solveZebra } from "../src/lib/zebra.js";
 import { renderSite, sitemapXml } from "../src/render.js";
 import { mount as mountBook } from "../src/client/book-cipher-page.js";
@@ -434,4 +436,168 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   assert.ok(calls.includes("arc"));
   assert.ok(calls.filter((item) => item === "flag").length >= 4);
   assert.ok(calls.filter((item) => item === "line").length >= 2);
+});
+
+function keepCanvases(doc) {
+  const made = [];
+  const orig = doc.createElement.bind(doc);
+  doc.createElement = (tag) => {
+    const el = orig(tag);
+    if (String(tag).toLowerCase() === "canvas") made.push(el);
+    return el;
+  };
+  return made;
+}
+
+async function downloadedText() {
+  const blobs = [];
+  globalThis.URL.createObjectURL = (blob) => {
+    blobs.push(blob);
+    return "blob:test";
+  };
+  return blobs;
+}
+
+test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG, book spelling", async () => {
+  const dirs = ["down", "down-left", "left", "up-left", "up", "up-right", "right", "down-right"];
+  const right = semaphoreVector("right");
+  assert.ok(right.x > 0.99);
+  assert.ok(Math.abs(right.y) < 0.01);
+  assert.equal(semaphoreVector("down").angle, 90);
+  assert.ok(semaphoreVector("left").x < -0.99);
+  assert.ok(semaphoreVector("up").y < -0.99);
+  for (const dir of dirs) {
+    const vec = semaphoreVector(dir);
+    assert.ok(Math.abs(Math.hypot(vec.x, vec.y) - 1) < 1e-9, dir);
+  }
+
+  const sema = docFor("/semaphore-flag/");
+  mountSema(sema);
+  sema.getElementById("sema-input").value = "F";
+  await sema.getElementById("sema-input").dispatchEvent({ type: "input" });
+  const svg = sema.getElementById("sema-stage").querySelector("svg");
+  const arms = svg.querySelectorAll("line").filter((line) => line.getAttribute("data-dir"));
+  const rightArm = arms.find((line) => line.getAttribute("data-dir") === "right");
+  assert.ok(rightArm);
+  assert.equal(Number(rightArm.getAttribute("y1")), Number(rightArm.getAttribute("y2")));
+  assert.ok(Number(rightArm.getAttribute("x2")) > Number(rightArm.getAttribute("x1")));
+  const pngCalls = [];
+  drawSemaphoreFigure(
+    {
+      save() {},
+      restore() {},
+      beginPath() {},
+      arc() {},
+      fill() {},
+      stroke() {},
+      moveTo(x, y) {
+        pngCalls.push({ x, y, kind: "move" });
+      },
+      lineTo(x, y) {
+        pngCalls.push({ x, y, kind: "line" });
+      },
+      fillRect() {},
+    },
+    poseFor("F"),
+    40,
+    30,
+    1,
+  );
+  const rightTip = pngCalls.filter((item) => item.kind === "line").at(-1);
+  assert.ok(rightTip.x > 40);
+  assert.ok(Math.abs(rightTip.y - (30 + 18)) < 0.01);
+
+  const zebra = docFor("/zebra-puzzle/");
+  mountZebra(zebra);
+  assert.equal(zebra.getElementById("btn-pdf").disabled, false);
+  const blobs = await downloadedText();
+  await zebra.getElementById("btn-pdf").click();
+  const defaultPdf = await blobs.at(-1).text();
+  assert.match(defaultPdf, /Blair lives in house 2/);
+  assert.match(defaultPdf, / re S/);
+  assert.match(defaultPdf, /blank logic grid/);
+  assert.equal(defaultPdf.includes("Alex / Tea / Cat"), false);
+  zebra.getElementById("zebra-size").value = "custom";
+  await zebra.getElementById("zebra-size").dispatchEvent({ type: "change" });
+  const custom = zebra.getElementById("zebra-custom");
+  custom.value = "Name: Amy, Bea, Cy\nDrink: Tea, Coffee, Juice\nPet: Cat, Dog, Fish\nAmy at 1\nAmy at 2\nTea at 1\nCat at 1";
+  await custom.dispatchEvent({ type: "input" });
+  assert.match(zebra.getElementById("zebra-status").textContent, /No solution/);
+  assert.equal(zebra.getElementById("btn-pdf").disabled, true);
+  assert.equal(zebra.getElementById("btn-copy").disabled, true);
+  custom.value = "Name: Amy, Bea, Cy\nDrink: Tea, Coffee, Juice\nPet: Cat, Dog, Fish\nBea at 2\nTea at 1\nCoffee same Dog\nCy same Fish\nCat at 1";
+  await custom.dispatchEvent({ type: "input" });
+  assert.equal(zebra.getElementById("btn-pdf").disabled, false);
+  await zebra.getElementById("btn-pdf").click();
+  const customPdf = await blobs.at(-1).text();
+  assert.match(customPdf, /Amy/);
+  assert.match(customPdf, /Bea at 2/);
+  assert.equal(customPdf.includes("Blair lives in house 2"), false);
+  assert.match(customPdf, / re S/);
+
+  const maker = docFor("/nonogram-maker/");
+  mountMaker(maker);
+  const makerCanvases = keepCanvases(maker);
+  await maker.getElementById("btn-png").click();
+  const puzzlePng = makerCanvases.at(-1);
+  const texts = puzzlePng.draws.filter((item) => item.op === "fillText").map((item) => item.text);
+  assert.ok(texts.includes("5"));
+  assert.ok(texts.includes("1 1"));
+  assert.ok(texts.includes("4"));
+  assert.equal(puzzlePng.dataset.answerCells, "0");
+  assert.equal(
+    puzzlePng.draws.some((item) => item.op === "fillRect" && item.fill === "#1c1915"),
+    false,
+  );
+  assert.ok(puzzlePng.draws.filter((item) => item.op === "strokeRect").length >= 25);
+  const left = Number(puzzlePng.dataset.clueLeft);
+  const top = Number(puzzlePng.dataset.clueTop);
+  assert.ok(puzzlePng.draws.some((item) => item.op === "fillText" && item.x < left));
+  assert.ok(puzzlePng.draws.some((item) => item.op === "fillText" && item.y < top));
+  const scratch = maker.createElement("canvas");
+  paintNonogramCanvas(scratch, scratch.getContext("2d"), DEFAULT_HEART, false);
+  assert.ok(scratch.draws.some((item) => item.op === "fillText" && item.text === "2"));
+
+  const wheel = docFor("/cipher-wheel/");
+  mountWheel(wheel);
+  wheel.getElementById("wheel-shift").value = "3";
+  wheel.getElementById("wheel-keyword").value = "ZEBRA";
+  await wheel.getElementById("wheel-shift").dispatchEvent({ type: "input" });
+  const wheelCanvases = keepCanvases(wheel);
+  await wheel.getElementById("btn-png").click();
+  const wheelPng = wheelCanvases.at(-1);
+  assert.equal(wheelPng.dataset.wheelInner, innerAlphabet(3, "ZEBRA"));
+  assert.ok(wheelPng.draws.filter((item) => item.op === "arc").length >= 3);
+  const wheelLetters = wheelPng.draws.filter((item) => item.op === "fillText").map((item) => item.text);
+  assert.ok(wheelLetters.includes("A"));
+  assert.ok(wheelLetters.includes(innerAlphabet(3, "ZEBRA").charAt(0)));
+  assert.ok(wheelPng.draws.filter((item) => item.op === "lineTo").length >= 26);
+  const wheelScratch = wheel.createElement("canvas");
+  paintCipherWheel(wheelScratch, wheelScratch.getContext("2d"), 0, "");
+  assert.equal(wheelScratch.dataset.wheelLetters, "52");
+
+  const spelled = encodeBook("HELP ME", DEFAULT_BOOK, { spell: true });
+  assert.equal(spelled.output, "[1:1:2 1:1:3 2:3:2 2:1:1] [3:2:1 1:1:3]");
+  assert.equal(decodeBook(spelled.output, DEFAULT_BOOK).output, "HELP ME");
+  const mixed = encodeBook("The HELP meets", DEFAULT_BOOK, { spell: true });
+  assert.equal(decodeBook(mixed.output, DEFAULT_BOOK).output, "The HELP meets");
+  const whole = encodeBook("HELP ME", DEFAULT_BOOK, { spell: true, numbering: "whole" });
+  assert.match(whole.output, /\[\d+:\d+/);
+  assert.equal(whole.output.includes("1:1:2"), false);
+  assert.equal(decodeBook(whole.output, DEFAULT_BOOK, { numbering: "whole" }).output, "HELP ME");
+  const wholeMixed = encodeBook("The HELP meets", DEFAULT_BOOK, { spell: true, numbering: "whole" });
+  assert.equal(decodeBook(wholeMixed.output, DEFAULT_BOOK, { numbering: "whole" }).output, "The HELP meets");
+
+  const book = docFor("/book-cipher/");
+  mountBook(book);
+  book.getElementById("book-spell").checked = true;
+  book.getElementById("book-message").value = "HELP ME";
+  await book.getElementById("book-message").dispatchEvent({ type: "input" });
+  const encoded = book.getElementById("book-output").value;
+  assert.equal(encoded, spelled.output);
+  await book.getElementById("mode-decode").click();
+  book.getElementById("book-message").value = encoded;
+  await book.getElementById("book-message").dispatchEvent({ type: "input" });
+  assert.equal(book.getElementById("book-output").value, "HELP ME");
+  assert.equal(book.getElementById("book-status").textContent.includes("out of range"), false);
 });

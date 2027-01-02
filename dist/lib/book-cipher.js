@@ -79,7 +79,7 @@ export function encodeBook(message, text, options = {}) {
             break;
           }
           const pos = pick.raw.toLowerCase().indexOf(letter) + 1;
-          letters.push(`${pick.line}:${pick.word}:${pos}`);
+          letters.push(numbering === "whole" ? `${pick.n}:${pos}` : `${pick.line}:${pick.word}:${pos}`);
         }
         if (okSpell && letters.length) {
           out.push(`[${letters.join(" ")}]`);
@@ -107,13 +107,31 @@ export function encodeBook(message, text, options = {}) {
   };
 }
 
+function letterAt(book, token) {
+  const three = String(token || "").match(/^(\d+):(\d+):(\d+)$/);
+  if (three) {
+    const line = Number(three[1]);
+    const word = Number(three[2]);
+    const letter = Number(three[3]);
+    const entry = book.entries.find((item) => item.line === line && item.word === word);
+    if (!entry || letter < 1 || letter > entry.raw.length) return "";
+    return entry.raw.charAt(letter - 1).toUpperCase();
+  }
+  const two = String(token || "").match(/^(\d+):(\d+)$/);
+  if (!two) return "";
+  const entry = book.entries.find((item) => item.n === Number(two[1]));
+  const letter = Number(two[2]);
+  if (!entry || letter < 1 || letter > entry.raw.length) return "";
+  return entry.raw.charAt(letter - 1).toUpperCase();
+}
+
 export function decodeBook(cipher, text, options = {}) {
   const numbering = options.numbering === "whole" ? "whole" : "line";
   const book = indexBook(text);
   if (!book.wordCount) return { ok: false, error: "Paste a shared text with at least one word." };
   const raw = String(cipher || "").trim();
   if (!raw) return { ok: false, error: "Type the encoded numbers." };
-  const parts = raw.split(/\s+/).filter(Boolean);
+  const parts = raw.match(/\[[^\]]*\]|\S+/g) || [];
   const words = [];
   const bad = [];
   for (let i = 0; i < parts.length; i++) {
@@ -123,21 +141,13 @@ export function decodeBook(cipher, text, options = {}) {
       let spelled = "";
       let failed = false;
       for (let k = 0; k < inner.length; k++) {
-        const m = inner[k].match(/^(\d+):(\d+):(\d+)$/);
-        if (!m) {
-          failed = true;
-          break;
-        }
-        const line = Number(m[1]);
-        const word = Number(m[2]);
-        const letter = Number(m[3]);
-        const entry = book.entries.find((item) => item.line === line && item.word === word);
-        if (!entry || letter < 1 || letter > entry.raw.length) {
+        const letter = letterAt(book, inner[k]);
+        if (!letter) {
           bad.push(inner[k]);
           failed = true;
           break;
         }
-        spelled += entry.raw.charAt(letter - 1);
+        spelled += letter;
       }
       if (failed) continue;
       words.push(spelled);

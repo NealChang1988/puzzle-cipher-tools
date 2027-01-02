@@ -32,6 +32,54 @@ function paintedCount(store, width, height) {
   return n;
 }
 
+export function paintNonogramCanvas(canvas, ctx, rows, answer) {
+  const clues = cluesFromGrid(rows);
+  const w = rows[0].length;
+  const h = rows.length;
+  const rowDepth = Math.max(1, ...clues.rowClues.map((line) => line.length || 1));
+  const colDepth = Math.max(1, ...clues.colClues.map((line) => line.length || 1));
+  const cell = 28;
+  const left = 16 + rowDepth * 16;
+  const top = 16 + colDepth * 16;
+  canvas.width = left + w * cell + 16;
+  canvas.height = top + h * cell + 16;
+  canvas.dataset.clueLeft = String(left);
+  canvas.dataset.clueTop = String(top);
+  canvas.dataset.answerCells = answer ? "1" : "0";
+  ctx.fillStyle = "#fffaf1";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#1c1915";
+  ctx.font = "14px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (let c = 0; c < w; c++) {
+    const line = clues.colClues[c].length ? clues.colClues[c] : [0];
+    for (let i = 0; i < line.length; i++) {
+      const y = top - (line.length - i) * 16 + 8;
+      ctx.fillText(String(line[i]), left + c * cell + cell / 2, y);
+    }
+  }
+  ctx.textAlign = "right";
+  for (let r = 0; r < h; r++) {
+    const line = clues.rowClues[r].length ? clues.rowClues[r] : [0];
+    const text = line.join(" ");
+    ctx.fillText(text, left - 6, top + r * cell + cell / 2);
+  }
+  ctx.textAlign = "left";
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const x = left + c * cell;
+      const y = top + r * cell;
+      if (answer && rows[r].charAt(c) === "#") {
+        ctx.fillStyle = "#1c1915";
+        ctx.fillRect(x, y, cell, cell);
+      }
+      ctx.strokeStyle = "#1c1915";
+      ctx.strokeRect(x, y, cell, cell);
+    }
+  }
+}
+
 export function mount(doc) {
   const widthEl = doc.getElementById("maker-width");
   const heightEl = doc.getElementById("maker-height");
@@ -125,25 +173,9 @@ export function mount(doc) {
   });
   function png(answer) {
     const canvas = doc.createElement("canvas");
-    canvas.width = 320;
-    canvas.height = 320;
     const ctx = canvas.getContext && canvas.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#fffaf1";
-    ctx.fillRect(0, 0, 320, 320);
-    const w = rows[0].length;
-    const h = rows.length;
-    const cell = 240 / Math.max(w, h);
-    for (let r = 0; r < h; r++) {
-      for (let c = 0; c < w; c++) {
-        ctx.strokeStyle = "#1c1915";
-        ctx.strokeRect(20 + c * cell, 20 + r * cell, cell, cell);
-        if (answer && rows[r].charAt(c) === "#") {
-          ctx.fillStyle = "#1c1915";
-          ctx.fillRect(20 + c * cell, 20 + r * cell, cell, cell);
-        }
-      }
-    }
+    paintNonogramCanvas(canvas, ctx, rows, answer);
     canvasPng(doc, canvas, answer ? "nonogram-answer.png" : "nonogram-puzzle.png");
   }
   doc.getElementById("btn-png")?.addEventListener("click", () => png(false));

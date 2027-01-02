@@ -12,31 +12,69 @@ const ANGLES = {
   "down-right": 45,
 };
 
+export function semaphoreAngle(dir) {
+  return Object.prototype.hasOwnProperty.call(ANGLES, dir) ? ANGLES[dir] : 90;
+}
+
+export function semaphoreVector(dir) {
+  const rad = (semaphoreAngle(dir) * Math.PI) / 180;
+  return { x: Math.cos(rad), y: Math.sin(rad), angle: semaphoreAngle(dir) };
+}
+
+function node(doc, name) {
+  return doc.createElementNS ? doc.createElementNS("http://www.w3.org/2000/svg", name) : doc.createElement(name);
+}
+
 function svgPose(doc, pose, label) {
-  const svg = doc.createElementNS ? doc.createElementNS("http://www.w3.org/2000/svg", "svg") : doc.createElement("svg");
-  svg.setAttribute("viewBox", "0 0 80 90");
-  svg.setAttribute("width", "80");
+  const svg = node(doc, "svg");
+  svg.setAttribute("viewBox", "0 0 108 100");
+  svg.setAttribute("width", "96");
   svg.setAttribute("height", "90");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", label);
-  const body = doc.createElementNS ? doc.createElementNS("http://www.w3.org/2000/svg", "circle") : doc.createElement("circle");
-  body.setAttribute("cx", "40");
-  body.setAttribute("cy", "22");
+  const body = node(doc, "circle");
+  body.setAttribute("cx", "54");
+  body.setAttribute("cy", "20");
   body.setAttribute("r", "8");
   svg.append(body);
-  function arm(dir, originX) {
-    const rad = ((ANGLES[dir] || 90) * Math.PI) / 180;
-    const x2 = originX + Math.cos(rad) * 22;
-    const y2 = 40 + Math.sin(rad) * 22;
-    const line = doc.createElementNS ? doc.createElementNS("http://www.w3.org/2000/svg", "line") : doc.createElement("line");
+  const torso = node(doc, "line");
+  torso.setAttribute("x1", "54");
+  torso.setAttribute("y1", "28");
+  torso.setAttribute("x2", "54");
+  torso.setAttribute("y2", "40");
+  svg.append(torso);
+  function arm(dir, originX, flagA, flagB) {
+    const vec = semaphoreVector(dir);
+    const x2 = originX + vec.x * 24;
+    const y2 = 40 + vec.y * 24;
+    const line = node(doc, "line");
     line.setAttribute("x1", String(originX));
     line.setAttribute("y1", "40");
     line.setAttribute("x2", String(x2));
     line.setAttribute("y2", String(y2));
+    line.setAttribute("data-dir", dir);
     svg.append(line);
+    const px = -vec.y;
+    const py = vec.x;
+    const tipX = x2 + vec.x * 2;
+    const tipY = y2 + vec.y * 2;
+    function half(sign, color) {
+      const rect = node(doc, "rect");
+      const cx = tipX + px * sign * 3.2;
+      const cy = tipY + py * sign * 3.2;
+      rect.setAttribute("x", String(cx - 5));
+      rect.setAttribute("y", String(cy - 3.2));
+      rect.setAttribute("width", "10");
+      rect.setAttribute("height", "6.4");
+      rect.setAttribute("fill", color);
+      rect.setAttribute("data-dir", dir);
+      svg.append(rect);
+    }
+    half(-1, flagA);
+    half(1, flagB);
   }
-  arm(pose.left, 32);
-  arm(pose.right, 48);
+  arm(pose.left, 46, "#c1121f", "#f4d35e");
+  arm(pose.right, 62, "#f4d35e", "#c1121f");
   return svg;
 }
 
@@ -51,9 +89,9 @@ export function drawSemaphoreFigure(ctx, pose, x, y, scale) {
   ctx.fill();
   ctx.stroke();
   function arm(dir, originX, flagA, flagB) {
-    const rad = ((ANGLES[dir] || 90) * Math.PI) / 180;
-    const x2 = originX + Math.cos(rad) * 28 * s;
-    const y2 = y + 18 * s + Math.sin(rad) * 28 * s;
+    const vec = semaphoreVector(dir);
+    const x2 = originX + vec.x * 28 * s;
+    const y2 = y + 18 * s + vec.y * 28 * s;
     ctx.beginPath();
     ctx.moveTo(originX, y + 18 * s);
     ctx.lineTo(x2, y2);

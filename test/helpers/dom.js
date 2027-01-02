@@ -127,6 +127,7 @@ export function createElement(tag) {
     el.focused = true;
   };
   if (el.tagName === "canvas") {
+    el.draws = [];
     const ctx = {
       font: "",
       fillStyle: "",
@@ -136,15 +137,37 @@ export function createElement(tag) {
       lineWidth: 1,
       lineCap: "butt",
       measureText(text) {
-        return { width: [...String(text)].length * 24 };
+        return { width: [...String(text)].length * 8 };
       },
-      fillRect() {},
-      fillText() {},
-      beginPath() {},
-      moveTo() {},
-      lineTo() {},
-      stroke() {},
-      strokeRect() {},
+      fillRect(x, y, w, h) {
+        el.draws.push({ op: "fillRect", x, y, w, h, fill: ctx.fillStyle });
+      },
+      fillText(text, x, y) {
+        el.draws.push({ op: "fillText", text: String(text), x, y });
+      },
+      beginPath() {
+        el.draws.push({ op: "beginPath" });
+      },
+      moveTo(x, y) {
+        el.draws.push({ op: "moveTo", x, y });
+      },
+      lineTo(x, y) {
+        el.draws.push({ op: "lineTo", x, y });
+      },
+      stroke() {
+        el.draws.push({ op: "stroke" });
+      },
+      strokeRect(x, y, w, h) {
+        el.draws.push({ op: "strokeRect", x, y, w, h });
+      },
+      arc(x, y, r) {
+        el.draws.push({ op: "arc", x, y, r });
+      },
+      fill() {
+        el.draws.push({ op: "fill" });
+      },
+      save() {},
+      restore() {},
       canvas: el,
     };
     el.getContext = () => ctx;

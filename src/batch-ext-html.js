@@ -174,7 +174,7 @@ ${example(
 ${mistakes([
   "A Yes mark is a claim that two items share a house. If you tick the wrong pair, Check marks reports the clash. Clear the cell or press Undo.",
   "Solve looks for a unique arrangement. If two full arrangements fit, the page says Multiple solutions and shows two of them. If the clues fight, it says No solution.",
-  "Download blank puzzle PDF prints the clues and empty houses only. The answer stays on the separate answer PDF.",
+  "Download blank puzzle PDF prints the current clues and a blank logic grid only. The answer stays on the separate answer PDF.",
   "Build your own needs one item per house in every category. A short list or a clue that names an unknown item shows an error instead of a silent skip.",
 ])}
 ${uses([
@@ -191,7 +191,7 @@ ${extra([
 ${qa([
   ["How do the grid cells work?", "Each cell starts blank. The first tap marks No, the second marks Yes, and the third clears it. Yes also marks the rest of that row and column as No."],
   ["What does Solve report?", "Solve reports a unique house list, Multiple solutions with two examples, or No solution when the clues contradict."],
-  ["Does the puzzle PDF include the answer?", "No. Download blank puzzle PDF has clues and empty houses only. Use Download answer PDF for the solution."],
+  ["Does the puzzle PDF include the answer?", "No. Download blank puzzle PDF has the current clues and a blank logic grid only. Use Download answer PDF for the solution."],
 ])}
 `;
 }

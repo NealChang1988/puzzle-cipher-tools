@@ -186,6 +186,7 @@ export function mount(doc) {
   function fail(message) {
     status.textContent = message;
     show("", false);
+    setDisabled(doc, ["btn-pdf"], true);
     if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   }
 
@@ -210,6 +211,7 @@ export function mount(doc) {
     paintGrid();
     status.textContent = "";
     show("", false);
+    setDisabled(doc, ["btn-pdf"], false);
   }
 
   sizeEl.addEventListener("change", () => {
@@ -257,7 +259,12 @@ export function mount(doc) {
     if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   });
   doc.getElementById("btn-pdf")?.addEventListener("click", () => {
-    downloadPdf(doc, "zebra-puzzle.pdf", zebraPuzzlePdf(puzzle));
+    const got = currentPuzzle();
+    if (got.error) {
+      fail(got.error);
+      return;
+    }
+    downloadPdf(doc, "zebra-puzzle.pdf", zebraPuzzlePdf(got.puzzle));
     status.textContent = "Downloaded a blank puzzle PDF with no answer.";
   });
   doc.getElementById("btn-answer-pdf")?.addEventListener("click", () => {
@@ -289,6 +296,7 @@ export function mount(doc) {
     }
     paintGrid();
     show("", false);
+    setDisabled(doc, ["btn-pdf"], false);
     status.textContent = "Cleared the marks.";
   });
   if (pageCleared(doc)) {
@@ -298,6 +306,7 @@ export function mount(doc) {
     paintClues();
     paintGrid();
     show("", false);
+    setDisabled(doc, ["btn-pdf"], false);
     status.textContent = "";
   } else {
     if (custom && customDraft) custom.value = customDraft;

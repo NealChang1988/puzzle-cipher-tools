@@ -19,15 +19,60 @@ export function textPdf(title, lines) {
   return buildPdf([{ width: 612, height: 792, stream: stream.join("\n") }]);
 }
 
-export function zebraPuzzlePdf(puzzle) {
-  const lines = [`Houses: ${puzzle.houses}`, "Clues:"];
-  for (let i = 0; i < puzzle.clues.length; i++) lines.push(`${i + 1}. ${puzzle.clues[i].text}`);
-  lines.push("");
-  lines.push("Fill the grid. This sheet has no answer.");
+function pdfItems(puzzle) {
+  const names = [];
   for (let c = 0; c < puzzle.categories.length; c++) {
-    lines.push(`${puzzle.categories[c].name}: ${puzzle.categories[c].items.join(", ")}`);
+    for (let i = 0; i < puzzle.categories[c].items.length; i++) names.push(puzzle.categories[c].items[i]);
   }
-  return textPdf("Zebra Puzzle", lines);
+  return names;
+}
+
+export function zebraPuzzlePdf(puzzle) {
+  const clues = [line(48, 760, "Zebra Puzzle", 18), line(48, 736, `Houses: ${puzzle.houses}`, 12), line(48, 718, "Clues:", 12)];
+  let y = 702;
+  for (let i = 0; i < puzzle.clues.length; i++) {
+    clues.push(line(48, y, `${i + 1}. ${puzzle.clues[i].text}`, 11));
+    y -= 14;
+  }
+  y -= 6;
+  for (let c = 0; c < puzzle.categories.length; c++) {
+    clues.push(line(48, y, `${puzzle.categories[c].name}: ${puzzle.categories[c].items.join(", ")}`, 11));
+    y -= 14;
+  }
+  clues.push(line(48, Math.max(48, y - 8), "Fill the blank logic grid on the next page. This sheet has no answer.", 11));
+
+  const names = pdfItems(puzzle);
+  const n = names.length;
+  const cell = Math.max(18, Math.min(28, Math.floor(500 / (n + 1))));
+  const left = 56;
+  const gridTop = 700;
+  const grid = [
+    line(48, 760, "Zebra Puzzle blank logic grid", 18),
+    line(48, 736, "Empty cells only. This sheet has no answer.", 11),
+    "0.6 w",
+  ];
+  for (let i = 0; i <= n; i++) {
+    const x = left + i * cell;
+    grid.push(`${x} ${gridTop} m ${x} ${gridTop - n * cell} l S`);
+    const gy = gridTop - i * cell;
+    grid.push(`${left} ${gy} m ${left + n * cell} ${gy} l S`);
+  }
+  for (let c = 0; c < n; c++) {
+    grid.push(line(left + (c + 1) * cell + 2, gridTop + 6, names[c].slice(0, 8), 7));
+  }
+  for (let r = 0; r < n; r++) {
+    grid.push(line(left + 2, gridTop - (r + 1) * cell + Math.max(4, cell / 3), names[r].slice(0, 8), 7));
+    for (let c = 0; c < n; c++) {
+      if (c <= r) continue;
+      const x = left + (c + 1) * cell;
+      const cy = gridTop - (r + 1) * cell;
+      grid.push(`${x + 1.5} ${cy + 1.5} ${cell - 3} ${cell - 3} re S`);
+    }
+  }
+  return buildPdf([
+    { width: 612, height: 792, stream: clues.join("\n") },
+    { width: 612, height: 792, stream: grid.join("\n") },
+  ]);
 }
 
 export function zebraAnswerPdf(puzzle, text) {
