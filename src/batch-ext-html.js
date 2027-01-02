@@ -63,6 +63,8 @@ ${WHERE}
       <label for="scytale-cols">Letters per row <input id="scytale-cols" type="number" min="2" max="20" value="4"></label>
       <label for="scytale-pad">Pad letter <input id="scytale-pad" type="text" maxlength="1" value="X"></label>
     </div>
+    <p id="scytale-note" class="note" role="status"></p>
+    <p id="scytale-status" class="status" role="status"></p>
     <div id="scytale-grid" class="letter-grid-wrap" aria-live="polite"></div>
     <p class="hint">The grid writes the message row by row. Encode reads it column by column. Playback walks those steps in order.</p>
     <div class="actions">
@@ -73,8 +75,6 @@ ${WHERE}
       ${button("btn-copy", "Copy result", "copy", "primary")}
       ${button("btn-clear", "Clear and start over", "clear")}
     </div>
-    <p id="scytale-note" class="note" role="status"></p>
-    <p id="scytale-status" class="status" role="status"></p>
     <div id="scytale-all" class="results" hidden></div>
     <p class="limits">Up to 1,000 characters. Letters per row run from 2 to 20. Your settings are saved on this device.</p>
   </section>
@@ -521,6 +521,7 @@ ${WHERE}
     <div id="cage-grid" class="cage-board" role="grid" aria-label="Math cage grid"></div>
     <p class="hint">Select adjacent cells, set a target and an operation, then add the cage. Minus and divide use two cells. Repeats are allowed inside a cage when the row and column rules still hold.</p>
     <ul id="cage-list" class="clue-list"></ul>
+    <p id="cage-status" class="status" role="status"></p>
     <div class="actions">
       ${button("btn-add-cage", "Add cage", "check")}
       ${button("btn-del-cage", "Delete cage", "clear")}
@@ -530,7 +531,6 @@ ${WHERE}
       ${button("btn-copy", "Copy result", "copy")}
       ${button("btn-clear", "Clear and start over", "clear")}
     </div>
-    <p id="cage-status" class="status" role="status"></p>
     <pre id="cage-output" class="result-block"></pre>
     <p class="limits">Grids run from 3 by 3 to 7 by 7. Your settings are saved on this device. Default cages: ${esc(labels)}.</p>
   </section>
@@ -596,6 +596,7 @@ ${WHERE}
     <div id="maker-grid" class="maker-board" role="grid" aria-label="Drawing grid"></div>
     <p id="maker-clues" class="note">Row clues ${esc(formatClues(clues.rowClues))}. Column clues ${esc(formatClues(clues.colClues))}.</p>
     <p id="maker-unique" class="status" role="status"></p>
+    <p id="maker-status" class="status" role="status"></p>
     <div class="actions">
       ${button("btn-example", "Load example", "pencil")}
       ${button("btn-pdf", "Download puzzle PDF", "download")}
@@ -606,7 +607,6 @@ ${WHERE}
       ${button("btn-copy", "Copy result", "copy", "primary")}
       ${button("btn-clear", "Clear and start over", "clear")}
     </div>
-    <p id="maker-status" class="status" role="status"></p>
     <p class="limits">Width and height run from 5 to 15. Your settings are saved on this device. Puzzle downloads never include the answer. Print is the puzzle only.</p>
   </section>
 </div>

@@ -69,6 +69,7 @@
     <div id="cage-grid" class="cage-board" role="grid" aria-label="Math cage grid"></div>
     <p class="hint">Select adjacent cells, set a target and an operation, then add the cage. Minus and divide use two cells. Repeats are allowed inside a cage when the row and column rules still hold.</p>
     <ul id="cage-list" class="clue-list"></ul>
+    <p id="cage-status" class="status" role="status"></p>
     <section class="take-puzzle"><h2>Take it with you</h2><div class="actions">
       <button type="button" class="btn" id="btn-add-cage"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7.5"></path></svg><span class="btn-label">Add cage</span></button>
       <button type="button" class="btn" id="btn-del-cage"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12"></path><path d="M9 7V5h6v2"></path><path d="M8 7l1 13h6l1-13"></path></svg><span class="btn-label">Delete cage</span></button>
@@ -84,7 +85,6 @@
 <button type="button" class="btn" id="share-copy-tool"><span class="btn-label">Copy tool URL</span></button>
 <button type="button" class="btn" id="share-native" hidden><span class="btn-label">Share</span></button>
 </div><p id="recommend-status" class="status" role="status"></p></section>
-    <p id="cage-status" class="status" role="status"></p>
     <pre id="cage-output" class="result-block"></pre>
     <p class="limits">Grids run from 3 by 3 to 7 by 7. Your settings are saved on this device. Default cages: R1C1+R2C1=3+, R1C2+R1C3=6×, R1C4+R2C4+R3C4=24×, R2C2+R3C2=5+, R2C3=4, R3C1+R4C1=7+, R3C3+R4C3+R4C4=2×, R4C2=3.</p>
   </section>

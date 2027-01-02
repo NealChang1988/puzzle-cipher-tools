@@ -79,6 +79,8 @@
       <label for="scytale-cols">Letters per row <input id="scytale-cols" type="number" min="2" max="20" value="4"></label>
       <label for="scytale-pad">Pad letter <input id="scytale-pad" type="text" maxlength="1" value="X"></label>
     </div>
+    <p id="scytale-note" class="note" role="status"></p>
+    <p id="scytale-status" class="status" role="status"></p>
     <div id="scytale-grid" class="letter-grid-wrap" aria-live="polite"></div>
     <p class="hint">The grid writes the message row by row. Encode reads it column by column. Playback walks those steps in order.</p>
     <section class="take-puzzle"><h2>Take it with you</h2><div class="actions">
@@ -95,8 +97,6 @@
 <button type="button" class="btn" id="share-copy-tool"><span class="btn-label">Copy tool URL</span></button>
 <button type="button" class="btn" id="share-native" hidden><span class="btn-label">Share</span></button>
 </div><p id="recommend-status" class="status" role="status"></p></section>
-    <p id="scytale-note" class="note" role="status"></p>
-    <p id="scytale-status" class="status" role="status"></p>
     <div id="scytale-all" class="results" hidden></div>
     <p class="limits">Up to 1,000 characters. Letters per row run from 2 to 20. Your settings are saved on this device.</p>
   </section>

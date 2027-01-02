@@ -104,6 +104,7 @@ export function mount(doc) {
     last = "";
     grid.textContent = "";
     setDisabled(doc, EXPORTS, true);
+    if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   }
 
   function paint() {
@@ -141,6 +142,7 @@ export function mount(doc) {
     }
     const uniq = uniquenessOf(rows);
     uniqueEl.textContent = uniq.status === "unique" ? "Unique solution." : uniq.status === "multiple" ? "Multiple solutions." : "No solution";
+    if (uniq.status === "none" && uniqueEl.scrollIntoView) uniqueEl.scrollIntoView({ block: "nearest" });
     last = formatPuzzleText(rows);
     setDisabled(doc, EXPORTS, false);
   }

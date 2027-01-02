@@ -23,6 +23,7 @@ export function mount(doc) {
     status.textContent = message;
     allBox.hidden = true;
     setDisabled(doc, ["btn-copy"], true);
+    if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   }
 
   function paintGrid(rows) {

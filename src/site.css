@@ -788,8 +788,20 @@ input[type="range"] { width: min(100%, 180px); }
   gap: 2px;
   margin: 8px 0;
 }
-.zebra-board { grid-template-columns: repeat(var(--cols, 10), minmax(44px, 1fr)); width: 100%; }
-.zebra-head { font-size: 16px; padding: 6px 4px; overflow-wrap: anywhere; }
+.zebra-board {
+  grid-template-columns: repeat(var(--cols, 10), minmax(72px, max-content));
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.zebra-head {
+  font-size: 16px;
+  padding: 6px 4px;
+  min-width: 72px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
 .zebra-skip { min-height: 44px; background: #f3eee4; }
 .cage-board { grid-template-columns: repeat(var(--cols, 4), 48px); }
 .maker-board { grid-template-columns: repeat(var(--cols, 5), 44px); }

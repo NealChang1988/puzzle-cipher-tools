@@ -458,6 +458,27 @@ async function downloadedText() {
   return blobs;
 }
 
+test("zebra headers stay whole and tool alerts sit above Share this tool", () => {
+  const css = readFileSync(new URL("../src/site.css", import.meta.url), "utf8");
+  assert.match(css, /\.zebra-head\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(css, /\.zebra-head\s*\{[^}]*overflow-wrap:\s*normal/);
+  assert.match(css, /\.zebra-board\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.zebra-board\s*\{[^}]*max-width:\s*100%/);
+  for (const [path, id] of [
+    ["/scytale-cipher/", "scytale-status"],
+    ["/nonogram-maker/", "maker-status"],
+    ["/nonogram-maker/", "maker-unique"],
+    ["/math-cage-solver/", "cage-status"],
+  ]) {
+    const html = byPath[path];
+    const statusAt = html.indexOf(`id="${id}"`);
+    const shareAt = html.indexOf("Share this tool");
+    const actionsAt = html.lastIndexOf('class="actions"');
+    assert.ok(statusAt > 0 && shareAt > statusAt, `${path} ${id}`);
+    assert.ok(actionsAt > statusAt, `${path} ${id} before actions`);
+  }
+});
+
 test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG, book spelling", async () => {
   const dirs = ["down", "down-left", "left", "up-left", "up", "up-right", "right", "down-right"];
   const right = semaphoreVector("right");

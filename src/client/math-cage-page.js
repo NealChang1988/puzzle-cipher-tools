@@ -123,6 +123,7 @@ export function mount(doc) {
     if (err) {
       invalidate();
       status.textContent = err;
+      if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
       return;
     }
     const made = solveMathCage(shown, size, 2);
@@ -131,6 +132,7 @@ export function mount(doc) {
       status.textContent = "No solution.";
       output.textContent = "";
       last = "";
+      if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
     } else {
       status.textContent = made.status === "unique" ? "Unique solution." : "Multiple solutions.";
       output.textContent = made.text;
