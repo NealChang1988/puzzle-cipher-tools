@@ -112,7 +112,7 @@ ${faq([
   ],
   [
     "What if there are many solutions, or none?",
-    "The page says so. Many solutions means the cages do not pin down one grid. No solution means the cages and the known digits disagree.",
+    "The page says so. Many solutions means the cages do not pin down one grid. No solution means the cages and the known digits disagree. A smaller Latin square with arithmetic cages is on the <a href=\"/math-cage-solver/\">Math Cage Solver</a>.",
   ],
   [
     "Does this leave the browser?",

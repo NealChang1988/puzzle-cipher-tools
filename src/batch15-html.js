@@ -90,7 +90,7 @@ ${faq([
   ],
   [
     "Does this leave the browser?",
-    "No. The work stays in your browser. Nothing you type is uploaded.",
+    "No. The work stays in your browser. Nothing you type is uploaded. To turn the same shift on two rings, open the <a href=\"/cipher-wheel/\">Cipher Wheel</a>.",
   ],
 ])}
 ${more("/caesar-cipher/")}`;

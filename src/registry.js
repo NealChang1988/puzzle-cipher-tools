@@ -4,10 +4,10 @@
  */
 export const menuGroups = [
   { label: "Morse", ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
-  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "caesar", "pigpen", "atbash", "rail", "bacon", "polybius", "a1z26"] },
+  { label: "Ciphers", ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "caesar", "wheel", "pigpen", "atbash", "rail", "scytale", "book", "bacon", "polybius", "a1z26"] },
   { label: "Word puzzles", ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "xw-maker", "ws-solver", "crossword", "hangman", "missing", "ladder"] },
-  { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "killer", "maze", "nonogram"] },
-  { label: "Symbols", ids: ["wingdings", "runes", "hiero"] },
+  { label: "Number puzzles", ids: ["sudoku", "printable", "generator", "killer", "math-cage", "maze", "nonogram", "nonogram-maker", "zebra"] },
+  { label: "Symbols", ids: ["wingdings", "runes", "hiero", "semaphore", "cuneiform"] },
 ];
 export const TRADEMARK =
   "Wingdings is a trademark of Microsoft Corporation. This site is not affiliated with or endorsed by Microsoft. No Microsoft font files are used.";
@@ -505,6 +505,111 @@ export const tools = [
     blurb: "Find words with missing letters.",
     script: "/js/missing-letter-page.js",
     og: "/og/missing-letter-word-finder.png",
+  },
+  {
+    id: "scytale",
+    name: "Scytale Cipher",
+    path: "/scytale-cipher/",
+    title: "Scytale Cipher \u2013 Wrap and Unwrap a Message on a Letter Grid",
+    h1: "Scytale Cipher",
+    description:
+      "Scytale cipher: wrap a message on a letter grid, read the columns to encode it, or unwrap it. Spaces come off first. Everything runs in your browser.",
+    lede: "Wrap a message on a letter grid, then read the columns to encode it, or reverse the wrap to decode it.",
+    blurb: "Wrap a message on a letter grid.",
+    script: "/js/scytale-page.js",
+    og: "/og/scytale-cipher.png",
+  },
+  {
+    id: "zebra",
+    name: "Zebra Puzzle",
+    path: "/zebra-puzzle/",
+    title: "Zebra Puzzle \u2013 Play a Grid Logic Puzzle or Build Your Own Clues",
+    h1: "Zebra Puzzle",
+    description:
+      "Zebra puzzle: play a 3 to 5 house logic grid, mark yes and no, or build your own clues. Print a blank sheet with no answer. Everything runs in your browser.",
+    lede: "Play a small logic-grid puzzle, mark yes and no, or build your own clues.",
+    blurb: "Play a logic grid or build your own clues.",
+    script: "/js/zebra-page.js",
+    og: "/og/zebra-puzzle.png",
+  },
+  {
+    id: "semaphore",
+    name: "Semaphore Flag",
+    path: "/semaphore-flag/",
+    title: "Semaphore Flag Translator \u2013 Text to Flags and Flags to Text",
+    h1: "Semaphore Flag",
+    description:
+      "Semaphore flag translator: turn text into flag poses as you see the signaler, or tap the chart to read flags back as text. Everything runs in your browser.",
+    lede: "Turn text into semaphore flag positions, or tap the chart to read flags back as text.",
+    blurb: "Turn text into flag poses and back.",
+    script: "/js/semaphore-page.js",
+    og: "/og/semaphore-flag.png",
+  },
+  {
+    id: "book",
+    name: "Book Cipher",
+    path: "/book-cipher/",
+    title: "Book Cipher \u2013 Encode and Decode Words with a Shared Text",
+    h1: "Book Cipher",
+    description:
+      "Book cipher: encode words as line and word numbers from a shared text, or decode those numbers. The shared text stays on this page. Runs in your browser.",
+    lede: "Encode words as line and word numbers from a shared text, or decode those numbers back into words.",
+    blurb: "Encode words with a shared text.",
+    script: "/js/book-cipher-page.js",
+    og: "/og/book-cipher.png",
+  },
+  {
+    id: "wheel",
+    name: "Cipher Wheel",
+    path: "/cipher-wheel/",
+    title: "Cipher Wheel \u2013 Turn Two Alphabet Rings to Encode a Message",
+    h1: "Cipher Wheel",
+    description:
+      "Cipher wheel: turn two alphabet rings to encode or decode a message. Shift 3 lines inner D up with outer A. Everything runs in your browser.",
+    lede: "Turn the inner alphabet ring, then encode or decode a message with the aligned letters.",
+    blurb: "Turn two alphabet rings to encode a message.",
+    script: "/js/cipher-wheel-page.js",
+    og: "/og/cipher-wheel.png",
+  },
+  {
+    id: "cuneiform",
+    name: "Cuneiform Translator",
+    path: "/cuneiform-translator/",
+    title: "Cuneiform Translator \u2013 Match Syllables to Cuneiform Signs",
+    h1: "Cuneiform Translator",
+    description:
+      "Cuneiform translator: match syllables to Unicode cuneiform signs, or read signs back as syllables. A sign-name lookup, not a translation. Runs in your browser.",
+    lede: "Match syllables to Unicode cuneiform signs, or read signs back as hyphen-separated syllables.",
+    blurb: "Match syllables to cuneiform signs.",
+    script: "/js/cuneiform-page.js",
+    og: "/og/cuneiform-translator.png",
+    cuneiform: true,
+  },
+  {
+    id: "math-cage",
+    name: "Math Cage Solver",
+    path: "/math-cage-solver/",
+    title: "Math Cage Solver \u2013 Solve Number Puzzles with Arithmetic Cages",
+    h1: "Math Cage Solver",
+    description:
+      "Math cage solver: draw arithmetic cages on a 3 to 7 Latin square and find a unique grid, or see if there are many solutions or none. Runs in your browser.",
+    lede: "Draw arithmetic cages on a Latin square, then solve for the unique grid or see why it is not unique.",
+    blurb: "Solve a grid with arithmetic cages.",
+    script: "/js/math-cage-page.js",
+    og: "/og/math-cage-solver.png",
+  },
+  {
+    id: "nonogram-maker",
+    name: "Nonogram Maker",
+    path: "/nonogram-maker/",
+    title: "Nonogram Maker \u2013 Draw a Picture and Create a Puzzle",
+    h1: "Nonogram Maker",
+    description:
+      "Nonogram maker: paint a 5 to 15 picture, read the row and column clues, and download a blank puzzle with no answer. Everything runs in your browser.",
+    lede: "Paint a small picture, read the row and column clues, and download a blank puzzle.",
+    blurb: "Draw a picture and make a nonogram.",
+    script: "/js/nonogram-maker-page.js",
+    og: "/og/nonogram-maker.png",
   },
 ];
 

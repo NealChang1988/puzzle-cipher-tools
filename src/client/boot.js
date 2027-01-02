@@ -62,6 +62,14 @@ export const DEFAULTS = {
   bacon: { "bacon-input": "HELLO" },
   "xw-maker": { "crossword-words": "APPLE", "crossword-size": "15" },
   missing: { "ml-pattern": "A_P_E", "ml-exclude": "", "ml-starts": "", "ml-ends": "" },
+  scytale: { "scytale-input": "ATTACKATDAWN", "scytale-cols": "4", "scytale-pad": "X" },
+  zebra: { "zebra-size": "3" },
+  semaphore: { "sema-input": "HELP ME" },
+  book: { "book-line": true, "book-whole": false, "book-first": true, "book-rotate": false, "book-spell": false },
+  wheel: { "wheel-input": "HELLO WORLD", "wheel-shift": "3", "wheel-keyword": "" },
+  cuneiform: { "cune-input": "a-ba-an" },
+  "math-cage": { "cage-size": "4", "cage-target": "3", "cage-op": "+" },
+  "nonogram-maker": { "maker-width": "5", "maker-height": "5" },
 };
 
 const KICK = {
@@ -103,6 +111,14 @@ const KICK = {
   bacon: ["input:bacon-input"],
   "xw-maker": ["input:crossword-words"],
   missing: ["click:btn-find"],
+  scytale: ["input:scytale-input"],
+  zebra: ["change:zebra-size"],
+  semaphore: ["input:sema-input"],
+  book: ["input:book-message"],
+  wheel: ["input:wheel-input"],
+  cuneiform: ["input:cune-input"],
+  "math-cage": ["click:btn-example"],
+  "nonogram-maker": ["click:btn-example"],
 };
 
 const SAVED_KICK = {
@@ -121,6 +137,10 @@ const SELF_START = new Set(["anagram-gen", "cryptogram", "scramble", "crypto-puz
 const CLEAR_KEEP = {
   "morse-practice": { "practice-wpm": "20" },
   cryptogram: { "crypto-self": true },
+};
+
+const SAVE_OMIT = {
+  book: ["book-text", "book-message", "book-file"],
 };
 
 const HASH_SKIP = new Set([
@@ -178,7 +198,8 @@ function keyFor(id) {
 function fields(doc) {
   const root = doc.querySelector(".tool") || doc.getElementById("tool");
   if (!root?.querySelectorAll) return [];
-  return [...root.querySelectorAll("textarea, input, select")].filter((el) => el.id && el.type !== "file");
+  const omit = SAVE_OMIT[globalThis.document?.body?.dataset?.tool] || [];
+  return [...root.querySelectorAll("textarea, input, select")].filter((el) => el.id && el.type !== "file" && !omit.includes(el.id));
 }
 
 function readFields(doc) {

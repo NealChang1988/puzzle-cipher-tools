@@ -61,7 +61,7 @@ ${WHERE}
       ${button("btn-clear", "Clear", "clear")}
     </div>
     <p id="rail-status" class="status" role="status"></p>
-    <p class="limits">Up to 10,000 characters at a time.</p>
+    <p class="limits">Up to 10,000 characters at a time. A staff wrap that reads columns instead of a zigzag is on the <a href="/scytale-cipher/">Scytale Cipher</a> page.</p>
   </section>
 </div>
 ${howTo([

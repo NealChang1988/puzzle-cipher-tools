@@ -106,7 +106,7 @@ ${faq([
   ],
   [
     "Where is the full translator?",
-    'The <a href="/">Morse Code Translator</a> on the home page has sound, downloads, and the rest of the toolbox.',
+    'The <a href="/">Morse Code Translator</a> on the home page has sound, downloads, and the rest of the toolbox. Flag poses for letters are on the <a href="/semaphore-flag/">Semaphore Flag</a> page.',
   ],
 ])}
 ${more("/morse-code-alphabet-chart/")}`;

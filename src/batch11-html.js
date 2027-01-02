@@ -157,7 +157,7 @@ ${faq([
   ],
   [
     "What kind of signs are these?",
-    "They are Unicode Egyptian Hieroglyphs, in the range U+13000 to U+1342F. A Gardiner sign is a catalog number for one of those hieroglyphs. The page includes a small font so the signs are not empty boxes.",
+    "They are Unicode Egyptian Hieroglyphs, in the range U+13000 to U+1342F. A Gardiner sign is a catalog number for one of those hieroglyphs. The page includes a small font so the signs are not empty boxes. Syllable signs from another ancient script are on the <a href=\"/cuneiform-translator/\">Cuneiform Translator</a>.",
   ],
   [
     "Does this leave the browser?",

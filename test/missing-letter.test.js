@@ -549,7 +549,7 @@ test("the page is English only and uses the shared shell", () => {
   const origin = config.canonicalOrigin.replace(/\/$/, "");
   const expected = [...tools.map((tool) => origin + tool.path), `${origin}/about/`, `${origin}/privacy/`, `${origin}/credits/`];
   assert.deepEqual(locs, expected);
-  assert.equal(locs.length, 41);
+  assert.equal(locs.length, 49);
   assert.equal(locs.filter((loc) => loc.endsWith("/missing-letter-word-finder/")).length, 1);
 });
 
