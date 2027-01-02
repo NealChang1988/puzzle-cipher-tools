@@ -668,6 +668,7 @@ test("semaphore Wikipedia poses, zebra PDF grid lines, and unique letter pairs",
     assert.equal(pairs.has(key), false, letter);
     pairs.add(key);
     assert.equal(letterFromPose(pose.left, pose.right), letter);
+    assert.equal(letterFromPose(pose.right, pose.left), letter);
   }
   assert.equal(pairs.size, 26);
   assert.deepEqual([SEMAPHORE.NUM.left, SEMAPHORE.NUM.right], ["up", "up-right"]);
@@ -678,6 +679,11 @@ test("semaphore Wikipedia poses, zebra PDF grid lines, and unique letter pairs",
   assert.equal(semaphoreToText(digits.steps.map((step) => step.token)).output, "0123456789");
   const help = textToSemaphore("HELP ME");
   assert.equal(semaphoreToText(help.steps.map((step) => step.token)).output, "HELP ME");
+  assert.equal(letterFromPose("left", "down-right"), "S");
+  assert.equal(letterFromPose("down-right", "left"), "S");
+  assert.equal(semaphoreToText(["NUM", "1", "2", "J", "B"]).output, "12B");
+  assert.equal(semaphoreToText(["NUM", "1", "2", "J", "B"]).unknown.length, 0);
+  assert.equal(semaphoreToText(["NUM", "A", "B", "SPACE", "B"]).output, "12 B");
   assert.equal(help.steps.some((step) => step.token === "H" && poseFor("H").left === "down-left"), true);
   const chart = byPath["/semaphore-flag/"];
   assert.match(chart, /<td>H<\/td><td>down-left<\/td><td>left<\/td>/);
@@ -771,4 +777,34 @@ test("semaphore flags stay outside the head and torso on every pose", async () =
       assert.ok(x1 >= Number(shoulder.getAttribute("x1")) - 1e-6 && x1 <= Number(shoulder.getAttribute("x2")) + 1e-6);
     }
   }
+});
+
+test("semaphore decode ignores flag order and reads numeric runs", async () => {
+  const sema = docFor("/semaphore-flag/");
+  mountSema(sema);
+  await sema.getElementById("mode-decode").click();
+  for (let i = 0; i < 2; i++) await sema.getElementById("btn-left-rot").click();
+  for (let i = 0; i < 7; i++) await sema.getElementById("btn-right-rot").click();
+  assert.equal(sema.getElementById("sema-left-label").textContent, "left");
+  assert.equal(sema.getElementById("sema-right-label").textContent, "down-right");
+  await sema.getElementById("btn-append").click();
+  assert.equal(sema.getElementById("sema-output").value, "S");
+  await sema.getElementById("btn-undo").click();
+  for (let i = 0; i < 5; i++) await sema.getElementById("btn-left-rot").click();
+  for (let i = 0; i < 3; i++) await sema.getElementById("btn-right-rot").click();
+  assert.equal(sema.getElementById("sema-left-label").textContent, "down-right");
+  assert.equal(sema.getElementById("sema-right-label").textContent, "left");
+  await sema.getElementById("btn-append").click();
+  assert.equal(sema.getElementById("sema-output").value, "S");
+
+  await sema.getElementById("btn-clear").click();
+  await sema.getElementById("mode-decode").click();
+  const rows = sema.querySelectorAll(".sema-chart tr");
+  for (const label of ["Numbers follow", "1", "2", "Letters follow", "B"]) {
+    const row = rows.find((item) => item.children[0] && item.children[0].textContent === label);
+    assert.ok(row, label);
+    await row.click();
+  }
+  assert.equal(sema.getElementById("sema-output").value, "12B");
+  assert.equal(sema.getElementById("sema-status").textContent, "");
 });

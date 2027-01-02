@@ -47,12 +47,22 @@ export function poseFor(token) {
   return SEMAPHORE[up] || null;
 }
 
+function pairKey(left, right) {
+  return [left, right].slice().sort().join("|");
+}
+
 export function letterFromPose(left, right) {
   const keys = Object.keys(SEMAPHORE);
+  const wanted = pairKey(left, right);
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
     const pose = SEMAPHORE[key];
     if (pose.left === left && pose.right === right) return key;
+  }
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    const pose = SEMAPHORE[key];
+    if (pairKey(pose.left, pose.right) === wanted) return key;
   }
   return "";
 }
@@ -108,6 +118,7 @@ export function semaphoreToText(tokens) {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (token === "SPACE" || token === " ") {
+      numeric = false;
       out += " ";
       continue;
     }
@@ -120,8 +131,9 @@ export function semaphoreToText(tokens) {
       continue;
     }
     if (numeric) {
-      if (token === "K") out += "0";
+      if (token === "K" || token === "0") out += "0";
       else if (token >= "A" && token <= "I") out += String(token.charCodeAt(0) - 64);
+      else if (token >= "1" && token <= "9") out += token;
       else unknown.push({ token, position: i + 1 });
       continue;
     }

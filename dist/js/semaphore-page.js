@@ -268,20 +268,21 @@ export function mount(doc) {
     tokens.pop();
     renderDecode();
   });
-  doc.querySelector(".sema-chart")?.addEventListener("click", (event) => {
-    const row = event.target.closest ? event.target.closest("tr") : event.target.parent;
-    const cell = row && row.children && row.children[0];
-    if (!cell) return;
-    const label = cell.textContent;
-    const found = chartRows().find((item) => item.letter === label);
-    if (!found) return;
-    if (mode !== "decode") setMode("decode");
-    left = found.left;
-    right = found.right;
-    const token = label === "Numbers follow" ? "NUM" : label === "Letters follow" ? "J" : label.length === 1 ? label : label;
-    if (label.length === 1 || label === "Numbers follow" || label === "Letters follow") tokens.push(token === "0" ? "K" : token);
-    renderDecode();
-  });
+  for (const row of doc.querySelectorAll(".sema-chart tr")) {
+    row.addEventListener("click", () => {
+      const cell = row.children && row.children[0];
+      if (!cell) return;
+      const label = cell.textContent;
+      const found = chartRows().find((item) => item.letter === label);
+      if (!found) return;
+      if (mode !== "decode") setMode("decode");
+      left = found.left;
+      right = found.right;
+      const token = label === "Numbers follow" ? "NUM" : label === "Letters follow" ? "J" : label;
+      if (label.length === 1 || label === "Numbers follow" || label === "Letters follow") tokens.push(token === "0" ? "K" : token);
+      renderDecode();
+    });
+  }
   doc.getElementById("btn-example")?.addEventListener("click", () => {
     input.value = "HELP ME";
     tokens = [];
