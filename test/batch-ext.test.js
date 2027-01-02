@@ -12,7 +12,7 @@ import { DEFAULT_HEART, cluesFromGrid, formatClues, uniquenessOf } from "../src/
 import { nonogramPuzzlePdf, zebraPuzzlePdf } from "../src/lib/print-pdf.js";
 import { scytaleDecode, scytaleEncode, scytaleTryAll } from "../src/lib/scytale.js";
 import { SEMAPHORE, letterFromPose, poseFor, semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
-import { drawSemaphoreFigure, semaphoreArmTips, semaphoreVector } from "../src/client/semaphore-page.js";
+import { drawSemaphoreFigure, semaphoreArmGeometry, semaphoreArmTips, semaphoreVector } from "../src/client/semaphore-page.js";
 import { chartRows } from "../src/lib/semaphore.js";
 import { paintCipherWheel } from "../src/client/cipher-wheel-page.js";
 import { paintNonogramCanvas } from "../src/client/nonogram-maker-page.js";
@@ -713,16 +713,39 @@ function flagBoxes(pose) {
   return boxes;
 }
 
-test("semaphore flags stay outside the head and torso on every pose", () => {
+test("semaphore flags stay outside the head and torso on every pose", async () => {
   const rows = chartRows();
   assert.equal(rows.length, 38);
   for (const row of rows) {
     const pose = { left: row.left, right: row.right };
     for (const box of flagBoxes(pose)) {
-      assert.equal(rectHitsCircle(box, 70, 28, 8), false, row.letter + " head");
+      assert.equal(rectHitsCircle(box, 70, 28, 7), false, row.letter + " head");
+      const arms = semaphoreArmGeometry(pose, 70, 52, 42, 1);
+      for (const arm of [arms.left, arms.right]) {
+        const vec = semaphoreVector(arm.dir);
+        const dx = arm.x2 - arm.x1;
+        const dy = arm.y2 - arm.y1;
+        const len = Math.hypot(dx, dy);
+        assert.ok(Math.abs(dx / len - vec.x) < 1e-6, row.letter + " " + arm.dir);
+        assert.ok(Math.abs(dy / len - vec.y) < 1e-6, row.letter + " " + arm.dir);
+        if (arm.dir === "up" || arm.dir === "down") assert.equal(arm.x1, arm.x2, row.letter + " vertical");
+      }
       const torso = { x: 67, y: 36, w: 6, h: 32 };
       const overlap = box.x < torso.x + torso.w && box.x + box.w > torso.x && box.y < torso.y + torso.h && box.y + box.h > torso.y;
       assert.equal(overlap, false, row.letter + " torso");
     }
   }
+  const sema = docFor("/semaphore-flag/");
+  mountSema(sema);
+  const canvases = [];
+  const orig = sema.createElement.bind(sema);
+  sema.createElement = (tag) => {
+    const el = orig(tag);
+    if (String(tag).toLowerCase() === "canvas") canvases.push(el);
+    return el;
+  };
+  sema.getElementById("sema-input").value = "HELP ME ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789";
+  await sema.getElementById("sema-input").dispatchEvent({ type: "input" });
+  await sema.getElementById("btn-png").click();
+  assert.ok(Number(canvases.at(-1).dataset.labelGap) >= 14);
 });

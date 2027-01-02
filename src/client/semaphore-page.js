@@ -25,12 +25,40 @@ function node(doc, name) {
   return doc.createElementNS ? doc.createElementNS("http://www.w3.org/2000/svg", name) : doc.createElement(name);
 }
 
-export function semaphoreArmTips(pose, cx, shoulderY, radius) {
-  function tip(dir) {
-    const vec = semaphoreVector(dir);
-    return { x: cx + vec.x * radius, y: shoulderY + vec.y * radius, dir };
+function armOffset(pose, dir, which, scale) {
+  const other = which === "left" ? pose.right : pose.left;
+  const otherX = semaphoreVector(other).x;
+  if (dir === "up") {
+    if (otherX > 0.2) return -9 * scale;
+    if (otherX < -0.2) return 9 * scale;
+    return which === "left" ? -9 * scale : 9 * scale;
   }
-  return { left: tip(pose.left), right: tip(pose.right) };
+  if (dir === "down") {
+    if (pose.left === "down" && pose.right === "down") return which === "left" ? -5 * scale : 5 * scale;
+    if (otherX > 0.2) return -4 * scale;
+    if (otherX < -0.2) return 4 * scale;
+    return which === "left" ? -4 * scale : 4 * scale;
+  }
+  return which === "left" ? -3 * scale : 3 * scale;
+}
+
+export function semaphoreArmGeometry(pose, cx, shoulderY, radius, scale = 1) {
+  function arm(dir, which) {
+    const vec = semaphoreVector(dir);
+    const x1 = cx + armOffset(pose, dir, which, scale);
+    const x2 = Math.abs(vec.x) < 1e-9 ? x1 : x1 + vec.x * radius;
+    const y2 = Math.abs(vec.y) < 1e-9 ? shoulderY : shoulderY + vec.y * radius;
+    return { dir, x1, y1: shoulderY, x2, y2 };
+  }
+  return { left: arm(pose.left, "left"), right: arm(pose.right, "right") };
+}
+
+export function semaphoreArmTips(pose, cx, shoulderY, radius) {
+  const arms = semaphoreArmGeometry(pose, cx, shoulderY, radius, 1);
+  return {
+    left: { x: arms.left.x2, y: arms.left.y2, dir: arms.left.dir },
+    right: { x: arms.right.x2, y: arms.right.y2, dir: arms.right.dir },
+  };
 }
 
 function svgPose(doc, pose, label) {
@@ -43,7 +71,7 @@ function svgPose(doc, pose, label) {
   const body = node(doc, "circle");
   body.setAttribute("cx", "70");
   body.setAttribute("cy", "28");
-  body.setAttribute("r", "8");
+  body.setAttribute("r", "7");
   svg.append(body);
   const torso = node(doc, "line");
   torso.setAttribute("x1", "70");
@@ -51,20 +79,15 @@ function svgPose(doc, pose, label) {
   torso.setAttribute("x2", "70");
   torso.setAttribute("y2", "68");
   svg.append(torso);
-  const shoulders = node(doc, "line");
-  shoulders.setAttribute("x1", "48");
-  shoulders.setAttribute("y1", "52");
-  shoulders.setAttribute("x2", "92");
-  shoulders.setAttribute("y2", "52");
-  svg.append(shoulders);
-  const tips = semaphoreArmTips(pose, 70, 52, 42);
-  function arm(dir, originX, tip, flagA, flagB) {
+  const arms = semaphoreArmGeometry(pose, 70, 52, 42, 1);
+  function arm(seg, flagA, flagB) {
+    const dir = seg.dir;
     const vec = semaphoreVector(dir);
-    const x2 = tip.x;
-    const y2 = tip.y;
+    const x2 = seg.x2;
+    const y2 = seg.y2;
     const line = node(doc, "line");
-    line.setAttribute("x1", String(originX));
-    line.setAttribute("y1", "52");
+    line.setAttribute("x1", String(seg.x1));
+    line.setAttribute("y1", String(seg.y1));
     line.setAttribute("x2", String(x2));
     line.setAttribute("y2", String(y2));
     line.setAttribute("data-dir", dir);
@@ -88,8 +111,8 @@ function svgPose(doc, pose, label) {
     half(-1, flagA);
     half(1, flagB);
   }
-  arm(pose.left, 48, tips.left, "#c1121f", "#f4d35e");
-  arm(pose.right, 92, tips.right, "#f4d35e", "#c1121f");
+  arm(arms.left, "#c1121f", "#f4d35e");
+  arm(arms.right, "#f4d35e", "#c1121f");
   return svg;
 }
 
@@ -100,23 +123,22 @@ export function drawSemaphoreFigure(ctx, pose, x, y, scale) {
   ctx.fillStyle = "#fffaf1";
   ctx.lineWidth = 3 * s;
   ctx.beginPath();
-  ctx.arc(x, y, 8 * s, 0, Math.PI * 2);
+  ctx.arc(x, y, 7 * s, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   const shoulderY = y + 24 * s;
   ctx.beginPath();
-  ctx.moveTo(x, y + 8 * s);
-  ctx.lineTo(x, shoulderY + 12 * s);
-  ctx.moveTo(x - 22 * s, shoulderY);
-  ctx.lineTo(x + 22 * s, shoulderY);
+  ctx.moveTo(x, y + 7 * s);
+  ctx.lineTo(x, shoulderY + 16 * s);
   ctx.stroke();
-  const tips = semaphoreArmTips(pose, x, shoulderY, 40 * s);
-  function arm(dir, originX, tip, flagA, flagB) {
+  const arms = semaphoreArmGeometry(pose, x, shoulderY, 40 * s, s);
+  function arm(seg, flagA, flagB) {
+    const dir = seg.dir;
     const vec = semaphoreVector(dir);
-    const x2 = tip.x;
-    const y2 = tip.y;
+    const x2 = seg.x2;
+    const y2 = seg.y2;
     ctx.beginPath();
-    ctx.moveTo(originX, shoulderY);
+    ctx.moveTo(seg.x1, seg.y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
     const tipX = x2 + vec.x * 8 * s;
@@ -127,8 +149,8 @@ export function drawSemaphoreFigure(ctx, pose, x, y, scale) {
     ctx.fillRect(tipX - 7 * s, tipY, 14 * s, 7 * s);
     ctx.fillStyle = "#fffaf1";
   }
-  arm(pose.left, x - 22 * s, tips.left, "#c1121f", "#f4d35e");
-  arm(pose.right, x + 22 * s, tips.right, "#f4d35e", "#c1121f");
+  arm(arms.left, "#c1121f", "#f4d35e");
+  arm(arms.right, "#f4d35e", "#c1121f");
   ctx.restore?.();
 }
 
@@ -262,8 +284,10 @@ export function mount(doc) {
     const tile = 200;
     const canvas = doc.createElement("canvas");
     canvas.width = Math.max(640, cols * tile);
-    canvas.height = 80 + rows * 160;
+    const rowH = 196;
+    canvas.height = 88 + rows * rowH;
     canvas.dataset.tileWidth = String(tile);
+    canvas.dataset.rowHeight = String(rowH);
     canvas.dataset.flagCount = String(steps.length);
     canvas.dataset.drewFlags = "1";
     const ctx = canvas.getContext && canvas.getContext("2d");
@@ -278,12 +302,16 @@ export function mount(doc) {
       const col = i % cols;
       const row = (i / cols) | 0;
       const x = tile / 2 + col * tile;
-      const y = 78 + row * 160;
-      if (pose) drawSemaphoreFigure(ctx, pose, x, y, 1.15);
+      const y = 86 + row * rowH;
+      const scale = 1.15;
+      if (pose) drawSemaphoreFigure(ctx, pose, x, y, scale);
+      const flagBottom = y + 24 * scale + 40 * scale + 8 * scale + 7 * scale;
+      const labelY = flagBottom + 14 + 16;
+      canvas.dataset.labelGap = String(Math.round(labelY - 16 - flagBottom));
       ctx.fillStyle = "#1c1915";
       ctx.font = "16px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(String(steps[i].source || steps[i].token), x, y + 92);
+      ctx.fillText(String(steps[i].source || steps[i].token), x, labelY);
       ctx.textAlign = "left";
     }
     canvasPng(doc, canvas, "semaphore.png");
