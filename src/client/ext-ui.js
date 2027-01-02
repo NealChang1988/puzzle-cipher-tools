@@ -32,7 +32,13 @@ export function canvasPng(doc, canvas, filename) {
 }
 
 export function intValue(el, min, max) {
-  const n = Number(el && el.value);
+  const raw = String(el && el.value != null ? el.value : "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
   if (!Number.isInteger(n) || n < min || n > max) return null;
   return n;
+}
+
+export function pageCleared(doc) {
+  return doc.documentElement?.dataset?.pctState === "cleared";
 }

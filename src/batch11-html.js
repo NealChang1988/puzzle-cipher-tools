@@ -131,7 +131,7 @@ ${WHERE}
     </div>
     <p id="hiero-status" class="status" role="status"></p>
     <h2 class="subtitle">A to Z</h2>
-    <p class="hint">The signs are Unicode Egyptian Hieroglyphs. The short code beside each letter is its Gardiner catalog number. The page includes its own font for these signs, a subset of Noto Sans Egyptian Hieroglyphs under the SIL Open Font License. See Credits.</p>
+    <p class="hint">The signs are Unicode Egyptian Hieroglyphs. The short code beside each letter is its Gardiner catalog number. The page includes its own font for these signs, a subset of Noto Sans Egyptian Hieroglyphs under the SIL Open Font License. See Credits. Syllable signs from another ancient script are on the <a href="/cuneiform-translator/">Cuneiform Translator</a>.</p>
     ${chart()}
     <p class="limits">Up to 2,000 characters. A longer message asks you to split it.</p>
   </section>

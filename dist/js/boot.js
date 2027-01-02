@@ -137,6 +137,10 @@ const SELF_START = new Set(["anagram-gen", "cryptogram", "scramble", "crypto-puz
 const CLEAR_KEEP = {
   "morse-practice": { "practice-wpm": "20" },
   cryptogram: { "crypto-self": true },
+  zebra: { "zebra-size": "3" },
+  "math-cage": { "cage-size": "4", "cage-target": "3", "cage-op": "+" },
+  "nonogram-maker": { "maker-width": "5", "maker-height": "5" },
+  wheel: { "wheel-shift": "3" },
 };
 
 const SAVE_OMIT = {

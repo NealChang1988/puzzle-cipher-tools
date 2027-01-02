@@ -1,5 +1,9 @@
 import { DEFAULT_CAGES, DEFAULT_SIZE, cageLabel, partitionError, solveMathCage } from "../lib/math-cage.js";
-import { copyResult, setDisabled } from "./ext-ui.js";
+import { copyResult, pageCleared, setDisabled } from "./ext-ui.js";
+
+function cloneCages(list) {
+  return list.map((cage) => ({ ...cage, cells: cage.cells.slice() }));
+}
 
 export function mount(doc) {
   const sizeEl = doc.getElementById("cage-size");
@@ -10,20 +14,33 @@ export function mount(doc) {
   const status = doc.getElementById("cage-status");
   const output = doc.getElementById("cage-output");
   let size = DEFAULT_SIZE;
-  let cages = DEFAULT_CAGES.map((cage) => ({ ...cage, cells: cage.cells.slice() }));
+  const cagesBySize = { 4: cloneCages(DEFAULT_CAGES) };
+  let cages = cagesBySize[4];
   let selected = [];
   let last = "";
   let stop = false;
 
+  function visibleCages() {
+    const total = size * size;
+    return cages.filter((cage) => cage.cells.every((cell) => cell >= 0 && cell < total));
+  }
+
+  function invalidate() {
+    output.textContent = "";
+    last = "";
+    setDisabled(doc, ["btn-copy"], true);
+  }
+
   function paint() {
     grid.textContent = "";
     grid.style.setProperty("--cols", String(size));
+    const shown = visibleCages();
     const total = size * size;
     for (let i = 0; i < total; i++) {
       const btn = doc.createElement("button");
       btn.type = "button";
-      btn.className = "cage-cell" + (selected.includes(i) ? " picked" : "");
-      const cage = cages.find((item) => item.cells.includes(i));
+      btn.setAttribute("class", "cage-cell" + (selected.includes(i) ? " picked" : ""));
+      const cage = shown.find((item) => item.cells.includes(i));
       btn.textContent = cage && cage.cells[0] === i ? cageLabel(cage) : "";
       btn.setAttribute("aria-label", `Row ${((i / size) | 0) + 1} column ${(i % size) + 1}`);
       btn.addEventListener("click", () => {
@@ -34,9 +51,9 @@ export function mount(doc) {
       grid.append(btn);
     }
     list.textContent = "";
-    for (let i = 0; i < cages.length; i++) {
+    for (let i = 0; i < shown.length; i++) {
       const li = doc.createElement("li");
-      li.textContent = `${cages[i].cells.map((n) => n + 1).join(", ")} → ${cageLabel(cages[i])}`;
+      li.textContent = `${shown[i].cells.map((n) => n + 1).join(", ")} → ${cageLabel(shown[i])}`;
       list.append(li);
     }
   }
@@ -47,55 +64,67 @@ export function mount(doc) {
       status.textContent = "Use a grid from 3 to 7.";
       return;
     }
+    cagesBySize[size] = cages;
     size = n;
-    cages = [];
+    cages = cagesBySize[size] ? cloneCages(cagesBySize[size]) : [];
+    cagesBySize[size] = cages;
     selected = [];
-    output.textContent = "";
-    last = "";
+    invalidate();
     paint();
+    status.textContent = "";
   });
   doc.getElementById("btn-add-cage")?.addEventListener("click", () => {
-    const target = Number(targetEl.value);
+    const raw = String(targetEl.value || "").trim();
     const op = opEl.value;
     if (!selected.length) {
       status.textContent = "Select adjacent cells first.";
       return;
     }
+    if (!raw) {
+      status.textContent = "Enter a target number. An empty target is not treated as 0.";
+      return;
+    }
+    const target = Number(raw);
     if (!Number.isFinite(target)) {
       status.textContent = "Enter a target number.";
       return;
     }
     cages = cages.filter((cage) => !cage.cells.some((cell) => selected.includes(cell)));
     cages.push({ cells: selected.slice().sort((a, b) => a - b), op, target });
+    cagesBySize[size] = cages;
     selected = [];
+    invalidate();
     paint();
-    status.textContent = partitionError(cages, size) || "Cage added.";
+    status.textContent = partitionError(visibleCages(), size) || "Cage added.";
   });
   doc.getElementById("btn-del-cage")?.addEventListener("click", () => {
     if (!selected.length) return;
     cages = cages.filter((cage) => !cage.cells.some((cell) => selected.includes(cell)));
+    cagesBySize[size] = cages;
     selected = [];
+    invalidate();
     paint();
   });
   doc.getElementById("btn-example")?.addEventListener("click", () => {
     size = 4;
     sizeEl.value = "4";
-    cages = DEFAULT_CAGES.map((cage) => ({ ...cage, cells: cage.cells.slice() }));
+    cages = cloneCages(DEFAULT_CAGES);
+    cagesBySize[4] = cages;
     selected = [];
+    invalidate();
     paint();
     status.textContent = "";
   });
   doc.getElementById("btn-solve")?.addEventListener("click", () => {
     stop = false;
-    const err = partitionError(cages, size);
+    const shown = visibleCages();
+    const err = partitionError(shown, size);
     if (err) {
       status.textContent = err;
-      output.textContent = "";
-      last = "";
-      setDisabled(doc, ["btn-copy"], true);
+      invalidate();
       return;
     }
-    const made = solveMathCage(cages, size, 2);
+    const made = solveMathCage(shown, size, 2);
     if (stop) return;
     if (made.status === "none") {
       status.textContent = "No solution";
@@ -115,14 +144,21 @@ export function mount(doc) {
   doc.getElementById("btn-copy")?.addEventListener("click", () => copyResult(doc, last, status));
   doc.getElementById("btn-clear")?.addEventListener("click", () => {
     cages = [];
+    cagesBySize[size] = cages;
     selected = [];
-    output.textContent = "";
-    last = "";
+    invalidate();
     paint();
     status.textContent = "Cleared the cages.";
-    setDisabled(doc, ["btn-copy"], true);
   });
+  if (pageCleared(doc)) {
+    size = 4;
+    sizeEl.value = "4";
+    cages = [];
+    cagesBySize[4] = cages;
+    invalidate();
+  }
   paint();
+  if (!last) setDisabled(doc, ["btn-copy"], true);
 }
 
 if (typeof document !== "undefined" && document.getElementById("cage-grid")) mount(document);

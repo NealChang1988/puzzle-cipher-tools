@@ -491,6 +491,7 @@ input[type="range"] { width: min(100%, 180px); }
     margin: 0 0 8px;
   }
   body:has(.print-title:not([hidden])) h1 { display: none !important; }
+  .maker-cell.filled { background: #fff !important; }
 }
 .gen-sheet, #puzzles, #answers { min-width: 0; max-width: 100%; }
 .gen-board-wrap {

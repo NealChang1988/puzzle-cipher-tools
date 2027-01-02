@@ -1,5 +1,5 @@
 import { DEFAULT_BOOK, MAX_MESSAGE, MAX_TEXT, decodeBook, encodeBook, indexBook } from "../lib/book-cipher.js";
-import { copyResult, setDisabled } from "./ext-ui.js";
+import { copyResult, pageCleared, setDisabled } from "./ext-ui.js";
 
 export function mount(doc) {
   const textEl = doc.getElementById("book-text");
@@ -38,6 +38,11 @@ export function mount(doc) {
     setDisabled(doc, ["btn-copy"], true);
   }
 
+  function clearPreview() {
+    preview.textContent = "";
+    count.textContent = "0 lines, 0 words";
+  }
+
   function render() {
     const text = textEl.value;
     const message = messageEl.value;
@@ -46,7 +51,10 @@ export function mount(doc) {
     const book = indexBook(text);
     count.textContent = `${book.lineCount} lines, ${book.wordCount} words`;
     paintPreview(book);
-    if (!text.trim()) return fail("Paste a shared text.");
+    if (!text.trim()) {
+      clearPreview();
+      return fail("Paste a shared text.");
+    }
     if (!message.trim()) return fail(mode === "encode" ? "Type a message to encode." : "Type encoded numbers to decode.");
     const made = mode === "encode" ? encodeBook(message, text, options()) : decodeBook(message, text, options());
     hits = made.hits || [];
@@ -103,10 +111,16 @@ export function mount(doc) {
   doc.getElementById("btn-clear")?.addEventListener("click", () => {
     textEl.value = "";
     messageEl.value = "";
+    clearPreview();
     fail("Paste a shared text and a message.");
   });
   void hits;
-  render();
+  if (pageCleared(doc)) {
+    textEl.value = "";
+    messageEl.value = "";
+    clearPreview();
+    fail("Paste a shared text and a message.");
+  } else render();
 }
 
 if (typeof document !== "undefined" && document.getElementById("book-text")) mount(document);

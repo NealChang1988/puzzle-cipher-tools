@@ -1,8 +1,16 @@
 import { zebraAnswerPdf, zebraPuzzlePdf } from "../lib/print-pdf.js";
 import { BUILTIN, DEFAULT_PUZZLE, checkMarks, solveZebra } from "../lib/zebra.js";
-import { copyResult, downloadPdf, setDisabled } from "./ext-ui.js";
+import { copyResult, downloadPdf, pageCleared, setDisabled } from "./ext-ui.js";
 
-function parseCustom(text) {
+function knownItems(puzzle) {
+  const set = new Set();
+  for (let i = 0; i < puzzle.categories.length; i++) {
+    for (let k = 0; k < puzzle.categories[i].items.length; k++) set.add(puzzle.categories[i].items[k]);
+  }
+  return set;
+}
+
+export function parseCustom(text) {
   const lines = String(text || "")
     .split(/\n/)
     .map((line) => line.trim())
@@ -47,8 +55,23 @@ function parseCustom(text) {
     return { error: `Could not read this line: ${line}` };
   }
   if (!categories.length) return { error: "Add at least one category line." };
+  if (categories.length > 5) return { error: "Use 5 categories or fewer." };
+  if (clues.length > 30) return { error: "Use 30 clues or fewer." };
   const houses = categories[0].items.length;
-  return { puzzle: { houses, categories, clues }, error: "" };
+  if (houses < 3 || houses > 5) return { error: "Each category needs 3 to 5 items." };
+  for (let i = 0; i < categories.length; i++) {
+    if (categories[i].items.length !== houses) return { error: "Each category needs one item per house." };
+  }
+  const puzzle = { houses, categories, clues };
+  const names = knownItems(puzzle);
+  for (let i = 0; i < clues.length; i++) {
+    const clue = clues[i];
+    const refs = [clue.item, clue.a, clue.b].filter(Boolean);
+    for (let k = 0; k < refs.length; k++) {
+      if (!names.has(refs[k])) return { error: `Unknown item "${refs[k]}" in a clue.` };
+    }
+  }
+  return { puzzle, error: "" };
 }
 
 export function mount(doc) {
@@ -63,6 +86,7 @@ export function mount(doc) {
   let marks = {};
   let history = [];
   let last = "";
+  let customDraft = custom ? custom.value : "";
 
   function key(a, b) {
     return a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -72,6 +96,8 @@ export function mount(doc) {
     if (sizeEl.value === "custom") {
       const parsed = parseCustom(custom.value);
       if (parsed.error) return parsed;
+      const solved = solveZebra(parsed.puzzle, 2);
+      if (solved.status === "none") return { error: "No solution. These custom clues contradict each other or cannot be placed." };
       return { puzzle: parsed.puzzle };
     }
     return { puzzle: BUILTIN[Number(sizeEl.value)] || DEFAULT_PUZZLE };
@@ -121,7 +147,7 @@ export function mount(doc) {
         }
         const btn = doc.createElement("button");
         btn.type = "button";
-        btn.className = "zebra-cell";
+        btn.setAttribute("class", "zebra-cell");
         const k = key(names[r], names[c]);
         const value = marks[k] || "";
         btn.textContent = value === "yes" ? "✓" : value === "no" ? "×" : "";
@@ -156,27 +182,39 @@ export function mount(doc) {
     setDisabled(doc, ["btn-copy", "btn-answer-pdf"], !ok);
   }
 
-  function loadPuzzle() {
+  function fail(message) {
+    status.textContent = message;
+    show("", false);
+    if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
+  }
+
+  function loadPuzzle(keepMarks) {
+    if (custom) customDraft = custom.value;
     const got = currentPuzzle();
-    if (got.error) {
-      status.textContent = got.error;
-      return;
-    }
-    puzzle = got.puzzle;
-    marks = {};
-    history = [];
     builder.hidden = sizeEl.value !== "custom";
     if (sizeEl.value === "custom") builder.removeAttribute("hidden");
     else builder.setAttribute("hidden", "");
+    if (got.error) {
+      cluesEl.textContent = "";
+      grid.textContent = "";
+      fail(got.error);
+      return;
+    }
+    puzzle = got.puzzle;
+    if (!keepMarks) {
+      marks = {};
+      history = [];
+    }
     paintClues();
     paintGrid();
     status.textContent = "";
     show("", false);
   }
 
-  sizeEl.addEventListener("change", loadPuzzle);
+  sizeEl.addEventListener("change", () => loadPuzzle(false));
   custom?.addEventListener("input", () => {
-    if (sizeEl.value === "custom") loadPuzzle();
+    customDraft = custom.value;
+    if (sizeEl.value === "custom") loadPuzzle(false);
   });
   doc.getElementById("btn-undo")?.addEventListener("click", () => {
     if (!history.length) return;
@@ -184,27 +222,35 @@ export function mount(doc) {
     paintGrid();
   });
   doc.getElementById("btn-solve")?.addEventListener("click", () => {
+    const got = currentPuzzle();
+    if (got.error) return fail(got.error);
     const made = solveZebra(puzzle, 2);
     if (made.status === "none") {
-      status.textContent = "No solution";
-      show("No solution", true);
+      fail("No solution");
       return;
     }
     status.textContent = made.status === "unique" ? "Unique solution." : "Multiple solutions.";
     show(made.text, true);
+    if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   });
   doc.getElementById("btn-check")?.addEventListener("click", () => {
+    const got = currentPuzzle();
+    if (got.error) return fail(got.error);
     const made = solveZebra(puzzle, 2);
     status.textContent = made.status === "unique" ? "The unique answer is shown." : made.status === "none" ? "No solution" : "Multiple solutions.";
-    show(made.text || "No solution", true);
+    show(made.text || "No solution", made.status !== "none");
+    if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   });
   doc.getElementById("btn-check-marks")?.addEventListener("click", () => {
+    const got = currentPuzzle();
+    if (got.error) return fail(got.error);
     const list = Object.keys(marks).map((k) => {
       const [a, b] = k.split("|");
       return { a, b, value: marks[k] };
     });
     const made = checkMarks(puzzle, list);
     status.textContent = made.ok ? "Marks agree with the unique solution." : made.error;
+    if (status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
   });
   doc.getElementById("btn-pdf")?.addEventListener("click", () => {
     downloadPdf(doc, "zebra-puzzle.pdf", zebraPuzzlePdf(puzzle));
@@ -217,15 +263,38 @@ export function mount(doc) {
   doc.getElementById("btn-copy")?.addEventListener("click", () => copyResult(doc, last, status));
   doc.getElementById("btn-example")?.addEventListener("click", () => {
     sizeEl.value = "3";
-    loadPuzzle();
+    loadPuzzle(false);
   });
   doc.getElementById("btn-clear")?.addEventListener("click", () => {
     marks = {};
+    history = [];
+    if (custom) {
+      custom.value = "";
+      customDraft = "";
+    }
+    if (sizeEl.value === "custom") {
+      puzzle = { houses: 3, categories: [], clues: [] };
+      cluesEl.textContent = "";
+      grid.textContent = "";
+      fail("Cleared the custom puzzle. Add categories and clues.");
+      return;
+    }
     paintGrid();
     show("", false);
     status.textContent = "Cleared the marks.";
   });
-  loadPuzzle();
+  if (pageCleared(doc)) {
+    sizeEl.value = "3";
+    if (custom) custom.value = "";
+    puzzle = DEFAULT_PUZZLE;
+    paintClues();
+    paintGrid();
+    show("", false);
+    status.textContent = "";
+  } else {
+    if (custom && customDraft) custom.value = customDraft;
+    loadPuzzle(false);
+  }
 }
 
 if (typeof document !== "undefined" && document.getElementById("zebra-grid")) mount(document);

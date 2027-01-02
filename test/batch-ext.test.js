@@ -11,9 +11,17 @@ import { DEFAULT_CAGES, solveMathCage } from "../src/lib/math-cage.js";
 import { DEFAULT_HEART, cluesFromGrid, formatClues, uniquenessOf } from "../src/lib/nonogram-maker.js";
 import { nonogramPuzzlePdf, zebraPuzzlePdf } from "../src/lib/print-pdf.js";
 import { scytaleDecode, scytaleEncode, scytaleTryAll } from "../src/lib/scytale.js";
-import { semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
+import { poseFor, semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
+import { drawSemaphoreFigure } from "../src/client/semaphore-page.js";
 import { DEFAULT_PUZZLE, solveZebra } from "../src/lib/zebra.js";
 import { renderSite, sitemapXml } from "../src/render.js";
+import { mount as mountBook } from "../src/client/book-cipher-page.js";
+import { mount as mountWheel } from "../src/client/cipher-wheel-page.js";
+import { mount as mountCage } from "../src/client/math-cage-page.js";
+import { mount as mountMaker } from "../src/client/nonogram-maker-page.js";
+import { mount as mountSema } from "../src/client/semaphore-page.js";
+import { mount as mountZebra } from "../src/client/zebra-page.js";
+import { installBrowserGlobals, parseDocument } from "./helpers/dom.js";
 
 const config = loadConfig();
 const pages = renderSite(config, { noindex: false });
@@ -231,9 +239,156 @@ test("existing pages keep trailing slashes and gain the requested backlinks", ()
     assert.match(byPath[from], new RegExp(`href="${to}"`));
     assert.match(byPath[from], new RegExp(`rel="canonical" href="https://puzzleandcipher.com${from}"`));
   }
+  const visible = [
+    ["/morse-code-alphabet-chart/", "/semaphore-flag/"],
+    ["/cryptogram-solver/", "/book-cipher/"],
+    ["/caesar-cipher/", "/cipher-wheel/"],
+    ["/hieroglyphics-translator/", "/cuneiform-translator/"],
+  ];
+  for (const [from, to] of visible) {
+    const html = byPath[from];
+    const faqAt = html.indexOf('<section class="faq">');
+    const beforeFaq = faqAt === -1 ? html : html.slice(0, faqAt);
+    assert.match(beforeFaq, new RegExp(`href="${to}"`), `${from} visible backlink`);
+  }
   const home = byPath["/"];
   assert.match(home, /<title>Morse Code Translator/);
   for (const name of ["Scytale Cipher", "Book Cipher", "Cipher Wheel", "Semaphore Flag", "Cuneiform Translator", "Math Cage Solver", "Nonogram Maker", "Zebra Puzzle"]) {
     assert.match(home, new RegExp(`>${name}<`));
   }
+});
+
+function docFor(path) {
+  const doc = parseDocument(byPath[path]);
+  installBrowserGlobals(doc, { origin: config.canonicalOrigin, pathname: path, search: "", hash: "" });
+  return doc;
+}
+
+test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, nonogram, semaphore PNG", async () => {
+  const zebraHtml = byPath["/zebra-puzzle/"];
+  const statusAt = zebraHtml.indexOf('id="zebra-status"');
+  const gridAt = zebraHtml.indexOf('id="zebra-grid"');
+  const checkAt = zebraHtml.indexOf('id="btn-check-marks"');
+  assert.ok(checkAt > 0 && statusAt > checkAt && statusAt < gridAt);
+
+  const zebra = docFor("/zebra-puzzle/");
+  mountZebra(zebra);
+  await zebra.getElementById("btn-check-marks").click();
+  assert.match(zebra.getElementById("zebra-status").textContent, /Marks agree|unique solution|disagree/i);
+  zebra.getElementById("zebra-size").value = "custom";
+  await zebra.getElementById("zebra-size").dispatchEvent({ type: "change" });
+  const custom = zebra.getElementById("zebra-custom");
+  custom.value = "Name: Ann, Bea, Cy\nDrink: Tea, Coffee, Juice\nPet: Cat, Dog, Fish\nBea at 2\nTea at 1\nCoffee same Dog\nCy same Fish\nCat at 1";
+  await custom.dispatchEvent({ type: "input" });
+  assert.equal(custom.value.includes("Ann"), true);
+  zebra.getElementById("zebra-size").value = "3";
+  await zebra.getElementById("zebra-size").dispatchEvent({ type: "change" });
+  assert.equal(custom.value.includes("Ann"), true);
+  zebra.getElementById("zebra-size").value = "custom";
+  await zebra.getElementById("zebra-size").dispatchEvent({ type: "change" });
+  custom.value = "not a puzzle";
+  await custom.dispatchEvent({ type: "input" });
+  assert.match(zebra.getElementById("zebra-status").textContent, /Could not read|Add at least|category/i);
+  assert.equal(zebra.getElementById("btn-copy").disabled, true);
+  await zebra.getElementById("btn-clear").click();
+  assert.equal(custom.value, "");
+
+  const book = docFor("/book-cipher/");
+  mountBook(book);
+  assert.match(book.getElementById("book-preview").textContent, /The red fox runs/);
+  await book.getElementById("btn-clear").click();
+  assert.equal(book.getElementById("book-preview").textContent.includes("The red fox"), false);
+  assert.equal(book.getElementById("book-text").value, "");
+  book.documentElement.dataset.pctState = "cleared";
+  const bookReload = docFor("/book-cipher/");
+  bookReload.documentElement.dataset.pctState = "cleared";
+  mountBook(bookReload);
+  assert.equal(bookReload.getElementById("book-text").value, "");
+  assert.equal(bookReload.getElementById("book-output").value, "");
+  assert.equal(bookReload.getElementById("book-preview").textContent.includes("fox"), false);
+
+  const wheel = docFor("/cipher-wheel/");
+  mountWheel(wheel);
+  wheel.getElementById("wheel-shift").value = "";
+  await wheel.getElementById("wheel-shift").dispatchEvent({ type: "input" });
+  assert.match(wheel.getElementById("wheel-status").textContent, /shift/i);
+  assert.equal(wheel.getElementById("wheel-output").value, "");
+  assert.equal(wheel.getElementById("btn-copy").disabled, true);
+
+  const cage = docFor("/math-cage-solver/");
+  mountCage(cage);
+  await cage.getElementById("btn-example").click();
+  assert.equal(cage.getElementById("cage-list").children.length, 8);
+  cage.getElementById("cage-size").value = "5";
+  await cage.getElementById("cage-size").dispatchEvent({ type: "change" });
+  cage.getElementById("cage-size").value = "4";
+  await cage.getElementById("cage-size").dispatchEvent({ type: "change" });
+  assert.equal(cage.getElementById("cage-list").children.length, 8);
+  cage.getElementById("cage-target").value = "";
+  await cage.getElementById("cage-grid").children[0].click();
+  await cage.getElementById("btn-add-cage").click();
+  assert.match(cage.getElementById("cage-status").textContent, /empty target|target number/i);
+  await cage.getElementById("btn-solve").click();
+  assert.match(cage.getElementById("cage-output").textContent, /1 2 3 4/);
+  assert.equal(cage.getElementById("btn-copy").disabled, false);
+  await cage.getElementById("btn-del-cage").click();
+  cage.getElementById("cage-size").value = "5";
+  await cage.getElementById("cage-size").dispatchEvent({ type: "change" });
+  assert.equal(cage.getElementById("cage-output").textContent, "");
+  assert.equal(cage.getElementById("btn-copy").disabled, true);
+
+  const maker = docFor("/nonogram-maker/");
+  mountMaker(maker);
+  assert.match(maker.getElementById("maker-clues").textContent, /1 1 \/ 5 \/ 5 \/ 3 \/ 1/);
+  maker.getElementById("maker-width").value = "1";
+  await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
+  assert.equal(maker.getElementById("maker-clues").textContent, "");
+  assert.equal(maker.getElementById("btn-answer-pdf").disabled, true);
+  assert.equal(maker.getElementById("btn-answer-png").disabled, true);
+  maker.getElementById("maker-width").value = "12";
+  await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
+  maker.getElementById("maker-width").value = "5";
+  maker.getElementById("maker-height").value = "5";
+  await maker.getElementById("maker-width").dispatchEvent({ type: "input" });
+  assert.match(maker.getElementById("maker-clues").textContent, /1 1 \/ 5 \/ 5 \/ 3 \/ 1/);
+  maker.documentElement.dataset.pctState = "cleared";
+  const makerReload = docFor("/nonogram-maker/");
+  makerReload.documentElement.dataset.pctState = "cleared";
+  mountMaker(makerReload);
+  assert.equal(makerReload.getElementById("maker-width").value, "5");
+  assert.equal(makerReload.getElementById("maker-height").value, "5");
+  assert.equal(makerReload.querySelectorAll(".maker-cell").length, 25);
+  assert.equal(makerReload.querySelectorAll(".maker-cell.filled").length, 0);
+  assert.equal(makerReload.getElementById("maker-clues").textContent, "");
+  assert.equal(makerReload.getElementById("btn-copy").disabled, true);
+
+  const sema = docFor("/semaphore-flag/");
+  mountSema(sema);
+  assert.match(sema.getElementById("sema-output").value, /H E L P/);
+  const calls = [];
+  const ctx = {
+    save() {},
+    restore() {},
+    beginPath() {
+      calls.push("path");
+    },
+    arc() {
+      calls.push("arc");
+    },
+    fill() {},
+    stroke() {
+      calls.push("stroke");
+    },
+    moveTo() {},
+    lineTo() {
+      calls.push("line");
+    },
+    fillRect() {
+      calls.push("flag");
+    },
+  };
+  drawSemaphoreFigure(ctx, poseFor("H"), 40, 30, 1);
+  assert.ok(calls.includes("arc"));
+  assert.ok(calls.filter((item) => item === "flag").length >= 4);
+  assert.ok(calls.filter((item) => item === "line").length >= 2);
 });

@@ -71,6 +71,7 @@ export function mount(doc) {
   }
 
   function render() {
+    if (!String(shiftEl.value || "").trim()) return fail("Enter a shift from 0 to 25.");
     const shift = intValue(shiftEl, 0, 25);
     if (shift == null) return fail("Use a shift from 0 to 25.");
     if ([...input.value].length > 2000) return fail("Use 2,000 characters or fewer.");

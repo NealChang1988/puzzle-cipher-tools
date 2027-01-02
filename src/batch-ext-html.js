@@ -129,25 +129,27 @@ ${WHERE}
     <div class="choices">
       <label for="zebra-size">Houses <select id="zebra-size"><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="custom">Build your own</option></select></label>
     </div>
+    <div class="actions zebra-actions">
+      ${button("btn-check-marks", "Check marks", "check")}
+      ${button("btn-check", "Check answer", "check")}
+      ${button("btn-solve", "Solve", "bulb", "primary")}
+      ${button("btn-undo", "Undo", "refresh")}
+    </div>
+    <p id="zebra-status" class="status" role="status"></p>
     <ol id="zebra-clues" class="clue-list">${clues}</ol>
-    <div id="zebra-grid" class="zebra-board" role="grid" aria-label="Logic grid"></div>
     <div id="zebra-builder" hidden>
       <label for="zebra-custom">Categories and clues</label>
       <textarea id="zebra-custom" rows="6" spellcheck="false" placeholder="Name: Alex, Blair, Casey"></textarea>
       <p class="hint">Write one category per line as Name: item, item. Then write clues such as Blair at 2, Coffee same Dog, Juice left Milk, or Bird next Frog. Up to 5 categories, 5 items, and 30 clues.</p>
     </div>
+    <div id="zebra-grid" class="zebra-board" role="grid" aria-label="Logic grid"></div>
     <div class="actions">
       ${button("btn-example", "Load example", "pencil")}
-      ${button("btn-undo", "Undo", "refresh")}
-      ${button("btn-check-marks", "Check marks", "check")}
-      ${button("btn-check", "Check answer", "check")}
-      ${button("btn-solve", "Solve", "bulb", "primary")}
       ${button("btn-pdf", "Download blank puzzle PDF", "download")}
       ${button("btn-answer-pdf", "Download answer PDF", "download")}
       ${button("btn-copy", "Copy result", "copy")}
       ${button("btn-clear", "Clear and start over", "clear")}
     </div>
-    <p id="zebra-status" class="status" role="status"></p>
     <pre id="zebra-output" class="result-block"></pre>
     <p class="limits">Built-in puzzles use 3 to 5 houses. Your settings are saved on this device. The blank PDF never includes the answer.</p>
   </section>
