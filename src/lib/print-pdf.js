@@ -43,31 +43,35 @@ export function zebraPuzzlePdf(puzzle) {
 
   const names = pdfItems(puzzle);
   const n = names.length;
-  const cell = Math.max(18, Math.min(28, Math.floor(500 / (n + 1))));
-  const left = 56;
-  const gridTop = 700;
+  const labelW = 70;
+  const cell = Math.max(22, Math.min(30, Math.floor(470 / n)));
+  const left = 48;
+  const gridTop = 680;
+  const cols = n + 1;
+  const rows = n + 1;
+  const gridW = labelW + n * cell;
+  const gridH = rows * cell;
+  const gridBottom = gridTop - gridH;
   const grid = [
     line(48, 760, "Zebra Puzzle blank logic grid", 18),
     line(48, 736, "Empty cells only. This sheet has no answer.", 11),
-    "0.6 w",
+    "0.8 w",
   ];
-  for (let i = 0; i <= n; i++) {
-    const x = left + i * cell;
-    grid.push(`${x} ${gridTop} m ${x} ${gridTop - n * cell} l S`);
+  for (let i = 0; i <= cols; i++) {
+    const x = i === 0 ? left : left + labelW + (i - 1) * cell;
+    grid.push(`${x} ${gridTop} m ${x} ${gridBottom} l S`);
+  }
+  for (let i = 0; i <= rows; i++) {
     const gy = gridTop - i * cell;
-    grid.push(`${left} ${gy} m ${left + n * cell} ${gy} l S`);
+    grid.push(`${left} ${gy} m ${left + gridW} ${gy} l S`);
   }
   for (let c = 0; c < n; c++) {
-    grid.push(line(left + (c + 1) * cell + 2, gridTop + 6, names[c].slice(0, 8), 7));
+    const label = names[c].slice(0, 8);
+    const x = left + labelW + c * cell + 3;
+    grid.push(line(x, gridTop - cell + 10, label, 7));
   }
   for (let r = 0; r < n; r++) {
-    grid.push(line(left + 2, gridTop - (r + 1) * cell + Math.max(4, cell / 3), names[r].slice(0, 8), 7));
-    for (let c = 0; c < n; c++) {
-      if (c <= r) continue;
-      const x = left + (c + 1) * cell;
-      const cy = gridTop - (r + 1) * cell;
-      grid.push(`${x + 1.5} ${cy + 1.5} ${cell - 3} ${cell - 3} re S`);
-    }
+    grid.push(line(left + 4, gridTop - (r + 2) * cell + 10, names[r].slice(0, 9), 7));
   }
   return buildPdf([
     { width: 612, height: 792, stream: clues.join("\n") },

@@ -302,10 +302,21 @@ function track(name, extra) {
   if (typeof gtag !== "function") return;
   const loc = globalThis.location;
   const pageLocation = loc ? `${loc.origin || ""}${loc.pathname || "/"}` : "";
+  let pageReferrer = "";
+  try {
+    const ref = globalThis.document?.referrer || "";
+    if (ref) {
+      const parsed = new URL(ref);
+      pageReferrer = parsed.origin + parsed.pathname;
+    }
+  } catch {
+    pageReferrer = "";
+  }
   gtag("event", name, {
     tool_page: loc?.pathname || "/",
     site_language: "en",
     page_location: pageLocation,
+    page_referrer: pageReferrer,
     ...extra,
   });
 }

@@ -155,7 +155,8 @@ test("GA4 is external, optional, and the headers allow it without unsafe-inline"
   assert.equal(plain.includes("/js/ga4.js"), false);
   const tagged = renderSite(config, { noindex: false, ga4Id: "G-M1T2K264E0" }).find((page) => page.path === "/").html;
   assert.match(tagged, /<script src="\/js\/ga4\.js"><\/script>/);
-  assert.match(tagged, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-M1T2K264E0"/);
+  assert.match(tagged, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js"/);
+  assert.equal(tagged.includes("gtag/js?id="), false);
   assert.equal(tagged.includes("gtag("), false);
   const headers = headersFile(false);
   assert.match(headers, /Referrer-Policy: strict-origin/);
@@ -167,8 +168,8 @@ test("GA4 is external, optional, and the headers allow it without unsafe-inline"
   assert.match(ga, /gtag\("set"/);
   assert.match(ga, /allow_google_signals: false/);
   assert.match(ga, /allow_ad_personalization_signals: false/);
-  assert.match(ga, /send_page_view: false/);
-  assert.match(ga, /gtag\("event", "page_view"/);
+  assert.match(ga, /send_page_view: true/);
+  assert.equal(ga.includes('gtag("event", "page_view"'), false);
   assert.match(ga, /page_location/);
   assert.match(ga, /page_referrer/);
   assert.equal(ga.includes("unsafe-inline"), false);
@@ -214,8 +215,8 @@ test("a built preview omits GA and a production id writes the external config", 
   assert.match(ga, /G-M1T2K264E0/);
   assert.equal(ga.includes("__GA4_ID__"), false);
   assert.match(ga, /allow_google_signals: false/);
-  assert.match(ga, /send_page_view: false/);
-  assert.match(ga, /gtag\("event", "page_view"/);
+  assert.match(ga, /send_page_view: true/);
+  assert.equal(ga.includes('gtag("event", "page_view"'), false);
   const manifest = JSON.parse(readFileSync(join(prod, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.name, "Puzzle & Cipher Tools");
   assert.equal(manifest.display, "standalone");

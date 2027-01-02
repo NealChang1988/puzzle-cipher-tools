@@ -15,25 +15,25 @@ export const SEMAPHORE = {
   E: { left: "down", right: "up-right", label: "E or 5" },
   F: { left: "down", right: "right", label: "F or 6" },
   G: { left: "down", right: "down-right", label: "G or 7" },
-  H: { left: "right", right: "down-left", label: "H or 8" },
-  I: { left: "up", right: "down-left", label: "I or 9" },
+  H: { left: "down-left", right: "left", label: "H or 8" },
+  I: { left: "down-left", right: "up-left", label: "I or 9" },
   J: { left: "up", right: "right", label: "Letters follow" },
   K: { left: "down-left", right: "up", label: "K or 0" },
   L: { left: "down-left", right: "up-right", label: "L" },
   M: { left: "down-left", right: "right", label: "M" },
   N: { left: "down-left", right: "down-right", label: "N" },
-  O: { left: "up-right", right: "left", label: "O" },
-  P: { left: "right", right: "up", label: "P" },
-  Q: { left: "right", right: "up-right", label: "Q" },
-  R: { left: "right", right: "right", label: "R" },
-  S: { left: "right", right: "down-right", label: "S" },
+  O: { left: "left", right: "up-left", label: "O" },
+  P: { left: "left", right: "up", label: "P" },
+  Q: { left: "left", right: "up-right", label: "Q" },
+  R: { left: "left", right: "right", label: "R" },
+  S: { left: "down-right", right: "left", label: "S" },
   T: { left: "up-left", right: "up", label: "T" },
   U: { left: "up-left", right: "up-right", label: "U" },
   V: { left: "up", right: "down-right", label: "V" },
-  W: { left: "up-right", right: "left", label: "W" },
-  X: { left: "up-right", right: "down-left", label: "X" },
+  W: { left: "right", right: "up-right", label: "W" },
+  X: { left: "down-right", right: "up-right", label: "X" },
   Y: { left: "up-left", right: "right", label: "Y" },
-  Z: { left: "down-right", right: "left", label: "Z" },
+  Z: { left: "down-right", right: "right", label: "Z" },
   NUM: { left: "up", right: "up-right", label: "Numbers follow" },
   SPACE: { left: "down", right: "down", label: "Space" },
 };
@@ -53,7 +53,6 @@ export function letterFromPose(left, right) {
     const key = keys[i];
     const pose = SEMAPHORE[key];
     if (pose.left === left && pose.right === right) return key;
-    if (pose.left === right && pose.right === left && (key === "D" || key === "R")) return key;
   }
   return "";
 }

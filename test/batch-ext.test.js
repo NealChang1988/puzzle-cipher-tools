@@ -11,7 +11,7 @@ import { DEFAULT_CAGES, solveMathCage } from "../src/lib/math-cage.js";
 import { DEFAULT_HEART, cluesFromGrid, formatClues, uniquenessOf } from "../src/lib/nonogram-maker.js";
 import { nonogramPuzzlePdf, zebraPuzzlePdf } from "../src/lib/print-pdf.js";
 import { scytaleDecode, scytaleEncode, scytaleTryAll } from "../src/lib/scytale.js";
-import { poseFor, semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
+import { SEMAPHORE, letterFromPose, poseFor, semaphoreToText, textToSemaphore } from "../src/lib/semaphore.js";
 import { drawSemaphoreFigure, semaphoreVector } from "../src/client/semaphore-page.js";
 import { paintCipherWheel } from "../src/client/cipher-wheel-page.js";
 import { paintNonogramCanvas } from "../src/client/nonogram-maker-page.js";
@@ -526,7 +526,7 @@ test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG
   );
   const rightTip = pngCalls.filter((item) => item.kind === "line").at(-1);
   assert.ok(rightTip.x > 40);
-  assert.ok(Math.abs(rightTip.y - (30 + 18)) < 0.01);
+  assert.ok(Math.abs(rightTip.y - (30 + 24)) < 0.01);
 
   const zebra = docFor("/zebra-puzzle/");
   mountZebra(zebra);
@@ -535,7 +535,8 @@ test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG
   await zebra.getElementById("btn-pdf").click();
   const defaultPdf = await blobs.at(-1).text();
   assert.match(defaultPdf, /Blair lives in house 2/);
-  assert.match(defaultPdf, / re S/);
+  assert.equal(defaultPdf.includes(" re S"), false);
+  assert.match(defaultPdf, /Fish/);
   assert.match(defaultPdf, /blank logic grid/);
   assert.equal(defaultPdf.includes("Alex / Tea / Cat"), false);
   zebra.getElementById("zebra-size").value = "custom";
@@ -554,7 +555,7 @@ test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG
   assert.match(customPdf, /Amy/);
   assert.match(customPdf, /Bea at 2/);
   assert.equal(customPdf.includes("Blair lives in house 2"), false);
-  assert.match(customPdf, / re S/);
+  assert.equal(customPdf.includes(" re S"), false);
 
   const maker = docFor("/nonogram-maker/");
   mountMaker(maker);
@@ -621,4 +622,68 @@ test("QA exports and decode: semaphore right, zebra PDF, nonogram PNG, wheel PNG
   await book.getElementById("book-message").dispatchEvent({ type: "input" });
   assert.equal(book.getElementById("book-output").value, "HELP ME");
   assert.equal(book.getElementById("book-status").textContent.includes("out of range"), false);
+});
+
+test("semaphore Wikipedia poses, zebra PDF grid lines, and unique letter pairs", () => {
+  const expected = {
+    A: ["down-left", "down"],
+    B: ["left", "down"],
+    C: ["up-left", "down"],
+    D: ["up", "down"],
+    E: ["down", "up-right"],
+    F: ["down", "right"],
+    G: ["down", "down-right"],
+    H: ["down-left", "left"],
+    I: ["down-left", "up-left"],
+    J: ["up", "right"],
+    K: ["down-left", "up"],
+    L: ["down-left", "up-right"],
+    M: ["down-left", "right"],
+    N: ["down-left", "down-right"],
+    O: ["left", "up-left"],
+    P: ["left", "up"],
+    Q: ["left", "up-right"],
+    R: ["left", "right"],
+    S: ["down-right", "left"],
+    T: ["up-left", "up"],
+    U: ["up-left", "up-right"],
+    V: ["up", "down-right"],
+    W: ["right", "up-right"],
+    X: ["down-right", "up-right"],
+    Y: ["up-left", "right"],
+    Z: ["down-right", "right"],
+  };
+  const pairs = new Set();
+  for (const letter of Object.keys(expected)) {
+    const pose = SEMAPHORE[letter];
+    assert.deepEqual([pose.left, pose.right], expected[letter], letter);
+    const key = pose.left + "|" + pose.right;
+    assert.equal(pairs.has(key), false, letter);
+    pairs.add(key);
+    assert.equal(letterFromPose(pose.left, pose.right), letter);
+  }
+  assert.equal(pairs.size, 26);
+  assert.deepEqual([SEMAPHORE.NUM.left, SEMAPHORE.NUM.right], ["up", "up-right"]);
+  assert.deepEqual([SEMAPHORE.SPACE.left, SEMAPHORE.SPACE.right], ["down", "down"]);
+  const alphabet = textToSemaphore("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  assert.equal(semaphoreToText(alphabet.steps.map((step) => step.token)).output, "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  const digits = textToSemaphore("0123456789");
+  assert.equal(semaphoreToText(digits.steps.map((step) => step.token)).output, "0123456789");
+  const help = textToSemaphore("HELP ME");
+  assert.equal(semaphoreToText(help.steps.map((step) => step.token)).output, "HELP ME");
+  assert.equal(help.steps.some((step) => step.token === "H" && poseFor("H").left === "down-left"), true);
+  const chart = byPath["/semaphore-flag/"];
+  assert.match(chart, /<td>H<\/td><td>down-left<\/td><td>left<\/td>/);
+  assert.match(chart, /<td>R<\/td><td>left<\/td><td>right<\/td>/);
+  assert.match(chart, /<td>Numbers follow<\/td><td>up<\/td><td>up-right<\/td>/);
+
+  const pdf = zebraPuzzlePdf(DEFAULT_PUZZLE);
+  const grid = pdf.split("Zebra Puzzle blank logic grid")[1] || "";
+  assert.equal(grid.includes(" re S"), false);
+  const vertical = [...grid.matchAll(/([0-9.]+) ([0-9.]+) m \1 ([0-9.]+) l S/g)];
+  assert.equal(vertical.length, 11);
+  const xs = vertical.map((item) => Number(item[1]));
+  assert.equal(Math.max(...xs) > Math.min(...xs), true);
+  assert.match(grid, /Fish/);
+  assert.equal(pdf.includes("Alex / Tea / Cat"), false);
 });

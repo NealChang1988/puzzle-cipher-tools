@@ -99,8 +99,9 @@ test("ga4.js strips query and hash from Analytics URLs and denies ad personaliza
   const set = queued.find((item) => item[0] === "set");
   const cfg = queued.find((item) => item[0] === "config");
   const view = queued.find((item) => item[0] === "event" && item[1] === "page_view");
-  assert.ok(set && cfg && view);
-  for (const item of [set[1], cfg[2], view[2]]) {
+  assert.ok(set && cfg);
+  assert.equal(view, undefined);
+  for (const item of [set[1], cfg[2]]) {
     assert.equal(item.page_location.includes("?"), false);
     assert.equal(item.page_location.includes("#"), false);
     assert.equal(item.page_referrer.includes("?"), false);
@@ -110,7 +111,17 @@ test("ga4.js strips query and hash from Analytics URLs and denies ad personaliza
   }
   assert.equal(set[1].allow_ad_personalization_signals, false);
   assert.equal(cfg[2].allow_ad_personalization_signals, false);
-  assert.equal(cfg[2].send_page_view, false);
+  assert.equal(cfg[2].send_page_view, true);
+  assert.equal(queued.filter((item) => item[0] === "event" && item[1] === "page_view").length, 0);
+  ran.window.gtag("event", "copy_result", {
+    page_location: "https://puzzle-cipher-tools-preview.nealchang1988.workers.dev/rot13/",
+    page_referrer: "https://example.test/from/",
+  });
+  const after = commands(ran.window.dataLayer);
+  assert.equal(after.filter((item) => item[0] === "event" && item[1] === "page_view").length, 0);
+  const copy = after.find((item) => item[0] === "event" && item[1] === "copy_result");
+  assert.equal(copy[2].page_location.includes("?"), false);
+  assert.equal(copy[2].page_referrer.includes("?"), false);
 
   const ga = readFileSync(new URL("../src/client/ga4.js", import.meta.url), "utf8");
   assert.match(ga, /consent/);
