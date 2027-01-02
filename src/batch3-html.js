@@ -77,7 +77,7 @@ ${WHERE}
     </div>
     <p id="chart-status" class="status" role="status"></p>
     <p class="limits">Up to 10,000 characters at a time.</p>
-    <p class="hint"><a href="/">Open the Morse Code Translator</a> on the home page for sound, downloads, and the full toolbox.</p>
+    <p class="hint"><a href="/">Open the Morse Code Translator</a> on the home page for sound, downloads, and the full toolbox. Flag poses for letters are on the <a href="/semaphore-flag/">Semaphore Flag</a> page.</p>
   </section>
 </div>
 </div>
@@ -106,7 +106,7 @@ ${faq([
   ],
   [
     "Where is the full translator?",
-    'The <a href="/">Morse Code Translator</a> on the home page has sound, downloads, and the rest of the toolbox.',
+    'The <a href="/">Morse Code Translator</a> on the home page has sound, downloads, and the rest of the toolbox. Flag poses for letters are on the <a href="/semaphore-flag/">Semaphore Flag</a> page.',
   ],
 ])}
 ${more("/morse-code-alphabet-chart/")}`;

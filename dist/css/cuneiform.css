@@ -1,0 +1,8 @@
+@font-face {
+  font-family: "Noto Sans Cuneiform";
+  src: url("/fonts/puzzle-cipher-cuneiform.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.cune-out, .cune-sign { font-family: "Noto Sans Cuneiform", sans-serif; }

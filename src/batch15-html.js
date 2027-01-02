@@ -60,7 +60,7 @@ ${WHERE}
       ${button("btn-clear", "Clear", "clear")}
     </div>
     <p id="caesar-status" class="status" role="status"></p>
-    <p class="limits">Shift is 0 to 25. Up to 10,000 characters. Auto-break lists the 25 shifts other than 0 and ranks them. It does not claim to read every cipher. <a href="/rot13/">ROT13</a> is the same idea with the shift locked at 13.</p>
+    <p class="limits">Shift is 0 to 25. Up to 10,000 characters. Auto-break lists the 25 shifts other than 0 and ranks them. It does not claim to read every cipher. <a href="/rot13/">ROT13</a> is the same idea with the shift locked at 13. To turn the same shift on two rings, open the <a href="/cipher-wheel/">Cipher Wheel</a>.</p>
   </section>
 </div>
 ${howTo([
@@ -90,7 +90,7 @@ ${faq([
   ],
   [
     "Does this leave the browser?",
-    "No. The work stays in your browser. Nothing you type is uploaded.",
+    "No. The work stays in your browser. Nothing you type is uploaded. To turn the same shift on two rings, open the <a href=\"/cipher-wheel/\">Cipher Wheel</a>.",
   ],
 ])}
 ${more("/caesar-cipher/")}`;

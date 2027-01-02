@@ -52,8 +52,37 @@ export function toolIndex() {
   }));
 }
 
+const RELATED = {
+  scytale: ["rail", "wheel", "book", "cipher-identifier"],
+  zebra: ["sudoku", "math-cage", "nonogram-maker", "crypto-puzzles"],
+  semaphore: ["morse-chart", "pigpen", "runes", "hiero"],
+  book: ["cryptogram", "scytale", "wheel", "a1z26"],
+  wheel: ["caesar", "atbash", "rot13", "scytale", "cryptogram"],
+  cuneiform: ["hiero", "runes", "semaphore", "morse-chart"],
+  "math-cage": ["killer", "sudoku", "printable", "nonogram-maker"],
+  "nonogram-maker": ["nonogram", "math-cage", "wordsearch", "xw-maker"],
+};
+
+const NEW_SHARE = new Set(["scytale", "zebra", "semaphore", "book", "wheel", "cuneiform", "math-cage", "nonogram-maker"]);
+
+const ORIGINAL_GROUPS = [
+  { ids: ["morse", "morse-chart", "morse-decoder", "morse-audio", "morse-practice", "sos"] },
+  { ids: ["cryptogram", "crypto-puzzles", "cipher-decoder", "cipher-identifier", "rot13", "caesar", "pigpen", "atbash", "rail", "bacon", "polybius", "a1z26"] },
+  { ids: ["anagram", "anagram-gen", "unscramble", "wordsearch", "scramble", "xw-maker", "ws-solver", "crossword", "hangman", "missing", "ladder"] },
+  { ids: ["sudoku", "printable", "generator", "killer", "maze", "nonogram"] },
+  { ids: ["wingdings", "runes", "hiero"] },
+];
+
+function originalGroup(id) {
+  for (let i = 0; i < ORIGINAL_GROUPS.length; i++) {
+    if (ORIGINAL_GROUPS[i].ids.includes(id)) return ORIGINAL_GROUPS[i];
+  }
+  return null;
+}
+
 export function relatedIds(tool) {
-  const group = groupOf(tool.id);
+  if (RELATED[tool.id]) return RELATED[tool.id].slice();
+  const group = originalGroup(tool.id) || groupOf(tool.id);
   const ids = [];
   if (group) {
     for (let i = 0; i < group.ids.length; i++) {
@@ -61,9 +90,9 @@ export function relatedIds(tool) {
     }
   }
   if (ids.length < 3) {
-    for (let g = 0; g < menuGroups.length && ids.length < 4; g++) {
-      for (let i = 0; i < menuGroups[g].ids.length && ids.length < 4; i++) {
-        const id = menuGroups[g].ids[i];
+    for (let g = 0; g < ORIGINAL_GROUPS.length && ids.length < 4; g++) {
+      for (let i = 0; i < ORIGINAL_GROUPS[g].ids.length && ids.length < 4; i++) {
+        const id = ORIGINAL_GROUPS[g].ids[i];
         if (id !== tool.id && !ids.includes(id)) ids.push(id);
       }
     }
@@ -104,15 +133,17 @@ export function relatedHtml(tool) {
   return `<section class="related"><h2>Related tools</h2><ul class="related-list">${items}</ul></section>`;
 }
 
-function recommendHtml(origin, tool) {
+function recommendHtml(origin, tool, fresh = false) {
   const page = origin.replace(/\/$/, "") + tool.path;
   const wa = "https://wa.me/?text=" + encodeURIComponent(page + " " + tool.name);
   const x = "https://twitter.com/intent/tweet?url=" + encodeURIComponent(page) + "&text=" + encodeURIComponent(tool.name);
-  return `<section class="recommend"><h2>Recommend this tool</h2><div class="actions">
+  const heading = fresh ? "Share this tool" : "Recommend this tool";
+  const copyLabel = fresh ? "Copy tool URL" : "Copy tool link";
+  return `<section class="recommend"><h2>${heading}</h2><div class="actions">
 <a class="btn" id="share-whatsapp" href="${esc(wa)}">WhatsApp</a>
 <button type="button" class="btn" id="share-discord"><span class="btn-label">Discord</span></button>
 <a class="btn" id="share-x" href="${esc(x)}">X</a>
-<button type="button" class="btn" id="share-copy-tool"><span class="btn-label">Copy tool link</span></button>
+<button type="button" class="btn" id="share-copy-tool"><span class="btn-label">${copyLabel}</span></button>
 <button type="button" class="btn" id="share-native" hidden><span class="btn-label">Share</span></button>
 </div><p id="recommend-status" class="status" role="status"></p></section>`;
 }
@@ -146,7 +177,13 @@ export function decorateMain(html, tool, origin) {
     block = block.replace(">Share link</span>", ">Copy puzzle link</span>");
     block = block.replace(">Copy link</span>", ">Copy puzzle link</span>");
     block = block.replace(">Clear</span>", ">Clear &amp; start over</span>");
-    const wrapped = `<section class="take-puzzle"><h2>Take this puzzle</h2>${block}<p class="save-note">Saved on this device automatically, so you don't have to retype next time. <button type="button" class="btn" id="btn-reset"><span class="btn-label">Reset defaults</span></button></p></section>${recommendHtml(origin, tool)}`;
+    const takeTitle = NEW_SHARE.has(tool.id) ? "Take it with you" : "Take this puzzle";
+    const saveNote = NEW_SHARE.has(tool.id)
+      ? tool.id === "book"
+        ? "Mode and options are saved on this device. The shared text and the message stay on this page only."
+        : "Your settings are saved on this device."
+      : "Saved on this device automatically, so you don't have to retype next time.";
+    const wrapped = `<section class="take-puzzle"><h2>${takeTitle}</h2>${block}<p class="save-note">${saveNote} <button type="button" class="btn" id="btn-reset"><span class="btn-label">Reset defaults</span></button></p></section>${recommendHtml(origin, tool, NEW_SHARE.has(tool.id))}`;
     out = out.slice(0, last.index) + wrapped + out.slice(last.index + last[0].length);
   }
   if (tool.path === "/") out = out.replace('<section class="how">', `${catalogHtml()}<section class="how">`);

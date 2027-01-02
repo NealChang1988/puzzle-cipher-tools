@@ -141,6 +141,14 @@ try {
     "Wingdings Translator",
     "Runes Translator",
     "Hieroglyphics Translator",
+    "Scytale Cipher",
+    "Book Cipher",
+    "Cipher Wheel",
+    "Semaphore Flag",
+    "Cuneiform Translator",
+    "Math Cage Solver",
+    "Nonogram Maker",
+    "Zebra Puzzle",
   ];
   async function openTools() {
     await send(
@@ -1168,7 +1176,7 @@ try {
         const box = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         if (style.display === "none" || el.hidden || box.height === 0) continue;
-        if (el.closest && el.closest(".grid, .killer-grid")) continue;
+        if (el.closest && el.closest(".grid, .killer-grid, .zebra-board, .cage-board, .maker-board")) continue;
         if (box.height < 44) short.push((el.id || el.className || el.tagName) + ":" + Math.round(box.height));
       }
       const small = [];

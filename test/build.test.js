@@ -75,6 +75,14 @@ test("tools menu is grouped and stays on the page at wide widths", () => {
     "Caesar Cipher",
     "Bacon Cipher",
     "Crossword Maker",
+    "Scytale Cipher",
+    "Book Cipher",
+    "Cipher Wheel",
+    "Semaphore Flag",
+    "Cuneiform Translator",
+    "Math Cage Solver",
+    "Nonogram Maker",
+    "Zebra Puzzle",
   ]) {
     assert.match(home, new RegExp(`>${name}</a>`));
   }

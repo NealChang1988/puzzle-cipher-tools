@@ -9,6 +9,8 @@
       return "";
     }
   }
+  var page = strip(location.href);
+  var referrer = strip(document.referrer);
   try {
     window.__pctSearch = location.search || "";
     if (location.search && window.history && typeof window.history.replaceState === "function") {
@@ -16,6 +18,16 @@
     }
   } catch (error) {
     /* keep going so Analytics still starts */
+  }
+  try {
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: function () {
+        return referrer;
+      },
+    });
+  } catch (error) {
+    /* Analytics still receives the stripped page_referrer below */
   }
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () {
@@ -27,8 +39,6 @@
     ad_personalization: "denied",
     analytics_storage: "granted",
   });
-  var page = strip(location.href);
-  var referrer = strip(document.referrer);
   window.gtag("js", new Date());
   window.gtag("set", {
     allow_google_signals: false,
@@ -41,10 +51,6 @@
     allow_ad_personalization_signals: false,
     page_location: page,
     page_referrer: referrer,
-    send_page_view: false,
-  });
-  window.gtag("event", "page_view", {
-    page_location: page,
-    page_referrer: referrer,
+    send_page_view: true,
   });
 })();

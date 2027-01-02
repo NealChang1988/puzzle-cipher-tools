@@ -62,6 +62,7 @@ export function nonogramBody() {
       ${button("btn-share", "Share link", "link")}
       ${button("btn-clear", "Clear", "clear")}
     </div>
+    <p class="limits">To paint a picture and make clues, open the <a href="/nonogram-maker/">Nonogram Maker</a>. </p>
     <p class="limits">Up to 20 by 20 in this version. A 5 by 5 finishes at once. Larger than 20 by 20 is not solved here.</p>
   </section>
 </div>

@@ -491,6 +491,7 @@ input[type="range"] { width: min(100%, 180px); }
     margin: 0 0 8px;
   }
   body:has(.print-title:not([hidden])) h1 { display: none !important; }
+  .maker-cell.filled { background: #fff !important; }
 }
 .gen-sheet, #puzzles, #answers { min-width: 0; max-width: 100%; }
 .gen-board-wrap {
@@ -770,4 +771,58 @@ input[type="range"] { width: min(100%, 180px); }
   .chart-page { display: flex; flex-direction: column; }
   .chart-page .tool-wrap { order: -1; }
 }
+.letter-grid-wrap, .zebra-board, .cage-board, .maker-board, .sema-stage, .cune-chart, .map-table, .book-preview {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.letter-grid, .map-table table { border-collapse: collapse; }
+.letter-grid td, .map-table td, .map-table th, .sema-chart td, .sema-chart th {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: center;
+}
+.zebra-board, .cage-board, .maker-board {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+  gap: 2px;
+  margin: 8px 0;
+}
+.zebra-board {
+  grid-template-columns: repeat(var(--cols, 10), minmax(72px, max-content));
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.zebra-head {
+  font-size: 16px;
+  padding: 6px 4px;
+  min-width: 72px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.zebra-skip { min-height: 44px; background: #f3eee4; }
+.cage-board { grid-template-columns: repeat(var(--cols, 4), 48px); }
+.maker-board { grid-template-columns: repeat(var(--cols, 5), 44px); }
+.zebra-cell, .cage-cell, .maker-cell, .sign-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: inherit;
+}
+.maker-cell.filled { background: #1c1915; }
+.cage-cell.picked { background: var(--teal-soft); }
+.sema-stage { display: flex; flex-wrap: wrap; gap: 8px; }
+.sema-stage figure { margin: 0; text-align: center; }
+.sema-stage svg { stroke: #1c1915; fill: #fffaf1; }
+.sema-stage line { stroke-width: 4; }
+.caption { font-weight: 700; }
+.cune-chart { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.cune-sign { font-size: 1.6rem; }
+.wheel-stage { min-height: 240px; }
+.result-block { white-space: pre-wrap; }
+.clue-list { margin: 8px 0; padding-left: 1.2rem; }
+.faq h3 { margin: 1rem 0 0.3rem; }
 

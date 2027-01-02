@@ -27,15 +27,35 @@ function meta(html, key) {
   return match[1].replace(/&amp;/g, "&");
 }
 
+const NEW_PATHS = new Set([
+  "/scytale-cipher/",
+  "/zebra-puzzle/",
+  "/semaphore-flag/",
+  "/book-cipher/",
+  "/cipher-wheel/",
+  "/cuneiform-translator/",
+  "/math-cage-solver/",
+  "/nonogram-maker/",
+]);
+
 test("every tool page has take-away and recommend groups with a plain tool URL", () => {
   for (const tool of tools) {
     const html = byPath[tool.path];
-    assert.match(html, /<h2>Take this puzzle<\/h2>/, tool.path);
-    assert.match(html, /<h2>Recommend this tool<\/h2>/, tool.path);
-    assert.match(html, /Copy puzzle link/, tool.path);
-    assert.match(html, /Clear &amp; start over/, tool.path);
+    if (NEW_PATHS.has(tool.path)) {
+      assert.match(html, /<h2>Take it with you<\/h2>/, tool.path);
+      assert.match(html, /<h2>Share this tool<\/h2>/, tool.path);
+      assert.match(html, /Copy tool URL/, tool.path);
+      assert.match(html, /Clear and start over/, tool.path);
+      if (tool.path === "/book-cipher/") assert.match(html, /stay on this page only/, tool.path);
+      else assert.match(html, /Your settings are saved on this device\./, tool.path);
+    } else {
+      assert.match(html, /<h2>Take this puzzle<\/h2>/, tool.path);
+      assert.match(html, /<h2>Recommend this tool<\/h2>/, tool.path);
+      assert.match(html, /Copy puzzle link/, tool.path);
+      assert.match(html, /Clear &amp; start over/, tool.path);
+      assert.match(html, /Saved on this device automatically, so you don't have to retype next time\./, tool.path);
+    }
     assert.match(html, /Reset defaults/, tool.path);
-    assert.match(html, /Saved on this device automatically, so you don't have to retype next time\./, tool.path);
     const wa = html.match(/id="share-whatsapp" href="([^"]+)"/);
     const x = html.match(/id="share-x" href="([^"]+)"/);
     assert.ok(wa && x, tool.path);
@@ -147,8 +167,8 @@ test("GA4 is external, optional, and the headers allow it without unsafe-inline"
   assert.match(ga, /gtag\("set"/);
   assert.match(ga, /allow_google_signals: false/);
   assert.match(ga, /allow_ad_personalization_signals: false/);
-  assert.match(ga, /send_page_view: false/);
-  assert.match(ga, /gtag\("event", "page_view"/);
+  assert.match(ga, /send_page_view: true/);
+  assert.equal(ga.includes('gtag("event", "page_view"'), false);
   assert.match(ga, /page_location/);
   assert.match(ga, /page_referrer/);
   assert.equal(ga.includes("unsafe-inline"), false);
@@ -194,8 +214,8 @@ test("a built preview omits GA and a production id writes the external config", 
   assert.match(ga, /G-M1T2K264E0/);
   assert.equal(ga.includes("__GA4_ID__"), false);
   assert.match(ga, /allow_google_signals: false/);
-  assert.match(ga, /send_page_view: false/);
-  assert.match(ga, /gtag\("event", "page_view"/);
+  assert.match(ga, /send_page_view: true/);
+  assert.equal(ga.includes('gtag("event", "page_view"'), false);
   const manifest = JSON.parse(readFileSync(join(prod, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.name, "Puzzle & Cipher Tools");
   assert.equal(manifest.display, "standalone");
@@ -330,7 +350,7 @@ test("recommend actions use the canonical origin and menu search hides misses", 
   assert.equal(doc.getElementById("menu-search-empty").hidden, false);
   filterMenu(doc, list, "");
   const restored = [...doc.querySelectorAll(".tool-menu .menu-group a")].filter((link) => !link.hidden);
-  assert.equal(restored.length, 38);
+  assert.equal(restored.length, 46);
 });
 
 test("reset defaults clears derived fields on word search, crossword, and cryptogram puzzles", async () => {

@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://puzzleandcipher.com/</loc></url>
+  <url><loc>https://puzzleandcipher.com/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/anagram-solver/</loc></url>
   <url><loc>https://puzzleandcipher.com/unscramble-words/</loc></url>
-  <url><loc>https://puzzleandcipher.com/sudoku-solver/</loc></url>
+  <url><loc>https://puzzleandcipher.com/sudoku-solver/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/maze-generator/</loc></url>
   <url><loc>https://puzzleandcipher.com/wingdings-translator/</loc></url>
   <url><loc>https://puzzleandcipher.com/word-search-generator/</loc></url>
-  <url><loc>https://puzzleandcipher.com/cryptogram-solver/</loc></url>
+  <url><loc>https://puzzleandcipher.com/cryptogram-solver/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/crossword-solver/</loc></url>
   <url><loc>https://puzzleandcipher.com/cipher-decoder/</loc></url>
   <url><loc>https://puzzleandcipher.com/cipher-identifier/</loc></url>
-  <url><loc>https://puzzleandcipher.com/nonogram-solver/</loc></url>
-  <url><loc>https://puzzleandcipher.com/morse-code-alphabet-chart/</loc></url>
+  <url><loc>https://puzzleandcipher.com/nonogram-solver/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/morse-code-alphabet-chart/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/rot13/</loc></url>
   <url><loc>https://puzzleandcipher.com/morse-code-decoder/</loc></url>
   <url><loc>https://puzzleandcipher.com/morse-code-audio-translator/</loc></url>
   <url><loc>https://puzzleandcipher.com/pigpen-cipher/</loc></url>
   <url><loc>https://puzzleandcipher.com/atbash-cipher/</loc></url>
-  <url><loc>https://puzzleandcipher.com/rail-fence-cipher/</loc></url>
+  <url><loc>https://puzzleandcipher.com/rail-fence-cipher/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/morse-code-practice/</loc></url>
   <url><loc>https://puzzleandcipher.com/printable-sudoku/</loc></url>
   <url><loc>https://puzzleandcipher.com/sudoku-generator/</loc></url>
@@ -27,18 +27,26 @@
   <url><loc>https://puzzleandcipher.com/hangman-solver/</loc></url>
   <url><loc>https://puzzleandcipher.com/word-ladder-solver/</loc></url>
   <url><loc>https://puzzleandcipher.com/word-search-solver/</loc></url>
-  <url><loc>https://puzzleandcipher.com/hieroglyphics-translator/</loc></url>
+  <url><loc>https://puzzleandcipher.com/hieroglyphics-translator/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/polybius-square/</loc></url>
   <url><loc>https://puzzleandcipher.com/a1z26/</loc></url>
   <url><loc>https://puzzleandcipher.com/anagram-generator/</loc></url>
   <url><loc>https://puzzleandcipher.com/sos-morse-code/</loc></url>
   <url><loc>https://puzzleandcipher.com/word-scramble-maker/</loc></url>
-  <url><loc>https://puzzleandcipher.com/killer-sudoku-solver/</loc></url>
-  <url><loc>https://puzzleandcipher.com/caesar-cipher/</loc></url>
+  <url><loc>https://puzzleandcipher.com/killer-sudoku-solver/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/caesar-cipher/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/bacon-cipher/</loc></url>
   <url><loc>https://puzzleandcipher.com/crossword-maker/</loc></url>
   <url><loc>https://puzzleandcipher.com/missing-letter-word-finder/</loc></url>
-  <url><loc>https://puzzleandcipher.com/about/</loc></url>
+  <url><loc>https://puzzleandcipher.com/scytale-cipher/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/zebra-puzzle/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/semaphore-flag/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/book-cipher/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/cipher-wheel/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/cuneiform-translator/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/math-cage-solver/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/nonogram-maker/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://puzzleandcipher.com/about/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://puzzleandcipher.com/privacy/</loc></url>
-  <url><loc>https://puzzleandcipher.com/credits/</loc></url>
+  <url><loc>https://puzzleandcipher.com/credits/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

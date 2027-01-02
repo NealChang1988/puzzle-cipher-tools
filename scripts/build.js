@@ -3,7 +3,7 @@ import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encodeLevels, parseLevelTsv, splitWords } from "../src/lib/wordlist.js";
-import { headersFile, hieroglyphsCss, renderSite, robotsTxt, sitemapXml, symbolsCss } from "../src/render.js";
+import { cuneiformCss, headersFile, hieroglyphsCss, renderSite, robotsTxt, sitemapXml, symbolsCss } from "../src/render.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -108,6 +108,7 @@ export function build({ distDir, noindex = false, config = loadConfig(), ga4Id =
   writeFileSync(join(dist, "css", "site.css"), readFileSync(join(root, "src", "site.css")));
   writeFileSync(join(dist, "css", "symbols.css"), symbolsCss());
   writeFileSync(join(dist, "css", "hieroglyphs.css"), hieroglyphsCss());
+  writeFileSync(join(dist, "css", "cuneiform.css"), cuneiformCss());
 
   cpSync(join(root, "src", "client"), join(dist, "js"), { recursive: true });
   if (ga4Id) {
@@ -145,8 +146,10 @@ export function build({ distDir, noindex = false, config = loadConfig(), ga4Id =
   cpSync(join(root, "fonts", "puzzle-cipher-symbols.woff2"), join(dist, "fonts", "puzzle-cipher-symbols.woff2"));
   cpSync(join(root, "fonts", "puzzle-cipher-symbols-2.woff2"), join(dist, "fonts", "puzzle-cipher-symbols-2.woff2"));
   cpSync(join(root, "fonts", "puzzle-cipher-hieroglyphs.woff2"), join(dist, "fonts", "puzzle-cipher-hieroglyphs.woff2"));
+  cpSync(join(root, "fonts", "puzzle-cipher-cuneiform.woff2"), join(dist, "fonts", "puzzle-cipher-cuneiform.woff2"));
   cpSync(join(root, "data", "OFL-NotoSansSymbols.txt"), join(dist, "fonts", "OFL.txt"));
   cpSync(join(root, "data", "OFL-NotoSansEgyptianHieroglyphs.txt"), join(dist, "fonts", "OFL-hieroglyphs.txt"));
+  cpSync(join(root, "data", "OFL-NotoSansCuneiform.txt"), join(dist, "fonts", "OFL-cuneiform.txt"));
   cpSync(join(root, "assets", "favicon.svg"), join(dist, "favicon.svg"));
   cpSync(join(root, "assets", "favicon.ico"), join(dist, "favicon.ico"));
   cpSync(join(root, "assets", "apple-touch-icon.png"), join(dist, "apple-touch-icon.png"));
@@ -189,6 +192,14 @@ export function build({ distDir, noindex = false, config = loadConfig(), ga4Id =
     "og-caesar-cipher.png",
     "og-bacon-cipher.png",
     "og-crossword-maker.png",
+    "og-scytale-cipher.png",
+    "og-zebra-puzzle.png",
+    "og-semaphore-flag.png",
+    "og-book-cipher.png",
+    "og-cipher-wheel.png",
+    "og-cuneiform-translator.png",
+    "og-math-cage-solver.png",
+    "og-nonogram-maker.png",
     "og-about.png",
     "og-privacy.png",
     "og-credits.png",

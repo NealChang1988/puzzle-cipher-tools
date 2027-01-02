@@ -21,6 +21,16 @@ import { wordScrambleBody } from "./batch13-html.js";
 import { killerSudokuBody } from "./batch14-html.js";
 import { baconBody, caesarBody } from "./batch15-html.js";
 import { crosswordMakerBody } from "./batch16-html.js";
+import {
+  bookBody,
+  cuneiformBody,
+  mathCageBody,
+  nonogramMakerBody,
+  scytaleBody,
+  semaphoreBody,
+  wheelBody,
+  zebraBody,
+} from "./batch-ext-html.js";
 import { missingLetterBody } from "./missing-letter-html.js";
 import { hieroCodePointList } from "./lib/hieroglyphs.js";
 import { nonogramBody } from "./nonogram-html.js";
@@ -71,6 +81,7 @@ function head({ config, page, noindex, json = "", ga4Id = "" }) {
   const css = [`/css/site.css`];
   if (page.symbols) css.push("/css/symbols.css");
   if (page.hieroFont) css.push("/css/hieroglyphs.css");
+  if (page.cuneiform) css.push("/css/cuneiform.css");
   const ga = ga4Id
     ? `<script src="/js/ga4.js"></script>\n<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(ga4Id)}"></script>`
     : "";
@@ -426,7 +437,7 @@ function sudokuBody() {
         <p class="hint">0, a dot, or a blank cell counts as empty. Line breaks, spaces, and | are removed.</p>
       </div>
       <p class="limits">Standard 9 by 9 only. Solving stops after 2 seconds. Fewer than 17 numbers usually means more than one answer. Bold numbers are the ones you entered. Thinner numbers on a green square were filled by Solve.</p>
-      <p class="limits"><a href="/printable-sudoku/">Make a printable puzzle</a>. <a href="/sudoku-generator/">Open the generator</a>.</p>
+      <p class="limits"><a href="/printable-sudoku/">Make a printable puzzle</a>. <a href="/sudoku-generator/">Open the generator</a>. A smaller logic grid is on the <a href="/zebra-puzzle/">Zebra Puzzle</a> page.</p>
     </div>
   </section>
 </div>
@@ -579,6 +590,9 @@ function creditsPage() {
   <h2>Symbol font</h2>
   <p>The Wingdings translator draws symbols with a subset of Noto Sans Symbols and Noto Sans Symbols 2, kept under the SIL Open Font License 1.1. The subset’s font names are Puzzle Cipher Symbols and Puzzle Cipher Symbols 2. Copyright 2022 The Noto Project Authors (<a href="https://github.com/notofonts/symbols">github.com/notofonts/symbols</a>). Noto is a trademark of Google LLC. The license file is also stored next to the fonts at <a href="/fonts/OFL.txt">/fonts/OFL.txt</a>.</p>
   <pre class="legal">${esc(ofl)}</pre>
+  <h2>Cuneiform font</h2>
+  <p>The Cuneiform translator draws signs with a subset of Noto Sans Cuneiform, kept under the SIL Open Font License 1.1. Copyright 2022 The Noto Project Authors (<a href="https://github.com/notofonts/cuneiform">github.com/notofonts/cuneiform</a>). Noto is a trademark of Google LLC. The license file is stored next to the font at <a href="/fonts/OFL-cuneiform.txt">/fonts/OFL-cuneiform.txt</a>. This page is a Unicode sign-name lookup, not a scholarly translation of Sumerian or Akkadian.</p>
+  <pre class="legal">${esc(readFileSync(new URL("../data/OFL-NotoSansCuneiform.txt", import.meta.url), "utf8"))}</pre>
   <h2>Hieroglyph font</h2>
   <p>The Hieroglyphics translator draws signs with a subset of Noto Sans Egyptian Hieroglyphs, kept under the SIL Open Font License 1.1. The subset’s font name is Puzzle Cipher Hieroglyphs. Copyright 2017 Google Inc. All Rights Reserved. Designed by Monotype Design Team. Noto is a trademark of Google LLC. The license file is stored next to the font at <a href="/fonts/OFL-hieroglyphs.txt">/fonts/OFL-hieroglyphs.txt</a>.</p>
   <pre class="legal">${esc(readFileSync(new URL("../data/OFL-NotoSansEgyptianHieroglyphs.txt", import.meta.url), "utf8"))}</pre>
@@ -610,7 +624,7 @@ const INFO = [
     path: "/credits/",
     title: "Credits \u2013 Puzzle & Cipher Tools",
     h1: "Credits",
-    description: "Licenses for the word lists, the offensive-word filter, the symbol fonts, and the hieroglyph font.",
+    description: "Licenses for the word lists, the offensive-word filter, the symbol fonts, the hieroglyph font, and the cuneiform font.",
     og: "/og/credits.png",
     body: creditsPage,
     symbols: false,
@@ -664,6 +678,14 @@ export function renderSite(config, { noindex = false, ga4Id = "" } = {}) {
     bacon: () => baconBody(),
     "xw-maker": () => crosswordMakerBody(),
     missing: () => missingLetterBody(),
+    scytale: () => scytaleBody(),
+    zebra: () => zebraBody(),
+    semaphore: () => semaphoreBody(),
+    book: () => bookBody(),
+    wheel: () => wheelBody(),
+    cuneiform: () => cuneiformBody(),
+    "math-cage": () => mathCageBody(),
+    "nonogram-maker": () => nonogramMakerBody(),
   };
   for (const tool of tools) {
     const decorated = decorateMain(bodies[tool.id](), tool, config.canonicalOrigin);
@@ -705,7 +727,11 @@ export function renderSite(config, { noindex = false, ga4Id = "" } = {}) {
 
 export function robotsTxt(config, noindex) {
   if (noindex) return "User-agent: *\nDisallow: /\n";
-  return `User-agent: *\nAllow: /\n\nSitemap: ${config.canonicalOrigin.replace(/\/$/, "")}/sitemap.xml\n`;
+  const origin = config.canonicalOrigin.replace(/\/$/, "");
+  const bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot"];
+  let text = "User-agent: *\nAllow: /\n";
+  for (let i = 0; i < bots.length; i++) text += `\nUser-agent: ${bots[i]}\nAllow: /\n`;
+  return `${text}\nSitemap: ${origin}/sitemap.xml\n`;
 }
 
 export function sitemapXml(config) {
@@ -714,8 +740,32 @@ export function sitemapXml(config) {
     ...tools.map((tool) => tool.path),
     ...INFO.map((info) => info.path),
   ];
+  const touched = new Set([
+    "/",
+    "/rail-fence-cipher/",
+    "/sudoku-solver/",
+    "/morse-code-alphabet-chart/",
+    "/cryptogram-solver/",
+    "/caesar-cipher/",
+    "/hieroglyphics-translator/",
+    "/killer-sudoku-solver/",
+    "/nonogram-solver/",
+    "/scytale-cipher/",
+    "/zebra-puzzle/",
+    "/semaphore-flag/",
+    "/book-cipher/",
+    "/cipher-wheel/",
+    "/cuneiform-translator/",
+    "/math-cage-solver/",
+    "/nonogram-maker/",
+    "/about/",
+    "/credits/",
+  ]);
   const body = urls
-    .map((path) => `  <url><loc>${esc(origin + path)}</loc></url>`)
+    .map((path) => {
+      const last = touched.has(path) ? "<lastmod>2027-01-02</lastmod>" : "";
+      return `  <url><loc>${esc(origin + path)}</loc>${last}</url>`;
+    })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
@@ -731,6 +781,18 @@ export function headersFile(noindex) {
   ];
   if (noindex) lines.push("  X-Robots-Tag: noindex");
   return lines.join("\n") + "\n";
+}
+
+export function cuneiformCss() {
+  return `@font-face {
+  font-family: "Noto Sans Cuneiform";
+  src: url("/fonts/puzzle-cipher-cuneiform.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.cune-out, .cune-sign { font-family: "Noto Sans Cuneiform", sans-serif; }
+`;
 }
 
 export function hieroglyphsCss() {
