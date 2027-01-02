@@ -807,4 +807,26 @@ test("semaphore decode ignores flag order and reads numeric runs", async () => {
   }
   assert.equal(sema.getElementById("sema-output").value, "12B");
   assert.equal(sema.getElementById("sema-status").textContent, "");
+  const figures = sema.getElementById("sema-stage").querySelectorAll("figure");
+  assert.equal(figures.length, 5);
+  for (const figure of figures) {
+    assert.ok(figure.querySelector("svg"), figure.textContent);
+    assert.equal(figure.querySelectorAll("line").filter((line) => line.getAttribute("data-dir")).length, 2);
+  }
+  assert.deepEqual(
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map((digit) => poseFor(digit)),
+    ["A", "B", "C", "D", "E", "F", "G", "H", "I", "K"].map((letter) => poseFor(letter)),
+  );
+  const canvases = [];
+  const orig = sema.createElement.bind(sema);
+  sema.createElement = (tag) => {
+    const el = orig(tag);
+    if (String(tag).toLowerCase() === "canvas") canvases.push(el);
+    return el;
+  };
+  await sema.getElementById("btn-png").click();
+  const canvas = canvases.at(-1);
+  assert.equal(canvas.dataset.flagCount, "5");
+  assert.equal(canvas.dataset.drewFlags, "1");
+  assert.ok((canvas.draws || []).length > 0);
 });

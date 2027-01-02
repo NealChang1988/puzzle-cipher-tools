@@ -43,7 +43,10 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 export function poseFor(token) {
   if (token === " " || token === "SPACE") return SEMAPHORE.SPACE;
   if (token === "NUM" || token === "#") return SEMAPHORE.NUM;
-  const up = String(token || "").toUpperCase();
+  const raw = String(token || "");
+  if (raw === "0") return SEMAPHORE.K;
+  if (/^[1-9]$/.test(raw)) return SEMAPHORE[LETTERS.charAt(Number(raw) - 1)];
+  const up = raw.toUpperCase();
   return SEMAPHORE[up] || null;
 }
 
