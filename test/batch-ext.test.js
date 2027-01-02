@@ -352,6 +352,18 @@ test("QA fixes: zebra status, custom editor, book clear, wheel shift, cages, non
   await cage.getElementById("btn-solve").click();
   assert.match(cage.getElementById("cage-output").textContent, /1 2 3 4/);
   assert.equal(cage.getElementById("btn-copy").disabled, false);
+  await cage.getElementById("cage-grid").children[6].click();
+  await cage.getElementById("btn-del-cage").click();
+  cage.getElementById("cage-op").value = "=";
+  cage.getElementById("cage-target").value = "1";
+  await cage.getElementById("cage-grid").children[6].click();
+  await cage.getElementById("btn-add-cage").click();
+  await cage.getElementById("btn-solve").click();
+  assert.match(cage.getElementById("cage-status").textContent, /No solution/);
+  assert.equal(cage.getElementById("cage-output").textContent, "");
+  assert.equal(cage.getElementById("btn-copy").disabled, true);
+  await cage.getElementById("btn-example").click();
+  await cage.getElementById("btn-solve").click();
   await cage.getElementById("cage-grid").children[0].click();
   await cage.getElementById("btn-del-cage").click();
   assert.equal(cage.getElementById("cage-status").textContent.includes("Unique solution"), false);

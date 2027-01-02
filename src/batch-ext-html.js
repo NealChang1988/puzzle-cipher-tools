@@ -567,7 +567,7 @@ ${uses([
 ])}
 ${extra([
   "Click or tap cells to select them, or move with the arrow keys and press Space to select. Add cage reads the target and operation. Delete cage removes the cage under the selected cell. Load example restores the default 4 by 4 board. Clear and start over empties cages and the result. Stop ends a search that is still running.",
-  "The solver fills cells in order and drops a value as soon as a full cage misses its target. That keeps a 4 by 4 search short. Larger boards can take longer, which is why Stop is on the page. Copy result copies the grid, the Multiple solutions note with two grids, or No solution.",
+  "The solver fills cells in order and drops a value as soon as a full cage misses its target. That keeps a 4 by 4 search short. Larger boards can take longer, which is why Stop is on the page. Copy result copies the grid or the Multiple solutions note with two grids. When the cages clash, the page says No solution and Copy result stays off.",
   "Unpartitioned cells are listed in the error so you can see which squares still need a cage. Overlapping cages are rejected. A cage whose cells do not share sides is rejected, because a paper cage is one connected outline.",
   "The default solution is 1 2 3 4 / 2 1 4 3 / 3 4 1 2 / 4 3 2 1. You can check each cage: 1+2=3, 2×3=6, 4×3×2=24, 1+4=5, the single 4, 3+4=7, 1×2×1=2, and the single 3.",
 ])}

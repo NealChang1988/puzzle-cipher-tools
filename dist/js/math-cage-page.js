@@ -128,9 +128,9 @@ export function mount(doc) {
     const made = solveMathCage(shown, size, 2);
     if (stop) return;
     if (made.status === "none") {
-      status.textContent = "No solution";
-      output.textContent = "No solution";
-      last = "No solution";
+      status.textContent = "No solution.";
+      output.textContent = "";
+      last = "";
     } else {
       status.textContent = made.status === "unique" ? "Unique solution." : "Multiple solutions.";
       output.textContent = made.text;
